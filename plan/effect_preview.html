@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SolPet 背景Blinkエフェクト プレビュー一覧</title>
+  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    /* ─── 共通変数とベーススタイル ─── */
+    :root {
+      --bg: #0b0e1d;
+      --surface: #141830;
+      --surface-2: #1b2140;
+      --line: #2b3157;
+      --ink: #eef1ff;
+      --muted: #98a1cb;
+      --accent: #62e6a8;
+      --accent-dim: #2f7a5c;
+      --amber: #ffc46b;
+      --danger: #ff7d92;
+      --font-pixel: "DotGothic16", "MS Gothic", monospace;
+      --font-outfit: "Outfit", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-outfit);
+      min-height: 100vh;
+      padding: 3rem 2rem;
+      position: relative;
+    }
+
+    /* CRT走査線風の背景エフェクト */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.1) 0px,
+        rgba(0, 0, 0, 0.1) 1px,
+        transparent 1px,
+        transparent 3px
+      ),
+      radial-gradient(ellipse at center, transparent 60%, rgba(4, 6, 16, 0.4) 100%);
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+
+    h1 {
+      font-family: var(--font-pixel);
+      font-size: 2.5rem;
+      color: var(--accent);
+      text-shadow: 0 0 10px rgba(98, 230, 168, 0.4);
+      margin-bottom: 0.5rem;
+      letter-spacing: 0.1em;
+    }
+
+    .subtitle {
+      font-size: 1rem;
+      color: var(--muted);
+      max-width: 600px;
+      margin: 0 auto 1.5rem auto;
+      line-height: 1.6;
+    }
+
+    /* ─── コントロールパネル ─── */
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin-bottom: 3rem;
+      background: var(--surface);
+      border: 3px solid var(--line);
+      padding: 1rem;
+      max-width: 500px;
+      margin-left: auto;
+      margin-right: auto;
+      box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--line);
+    }
+
+    .btn-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      width: 100%;
+    }
+
+    .label-title {
+      font-family: var(--font-pixel);
+      font-size: 0.85rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 0.5rem;
+      justify-content: center;
+    }
+
+    .speed-btn {
+      font-family: var(--font-pixel);
+      background: var(--surface-2);
+      color: var(--ink);
+      border: 2px solid var(--line);
+      padding: 0.4rem 1rem;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: all 0.1s ease;
+    }
+
+    .speed-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .speed-btn.active {
+      background: var(--accent);
+      color: #06281a;
+      border-color: #0a3a26;
+      box-shadow: inset -2px -2px 0 rgba(0, 0, 0, 0.2), inset 2px 2px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    /* ─── グリッドレイアウト ─── */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 2.5rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    /* ─── エフェクトカード ─── */
+    .card {
+      background: var(--surface);
+      border: 3px solid var(--line);
+      box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--line), 0 10px 20px rgba(0, 0, 0, 0.3);
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+      transition: transform 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+    }
+
+    .card-title {
+      font-family: var(--font-pixel);
+      font-size: 1.1rem;
+      text-align: center;
+      color: var(--ink);
+    }
+
+    /* ─── キャラクターディスプレイ領域 ─── */
+    .pet-screen {
+      background: radial-gradient(ellipse at 50% 35%, rgba(98, 230, 168, 0.05), transparent 70%), var(--surface-2);
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-width: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      border: 3px solid var(--line);
+      box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--line);
+    }
+
+    .pet-screen svg {
+      image-rendering: pixelated;
+      filter: drop-shadow(0 6px 0 rgba(0, 0, 0, 0.35));
+      animation: pet-idle 1.6s steps(2, end) infinite;
+      z-index: 10;
+    }
+
+    @keyframes pet-idle {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    /* ─── レア度バッジ ─── */
+    .rarity-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: bold;
+      padding: 2px 6px;
+      border-style: solid;
+      border-width: 2px;
+      image-rendering: pixelated;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      line-height: 1;
+      font-family: var(--font-pixel);
+    }
+
+    .rarity-badge--common {
+      background-color: rgba(138, 142, 155, 0.12);
+      border-color: #8a8e9b;
+      color: #b5b8c4;
+    }
+
+    .rarity-badge--rare {
+      background-color: rgba(59, 130, 246, 0.15);
+      border-color: #3b82f6;
+      color: #93c5fd;
+      box-shadow: 0 0 8px rgba(59, 130, 246, 0.35);
+    }
+
+    .rarity-badge--epic {
+      background-color: rgba(168, 85, 247, 0.15);
+      border-color: #a855f7;
+      color: #e9d5ff;
+      box-shadow: 0 0 12px rgba(168, 85, 247, 0.45);
+    }
+
+    .rarity-badge--legend {
+      background-color: rgba(234, 179, 8, 0.15);
+      border-color: #eab308;
+      color: #fef08a;
+      box-shadow: 0 0 16px rgba(234, 179, 8, 0.6);
+      animation: glow-pulse-gold 2s ease-in-out infinite;
+    }
+
+    @keyframes glow-pulse-gold {
+      0%, 100% { box-shadow: 0 0 6px rgba(234, 179, 8, 0.3); }
+      50% { box-shadow: 0 0 18px rgba(234, 179, 8, 0.7); }
+    }
+
+    /* ─── Glow / Blink CSS 定義 (実装そのまま) ─── */
+
+    /* 1. Rarity Color Variables */
+    .glow-rarity-common {
+      --glow-color: rgba(138, 142, 155, 0.25);
+    }
+    .glow-rarity-rare {
+      --glow-color: rgba(59, 130, 246, 0.55);
+    }
+    .glow-rarity-epic {
+      --glow-color: rgba(168, 85, 247, 0.7);
+    }
+    .glow-rarity-legend {
+      --glow-color: rgba(234, 179, 8, 0.85);
+    }
+
+    /* 2. Speed Variables */
+    .glow-speed-slow {
+      --glow-speed: 3.2s;
+    }
+    .glow-speed-medium {
+      --glow-speed: 1.6s;
+    }
+    .glow-speed-fast {
+      --glow-speed: 0.8s;
+    }
+
+    /* 3. Style Animations */
+    .glow-active {
+      position: relative;
+    }
+
+    /* --- style: strength (炎のような揺らめき) --- */
+    .glow-style-strength {
+      animation: glow-style-fire var(--glow-speed) ease-in-out infinite;
+    }
+    @keyframes glow-style-fire {
+      0%, 100% {
+        box-shadow: 0 0 16px rgba(0,0,0,0.15) inset, 0 -4px 12px var(--glow-color);
+        transform: scale(1) translateY(0);
+      }
+      50% {
+        box-shadow: 0 0 16px rgba(0,0,0,0.15) inset, 0 -16px 36px var(--glow-color);
+        transform: scale(1.005) translateY(-1px);
+      }
+    }
+
+    /* --- style: charm (ネオングリッチ) --- */
+    .glow-style-charm {
+      animation: glow-style-neon var(--glow-speed) steps(1) infinite;
+    }
+    @keyframes glow-style-neon {
+      0%, 20%, 40%, 60%, 80%, 100% {
+        box-shadow: 0 0 16px rgba(0,0,0,0.15) inset, 0 0 24px var(--glow-color);
+      }
+      10%, 30%, 50%, 70%, 90% {
+        box-shadow: 0 0 16px rgba(0,0,0,0.15) inset, 0 0 8px rgba(0,0,0,0.2);
+        filter: brightness(1.15);
+      }
+    }
+
+    /* --- style: vitality (心臓の鼓動/ダブルパルス) --- */
+    .glow-style-vitality {
+      animation: glow-style-heart var(--glow-speed) ease-in-out infinite;
+    }
+    @keyframes glow-style-heart {
+      0%, 100% {
+        box-shadow: 0 0 16px rgba(0,0,0,0.15) inset, 0 0 12px var(--glow-color);
+      }
+      20% {
+        box-shadow: 0 0 16px rgba(0,0,0,0.15) inset, 0 0 28px var(--glow-color);
+      }
+      40% {
+        box-shadow: 0 0 16px rgba(0,0,0,0.15) inset, 0 0 16px var(--glow-color);
+      }
+      60% {
+        box-shadow: 0 0 16px rgba(0,0,0,0.15) inset, 0 0 32px var(--glow-color);
+      }
+    }
+
+    /* --- style: wisdom (賢者の波動) --- */
+    .glow-style-wisdom {
+      animation: glow-style-wave var(--glow-speed) cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+    @keyframes glow-style-wave {
+      0%, 100% {
+        box-shadow: 0 0 16px rgba(0,0,0,0.15) inset, 0 0 10px var(--glow-color);
+      }
+      50% {
+        box-shadow: 0 0 16px rgba(0,0,0,0.15) inset, 0 0 54px 10px var(--glow-color);
+      }
+    }
+
+    /* --- style: curiosity (カオス・ドリフト) --- */
+    .glow-style-curiosity {
+      animation: glow-style-chaos var(--glow-speed) linear infinite;
+    }
+    @keyframes glow-style-chaos {
+      0%, 100% {
+        box-shadow: 0 0 16px rgba(0,0,0,0.15) inset, -8px -8px 24px var(--glow-color);
+      }
+      25% {
+        box-shadow: 0 0 16px rgba(0,0,0,0.15) inset, 8px -8px 24px var(--glow-color);
+      }
+      50% {
+        box-shadow: 0 0 16px rgba(0,0,0,0.15) inset, 8px 8px 24px var(--glow-color);
+      }
+      75% {
+        box-shadow: 0 0 16px rgba(0,0,0,0.15) inset, -8px 8px 24px var(--glow-color);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>SOLPET GLOW PREVIEW</h1>
+    <p class="subtitle">
+      新しく実装された背景Blinkエフェクトのプレビューページです。<br>
+      レア度 (縦軸) と 各ステータス属性スタイル (横軸) の全20パターンの演出を実機同様のアニメーションで確認できます。
+    </p>
+
+    <!-- 点滅速度の一括切替コントロール -->
+    <div class="controls">
+      <div class="btn-group">
+        <span class="label-title">点滅スピード（進化段階）の一括切り替え</span>
+        <div class="btn-row">
+          <button class="speed-btn active" onclick="setSpeed('slow')">SLOW (現在一律適用中)</button>
+          <button class="speed-btn" onclick="setSpeed('medium')">MEDIUM</button>
+          <button class="speed-btn" onclick="setSpeed('fast')">FAST</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- カードの全パターン表示グリッド -->
+  <main class="grid" id="preview-grid">
+    <!-- JSで自動的に全組み合わせを生成して挿入します -->
+  </main>
+
+  <script>
+    // ダミーのペット (成体) のSVG
+    const dummySvg = `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12" width="100%" height="100%" shape-rendering="crispEdges">
+        <!-- Body (#818cf8) / Eyes (#1b1e2b) / Belly (#e0f2fe) -->
+        <rect x="2" y="0" width="1" height="1" fill="#818cf8"/>
+        <rect x="9" y="0" width="1" height="1" fill="#818cf8"/>
+        <rect x="2" y="1" width="2" height="1" fill="#818cf8"/>
+        <rect x="8" y="1" width="2" height="1" fill="#818cf8"/>
+        <rect x="2" y="2" width="8" height="1" fill="#818cf8"/>
+        <rect x="1" y="3" width="10" height="1" fill="#818cf8"/>
+        <rect x="1" y="4" width="2" height="1" fill="#818cf8"/>
+        <rect x="3" y="4" width="1" height="1" fill="#1b1e2b"/>
+        <rect x="4" y="4" width="4" height="1" fill="#818cf8"/>
+        <rect x="8" y="4" width="1" height="1" fill="#1b1e2b"/>
+        <rect x="9" y="4" width="2" height="1" fill="#818cf8"/>
+        <rect x="1" y="5" width="10" height="1" fill="#818cf8"/>
+        <rect x="0" y="6" width="4" height="1" fill="#818cf8"/>
+        <rect x="4" y="6" width="4" height="1" fill="#e0f2fe"/>
+        <rect x="8" y="6" width="4" height="1" fill="#818cf8"/>
+        <rect x="0" y="7" width="1" height="1" fill="#818cf8"/>
+        <rect x="2" y="7" width="2" height="1" fill="#818cf8"/>
+        <rect x="4" y="7" width="4" height="1" fill="#e0f2fe"/>
+        <rect x="8" y="7" width="2" height="1" fill="#818cf8"/>
+        <rect x="11" y="7" width="1" height="1" fill="#818cf8"/>
+        <rect x="2" y="8" width="2" height="1" fill="#818cf8"/>
+        <rect x="4" y="8" width="4" height="1" fill="#e0f2fe"/>
+        <rect x="8" y="8" width="2" height="1" fill="#818cf8"/>
+        <rect x="2" y="9" width="8" height="1" fill="#818cf8"/>
+        <rect x="2" y="10" width="2" height="1" fill="#818cf8"/>
+        <rect x="8" y="10" width="2" height="1" fill="#818cf8"/>
+        <rect x="1" y="11" width="2" height="1" fill="#818cf8"/>
+        <rect x="9" y="11" width="2" height="1" fill="#818cf8"/>
+      </svg>
+    `;
+
+    const rarities = [
+      { key: 'common', label: 'コモン', badgeClass: 'rarity-badge--common' },
+      { key: 'rare', label: 'レア', badgeClass: 'rarity-badge--rare' },
+      { key: 'epic', label: 'エピック', badgeClass: 'rarity-badge--epic' },
+      { key: 'legend', label: 'レジェンド', badgeClass: 'rarity-badge--legend' }
+    ];
+
+    const styles = [
+      { key: 'strength', label: 'ちから (DeFi) ➔ 炎のオーラ' },
+      { key: 'charm', label: 'みりょく (NFT) ➔ グリッチ' },
+      { key: 'vitality', label: 'たいりょく (Stake) ➔ 鼓動' },
+      { key: 'wisdom', label: 'ちえ (Age) ➔ 賢者の波動' },
+      { key: 'curiosity', label: 'こうきしん (多種) ➔ カオス' }
+    ];
+
+    let currentSpeed = 'slow';
+
+    function generateGrid() {
+      const grid = document.getElementById('preview-grid');
+      grid.innerHTML = '';
+
+      rarities.forEach(rarity => {
+        styles.forEach(style => {
+          const card = document.createElement('div');
+          card.className = 'card';
+
+          const title = document.createElement('div');
+          title.className = 'card-title';
+          title.textContent = style.label;
+
+          const badge = document.createElement('span');
+          badge.className = `rarity-badge ${rarity.badgeClass}`;
+          badge.textContent = rarity.label;
+
+          const screen = document.createElement('div');
+          // glow-active, glow-rarity-*, glow-speed-*, glow-style-* の結合
+          screen.className = `pet-screen glow-active glow-rarity-${rarity.key} glow-speed-${currentSpeed} glow-style-${style.key}`;
+          screen.innerHTML = dummySvg;
+
+          card.appendChild(badge);
+          card.appendChild(screen);
+          card.appendChild(title);
+          grid.appendChild(card);
+        });
+      });
+    }
+
+    function setSpeed(speed) {
+      currentSpeed = speed;
+      
+      // ボタンのアクティブ切り替え
+      const buttons = document.querySelectorAll('.speed-btn');
+      buttons.forEach(btn => btn.classList.remove('active'));
+      event.target.classList.add('active');
+
+      // グリッドの再生成
+      generateGrid();
+    }
+
+    // 初期起動
+    generateGrid();
+  </script>
+</body>
+</html>
