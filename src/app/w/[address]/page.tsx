@@ -16,6 +16,7 @@ import { buildMonthlySeries } from '@/lib/metrics';
 import { getTokenPortfolio, type TokenPortfolio } from '@/lib/portfolio';
 import { getWalletReport, ReportError } from '@/lib/report';
 import { TokenList } from '@/components/TokenList';
+import { MintButton } from '@/components/MintButton';
 
 interface Props {
   params: Promise<{ address: string }>;
@@ -260,6 +261,11 @@ export default async function WalletPage({ params }: Props) {
           </div>
         </div>
       </section>
+
+      {/* NFT mint */}
+      <div className="fade-in fade-in-delay-3">
+        <MintButton address={decoded} demoMode={demoLabel !== null} />
+      </div>
 
       {/* Token holdings */}
       <div className="fade-in fade-in-delay-3">
