@@ -69,7 +69,7 @@ export const DEMO_PROFILES: Record<string, DemoProfile> = {
 /**
  * Whale-scale demo expressed as metrics directly — a tx-record array of this
  * size (hundreds of millions) cannot be materialized. Totals land ≈226 →
- * 古代神話種 (stage 7).
+ * 古代神話 (stage 6).
  */
 import type { WalletMetrics } from './types';
 

@@ -30,7 +30,7 @@ describe('computeStats', () => {
     expect(s.curiosity).toBe(0);
     expect(s.total).toBe(0);
     expect(s.stage).toBe(0);
-    expect(s.stageName).toBe('egg');
+    expect(s.stageName).toBe('novice');
   });
 
   test('raw stats exceed 100 for extreme wallets (no cap)', () => {
@@ -55,19 +55,19 @@ describe('computeStats', () => {
     expect(computeStats(metrics({ txCount: 10 ** 12 })).level).toBe(999);
   });
 
-  test('stage boundaries follow the 8-stage ladder', () => {
-    expect(stageFromTotal(0)).toBe(0); // たまご
+  test('stage boundaries follow the 7-stage ladder', () => {
+    expect(stageFromTotal(0)).toBe(0); // 初心者
     expect(stageFromTotal(4)).toBe(0);
-    expect(stageFromTotal(5)).toBe(1); // 幼体
+    expect(stageFromTotal(5)).toBe(1); // 専門家
     expect(stageFromTotal(49)).toBe(1);
-    expect(stageFromTotal(50)).toBe(2); // 成体 = ×1 現行最終形
+    expect(stageFromTotal(50)).toBe(2); // 師範 = ×1 現行最終形
     expect(stageFromTotal(109)).toBe(2);
-    expect(stageFromTotal(110)).toBe(3); // 進化体 ≈×10
-    expect(stageFromTotal(135)).toBe(4); // 超進化体 ≈×100
-    expect(stageFromTotal(160)).toBe(5); // 伝説種 ≈×1,000
-    expect(stageFromTotal(185)).toBe(6); // 神話種 ≈×10,000
+    expect(stageFromTotal(110)).toBe(3); // 超越者 ≈×10
+    expect(stageFromTotal(135)).toBe(4); // 伝説 ≈×100
+    expect(stageFromTotal(160)).toBe(5); // 神話 ≈×1,000
+    expect(stageFromTotal(185)).toBe(6); // 古代神話 ≈×10,000
     expect(stageFromTotal(209)).toBe(6);
-    expect(stageFromTotal(210)).toBe(7); // 古代神話種 ≈×100,000〜
+    expect(stageFromTotal(210)).toBe(6); // 古代神話 ≈上限の6
   });
 
   test('a ×100,000-scale wallet reaches the ancient stage', () => {
@@ -82,11 +82,11 @@ describe('computeStats', () => {
       }),
     );
     expect(s.total).toBeGreaterThanOrEqual(210);
-    expect(s.stage).toBe(7);
+    expect(s.stage).toBe(6);
     expect(s.stageName).toBe('ancient');
   });
 
-  test('a ×1 fully saturated wallet is an adult, not beyond', () => {
+  test('a ×1 fully saturated wallet is a master, not beyond', () => {
     const s = computeStats(
       metrics({
         txCount: 2_500,
@@ -98,7 +98,7 @@ describe('computeStats', () => {
       }),
     );
     expect(s.stage).toBe(2);
-    expect(s.stageName).toBe('adult');
+    expect(s.stageName).toBe('master');
   });
 
   test('more activity means higher stats (monotonic)', () => {
