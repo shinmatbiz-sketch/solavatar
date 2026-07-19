@@ -6,7 +6,6 @@ import {
   DEMO_PROFILES,
   makeDemoHistory,
 } from '@/lib/fixtures';
-import { STAGE_LABELS } from '@/lib/labels';
 import { aggregateMetrics } from '@/lib/metrics';
 import { computeStats } from '@/lib/scoring';
 

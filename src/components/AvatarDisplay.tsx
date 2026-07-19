@@ -4,10 +4,8 @@ import { useEffect, useRef } from 'react';
 import { colorToStyle, type Color } from '@/lib/skinGenerator';
 
 interface Props {
-  address: string;
   name: string;
   element: string;
-  className: string;
   colors: {
     primary: string;
     secondary: string;
@@ -20,10 +18,8 @@ interface Props {
 }
 
 export function AvatarDisplay({
-  address,
   name,
   element,
-  className,
   colors,
   skinPixels,
   stage,

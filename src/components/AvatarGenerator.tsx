@@ -22,7 +22,6 @@ export function AvatarGenerator() {
   const [address, setAddress] = useState('');
   const [charData, setCharData] = useState<CharacterData | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
-  const [activeTab, setActiveTab] = useState<'avatar' | 'skin'>('avatar');
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const animationFrameRef = useRef<number | null>(null);
 

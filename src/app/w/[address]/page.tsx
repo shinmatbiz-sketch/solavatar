@@ -8,7 +8,6 @@ import { ShareActions } from '@/components/ShareActions';
 import {
   STAGE_LABELS,
   STAGE_THRESHOLDS,
-  STAT_AXES,
   TYPE_LABELS,
   shortAddress,
 } from '@/lib/labels';
@@ -63,10 +62,9 @@ export default async function WalletPage({ params }: Props) {
     );
   }
 
-  const { metrics, stats, characterSvg, demoLabel } = report;
+  const { metrics, stats, demoLabel } = report;
   const charData = generateCharacterData(decoded);
   const monthlySeries = buildMonthlySeries(metrics.monthly, new Date(), 12);
-  const nextThreshold = STAGE_THRESHOLDS.at(stats.stage) ?? null;
   const topTypes = Object.entries(metrics.byType)
     .sort(([, a], [, b]) => b - a)
     .slice(0, 5);
@@ -88,10 +86,8 @@ export default async function WalletPage({ params }: Props) {
       {/* Character + stats */}
       <section className="grid grid-cols-1 md:grid-cols-[280px_1fr] gap-8 fade-in">
         <AvatarDisplay
-          address={decoded}
           name={charData.name}
           element={charData.element}
-          className={charData.className}
           colors={charData.colors}
           skinPixels={charData.skinPixels}
           stage={stats.stage}

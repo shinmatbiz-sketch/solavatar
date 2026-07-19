@@ -290,8 +290,6 @@ export function generateCharacterData(address: string, stage = 6): CharacterData
     def: stage === 6 ? 99 : Math.floor(rand() * 40) + 60,
     spd: stage === 6 ? 99 : Math.floor(rand() * 40) + 60,
   };
-
-  const currentElement = stage === 6 ? 'Solana' : element; // Use Solana colors as gold base for Angel
   const story = stage === 6 
     ? 'オンチェーンの究極進化。神聖なる光の加護を受け、全ネットワークを照らす超越守護者。'
     : STORIES[className]?.[element] || '謎に包まれたブロックチェーンの住人。';
