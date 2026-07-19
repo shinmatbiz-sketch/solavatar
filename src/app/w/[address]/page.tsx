@@ -5,6 +5,7 @@ import { generateCharacterData } from '@/lib/skinGenerator';
 import { MonthlyChart } from '@/components/MonthlyChart';
 import { RadarChart } from '@/components/RadarChart';
 import { ShareActions } from '@/components/ShareActions';
+import { StatBar } from '@/components/StatBar';
 import {
   STAGE_LABELS,
   TYPE_LABELS,
@@ -163,9 +164,10 @@ export default async function WalletPage({ params }: Props) {
                     : <span style={{ color: bar.color === 'accent' ? charData.colors.accent : charData.colors.secondary }}>{val}</span>;
 
                   return (
-                    <div key={bar.key}>
-                      <div className="flex justify-between text-xs mb-1">
-                        <span>{bar.en} <span className="text-muted ml-2">{bar.ja}</span></span>
+                    <StatBar
+                      key={bar.key}
+                      label={<>{bar.en} <span className="text-muted ml-2">{bar.ja}</span></>}
+                      value={
                         <span className="flex items-center gap-1.5">
                           {stars > 0 && (
                             <span
@@ -178,17 +180,11 @@ export default async function WalletPage({ params }: Props) {
                           )}
                           {textEl}
                         </span>
-                      </div>
-                      <div className="stat-bar-track">
-                        <div
-                          className="stat-bar-fill"
-                          style={{
-                            width: `${Math.min(100, val)}%`,
-                            background: `repeating-linear-gradient(90deg, ${barColor} 0px, ${barColor} 6px, ${charData.colors.primary} 6px, ${charData.colors.primary} 8px)`,
-                          }}
-                        />
-                      </div>
-                    </div>
+                      }
+                      barColor={barColor}
+                      baseColor={charData.colors.primary}
+                      widthPct={Math.min(100, val)}
+                    />
                   );
                 })}
               </div>

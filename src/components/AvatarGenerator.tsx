@@ -7,6 +7,7 @@ import {
   type CharacterData,
 } from '@/lib/skinGenerator';
 import { drawBackground, spawnParticle, updateAndDrawParticles, drawAngelWings, drawFrontView, downloadSkinPng, downloadCanvasPng, type Particle } from './avatarCanvas';
+import { StatBar } from './StatBar';
 
 // Helper to generate a random Solana address for demo
 function generateRandomAddress(): string {
@@ -258,75 +259,34 @@ export function AvatarGenerator() {
 
                 {/* Profile Stats */}
                 <div className="grid grid-cols-2 gap-4 mb-6">
-                  <div>
-                    <div className="flex justify-between text-xs mb-1">
-                      <span className="text-muted">HP</span>
-                      <span style={{ color: charData.colors.secondary }}>
-                        {charData.stats.hp}
-                      </span>
-                    </div>
-                    <div className="stat-bar-track">
-                      <div
-                        className="stat-bar-fill"
-                        style={{
-                          width: `${(charData.stats.hp / 100) * 100}%`,
-                          background: `repeating-linear-gradient(90deg, ${charData.colors.secondary} 0px, ${charData.colors.secondary} 6px, ${charData.colors.primary} 6px, ${charData.colors.primary} 8px)`,
-                        }}
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <div className="flex justify-between text-xs mb-1">
-                      <span className="text-muted">ATK</span>
-                      <span style={{ color: charData.colors.accent }}>
-                        {charData.stats.atk}
-                      </span>
-                    </div>
-                    <div className="stat-bar-track">
-                      <div
-                        className="stat-bar-fill"
-                        style={{
-                          width: `${(charData.stats.atk / 100) * 100}%`,
-                          background: `repeating-linear-gradient(90deg, ${charData.colors.accent} 0px, ${charData.colors.accent} 6px, ${charData.colors.primary} 6px, ${charData.colors.primary} 8px)`,
-                        }}
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <div className="flex justify-between text-xs mb-1">
-                      <span className="text-muted">DEF</span>
-                      <span className="text-ink">{charData.stats.def}</span>
-                    </div>
-                    <div className="stat-bar-track">
-                      <div
-                        className="stat-bar-fill"
-                        style={{
-                          width: `${(charData.stats.def / 100) * 100}%`,
-                          background: `repeating-linear-gradient(90deg, #eef1ff 0px, #eef1ff 6px, ${charData.colors.primary} 6px, ${charData.colors.primary} 8px)`,
-                        }}
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <div className="flex justify-between text-xs mb-1">
-                      <span className="text-muted">SPD</span>
-                      <span style={{ color: charData.colors.secondary }}>
-                        {charData.stats.spd}
-                      </span>
-                    </div>
-                    <div className="stat-bar-track">
-                      <div
-                        className="stat-bar-fill"
-                        style={{
-                          width: `${(charData.stats.spd / 100) * 100}%`,
-                          background: `repeating-linear-gradient(90deg, ${charData.colors.secondary} 0px, ${charData.colors.secondary} 6px, ${charData.colors.primary} 6px, ${charData.colors.primary} 8px)`,
-                        }}
-                      />
-                    </div>
-                  </div>
+                  <StatBar
+                    label={<span className="text-muted">HP</span>}
+                    value={<span style={{ color: charData.colors.secondary }}>{charData.stats.hp}</span>}
+                    barColor={charData.colors.secondary}
+                    baseColor={charData.colors.primary}
+                    widthPct={charData.stats.hp}
+                  />
+                  <StatBar
+                    label={<span className="text-muted">ATK</span>}
+                    value={<span style={{ color: charData.colors.accent }}>{charData.stats.atk}</span>}
+                    barColor={charData.colors.accent}
+                    baseColor={charData.colors.primary}
+                    widthPct={charData.stats.atk}
+                  />
+                  <StatBar
+                    label={<span className="text-muted">DEF</span>}
+                    value={<span className="text-ink">{charData.stats.def}</span>}
+                    barColor="#eef1ff"
+                    baseColor={charData.colors.primary}
+                    widthPct={charData.stats.def}
+                  />
+                  <StatBar
+                    label={<span className="text-muted">SPD</span>}
+                    value={<span style={{ color: charData.colors.secondary }}>{charData.stats.spd}</span>}
+                    barColor={charData.colors.secondary}
+                    baseColor={charData.colors.primary}
+                    widthPct={charData.stats.spd}
+                  />
                 </div>
 
                 {/* Skill info */}
