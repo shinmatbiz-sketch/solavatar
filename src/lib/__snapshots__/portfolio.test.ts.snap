@@ -1,0 +1,71 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`getTokenPortfolio (characterization) > demo address demo:ancient returns fixture holdings without network 1`] = `
+[
+  {
+    "amount": 1250000,
+    "change4hPct": 1.2,
+    "logo": null,
+    "mint": "native",
+    "name": "Solana",
+    "priceUsd": 152.3,
+    "symbol": "SOL",
+    "valueUsd": 190375000,
+  },
+  {
+    "amount": 42000000,
+    "change4hPct": 0,
+    "logo": null,
+    "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "name": "USD Coin",
+    "priceUsd": 1,
+    "symbol": "USDC",
+    "valueUsd": 42000000,
+  },
+  {
+    "amount": 9800000,
+    "change4hPct": -3.4,
+    "logo": null,
+    "mint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+    "name": "Jupiter",
+    "priceUsd": 0.82,
+    "symbol": "JUP",
+    "valueUsd": 8036000,
+  },
+]
+`;
+
+exports[`getTokenPortfolio (characterization) > demo address demo:og returns fixture holdings without network 1`] = `
+[
+  {
+    "amount": 84.2,
+    "change4hPct": 1.2,
+    "logo": null,
+    "mint": "native",
+    "name": "Solana",
+    "priceUsd": 152.3,
+    "symbol": "SOL",
+    "valueUsd": 12823.7,
+  },
+  {
+    "amount": 22.1,
+    "change4hPct": 1.1,
+    "logo": null,
+    "mint": "mSoLzYCxHdYgdzU16g5QSh3i5K3z3KZK7ytfqcJm7So",
+    "name": "Marinade staked SOL",
+    "priceUsd": 186.4,
+    "symbol": "mSOL",
+    "valueUsd": 4119.4,
+  },
+  {
+    "amount": 1520.55,
+    "change4hPct": 0,
+    "logo": null,
+    "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "name": "USD Coin",
+    "priceUsd": 1,
+    "symbol": "USDC",
+    "valueUsd": 1520.55,
+  },
+]
+`;

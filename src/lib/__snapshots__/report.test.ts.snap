@@ -1,0 +1,69 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`getWalletReport (characterization) > demo profile demo:degen freezes stats under pinned clock 1`] = `
+{
+  "charm": 75,
+  "curiosity": 39,
+  "level": 20,
+  "primaryStat": "wisdom",
+  "rarity": "common",
+  "rarityLabel": "コモン",
+  "stage": 2,
+  "stageName": "master",
+  "strength": 74,
+  "total": 53,
+  "vitality": 0,
+  "wisdom": 78,
+}
+`;
+
+exports[`getWalletReport (characterization) > demo profile demo:newbie freezes stats under pinned clock 1`] = `
+{
+  "charm": 0,
+  "curiosity": 28,
+  "level": 4,
+  "primaryStat": "wisdom",
+  "rarity": "common",
+  "rarityLabel": "コモン",
+  "stage": 1,
+  "stageName": "expert",
+  "strength": 19,
+  "total": 19,
+  "vitality": 0,
+  "wisdom": 48,
+}
+`;
+
+exports[`getWalletReport (characterization) > demo profile demo:og freezes stats under pinned clock 1`] = `
+{
+  "charm": 38,
+  "curiosity": 36,
+  "level": 12,
+  "primaryStat": "wisdom",
+  "rarity": "common",
+  "rarityLabel": "コモン",
+  "stage": 2,
+  "stageName": "master",
+  "strength": 50,
+  "total": 62,
+  "vitality": 88,
+  "wisdom": 97,
+}
+`;
+
+exports[`getWalletReport (characterization) > demo:ancient is deterministic (stage 6 whale) 1`] = `
+{
+  "charm": 284,
+  "curiosity": 134,
+  "level": 999,
+  "primaryStat": "vitality",
+  "rarity": "legend",
+  "rarityLabel": "レジェンド",
+  "stage": 6,
+  "stageName": "ancient",
+  "strength": 261,
+  "total": 226,
+  "vitality": 353,
+  "wisdom": 99,
+}
+`;
