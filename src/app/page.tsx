@@ -78,9 +78,6 @@ export default function Home() {
 
       <footer className="text-muted text-xs mt-auto pt-8 flex flex-col items-center gap-2">
         <p>読み取り専用。署名やウォレット接続は不要です。</p>
-        <Link href="/preview" className="text-accent hover:underline mt-1">
-          ✨ 全オーラエフェクト（レア度・属性・スピード）プレビュー一覧を確認 ✨
-        </Link>
       </footer>
     </main>
   );
