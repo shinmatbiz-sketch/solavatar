@@ -106,8 +106,8 @@ export default function PreviewPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
               {STYLES.map((style) => {
                 const addr = getDemoAddress(rarity.key, style.key);
-                const charData = generateCharacterData(addr);
-                const svgHtml = generateAvatarSvg(addr, 7); // Show fully equipped stage 7 character
+                const charData = generateCharacterData(addr, 6);
+                const svgHtml = generateAvatarSvg(addr, 6); // Show fully equipped stage 6 character
                 const glowClass = `glow-active glow-rarity-${rarity.key} glow-speed-${speed} glow-style-${style.key}`;
 
                 return (

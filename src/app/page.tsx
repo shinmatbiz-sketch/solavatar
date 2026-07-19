@@ -24,7 +24,7 @@ export default function Home() {
       stats: computeStats(profile.metrics),
     })),
   ].map((d) => {
-    const charData = generateCharacterData(d.address);
+    const charData = generateCharacterData(d.address, d.stats.stage);
     return {
       ...d,
       charData,

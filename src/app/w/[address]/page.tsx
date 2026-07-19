@@ -62,7 +62,7 @@ export default async function WalletPage({ params }: Props) {
   }
 
   const { metrics, stats, demoLabel } = report;
-  const charData = generateCharacterData(decoded);
+  const charData = generateCharacterData(decoded, stats.stage);
   const monthlySeries = buildMonthlySeries(metrics.monthly, new Date(), 12);
   const topTypes = Object.entries(metrics.byType)
     .sort(([, a], [, b]) => b - a)

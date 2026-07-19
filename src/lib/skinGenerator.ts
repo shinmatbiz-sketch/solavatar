@@ -819,7 +819,7 @@ export function computeFrontView(
 
 // Generate static SVG of 16x32 character front view
 export function generateAvatarSvg(address: string, stage = 6): string {
-  const charData = generateCharacterData(address);
+  const charData = generateCharacterData(address, stage);
   const { skinPixels } = charData;
 
   const view = computeFrontView(skinPixels, stage);
