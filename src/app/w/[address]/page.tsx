@@ -6,6 +6,7 @@ import { MonthlyChart } from '@/components/MonthlyChart';
 import { RadarChart } from '@/components/RadarChart';
 import { ShareActions } from '@/components/ShareActions';
 import { StatBar } from '@/components/StatBar';
+import { ErrorScreen } from '@/components/ErrorScreen';
 import {
   STAGE_LABELS,
   TYPE_LABELS,
@@ -29,20 +30,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-function ErrorPanel({ message }: { message: string }) {
-  return (
-    <main className="flex-1 flex flex-col items-center justify-center gap-6 px-6">
-      <div className="pixel-frame p-8 max-w-md text-center">
-        <p className="text-danger text-lg mb-3">▲ エラー</p>
-        <p className="text-sm text-muted leading-6">{message}</p>
-      </div>
-      <Link href="/" className="pixel-btn pixel-btn--ghost px-5 py-2 text-xs">
-        ◀ もどる
-      </Link>
-    </main>
-  );
-}
-
 const STAT_BARS = [
   { key: 'vitality',  en: 'HP',  ja: 'たいりょく (vitality)',  color: 'secondary' },
   { key: 'strength',  en: 'ATK', ja: 'きんりょく (strength)',  color: 'accent' },
@@ -63,8 +50,11 @@ export default async function WalletPage({ params }: Props) {
       getTokenPortfolio(decoded),
     ]);
   } catch (e) {
+    // Render (not throw) so the ReportError message survives: a production
+    // build redacts Server Component exception messages before they reach
+    // the client, but a normally-rendered ErrorScreen keeps the text intact.
     return (
-      <ErrorPanel
+      <ErrorScreen
         message={e instanceof ReportError ? e.message : '不明なエラーが発生しました'}
       />
     );
