@@ -7,11 +7,15 @@ export async function fetchUsdJpy(): Promise<number | null> {
       headers: JSON_HEADERS,
       next: { revalidate: 3600 },
     });
-    if (!res.ok) return null;
+    if (!res.ok) {
+      console.warn(`[fx] frankfurter.app ${res.status}`);
+      return null;
+    }
     const data = await res.json();
     const rate = data?.rates?.JPY;
     return typeof rate === 'number' ? rate : null;
-  } catch {
+  } catch (e) {
+    console.warn('[fx] fetchUsdJpy failed:', e);
     return null;
   }
 }

@@ -142,14 +142,18 @@ export async function fetchChange4h(mint: string): Promise<number | null> {
       `${GT}/networks/solana/pools/${choice.pool}/ohlcv/hour?aggregate=1&limit=6&token=${choice.side}`,
       { headers: JSON_HEADERS, next: { revalidate: 300 } },
     );
-    if (!ohlcvRes.ok) return null;
+    if (!ohlcvRes.ok) {
+      console.warn(`[prices] GeckoTerminal OHLCV ${ohlcvRes.status} for ${mint}`);
+      return null;
+    }
     const ohlcv = await ohlcvRes.json();
     const list = ohlcv.data?.attributes?.ohlcv_list;
     const pct = Array.isArray(list) ? change4hFromOhlcv(list) : null;
     // Only cache real results; a rate-limited null should retry next view.
     if (pct !== null) ttlSet(changeCache, mint, pct);
     return pct;
-  } catch {
+  } catch (e) {
+    console.warn(`[prices] fetchChange4h failed for ${mint}:`, e);
     return null;
   }
 }
@@ -200,9 +204,13 @@ export async function fetchChanges4hBirdeye(
         next: { revalidate: 300 },
       },
     );
-    if (!res.ok) return new Map();
+    if (!res.ok) {
+      console.warn(`[prices] Birdeye price_volume/multi ${res.status}`);
+      return new Map();
+    }
     return parseBirdeyeChanges(await res.json());
-  } catch {
+  } catch (e) {
+    console.warn('[prices] fetchChanges4hBirdeye failed:', e);
     return new Map();
   }
 }
