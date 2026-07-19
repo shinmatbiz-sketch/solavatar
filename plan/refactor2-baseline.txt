@@ -1,0 +1,39 @@
+Refactoring Round 2 Baseline
+============================
+Date: 2026-07-19
+Branch: refactor/round2
+
+1. npx vitest run
+-----------------
+Result: PASS
+Test Files  9 passed (9)
+     Tests  66 passed (66)
+Duration  455ms
+
+2. npx tsc --noEmit
+-------------------
+Result: PASS (0 errors)
+
+3. npx eslint src
+-----------------
+Result: 0 errors, 2 warnings
+
+D:\Dev\solavatar\src\app\global-error.tsx
+  30:9  warning  Custom fonts not added in `pages/_document.js` will only load for a single page. This is discouraged. See: https://nextjs.org/docs/messages/no-page-custom-font  @next/next/no-page-custom-font
+
+D:\Dev\solavatar\src\app\layout.tsx
+  24:9  warning  Custom fonts not added in `pages/_document.js` will only load for a single page. This is discouraged. See: https://nextjs.org/docs/messages/no-page-custom-font  @next/next/no-page-custom-font
+
+4. npm run build
+----------------
+Result: SUCCESS
+Next.js 16.2.10 (Turbopack)
+Compiled successfully in 1842ms
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ƒ /api/wallet/[address]
+├ ○ /avatar
+├ ƒ /w/[address]
+└ ƒ /w/-/opengraph-image
