@@ -17,6 +17,15 @@ import {
   drawSkinBox,
   type Color,
 } from './skin/paint';
+import {
+  makeHeadFront,
+  makeBodyFront,
+  makeLegFront,
+  makeArmFront,
+  makeHatFront,
+  makeJacketFront,
+  type SkinCtx,
+} from './skin/parts';
 
 // Re-exported so existing consumers (avatarCanvas.ts) keep importing from here.
 export { colorToStyle };
@@ -102,35 +111,20 @@ export function generateCharacterData(address: string, stage = 6): CharacterData
   }
 
   // 2. Generate Pixel layout
-  // Helper to build 8x8 Head Front Face
-  const makeHeadFront = (): Color[] => {
-    const face: Color[] = new Array(64).fill(skinColor);
-    // Hair on top (rows 0, 1, 2) and sides
-    for (let x = 0; x < 8; x++) {
-      face[0 * 8 + x] = hairColor;
-      face[1 * 8 + x] = hairColor;
-    }
-    face[2 * 8 + 0] = hairColor;
-    face[2 * 8 + 7] = hairColor;
-    face[3 * 8 + 0] = hairColor;
-    face[3 * 8 + 7] = hairColor;
-    face[4 * 8 + 0] = hairColor;
-    face[4 * 8 + 7] = hairColor;
-
-    // Eyes
-    face[4 * 8 + 1] = hexToColor('#ffffff');
-    face[4 * 8 + 2] = eyeColor;
-    face[4 * 8 + 5] = eyeColor;
-    face[4 * 8 + 6] = hexToColor('#ffffff');
-
-    // Mouth
-    face[6 * 8 + 3] = hexToColor('#e11d48');
-    face[6 * 8 + 4] = hexToColor('#e11d48');
-
-    return face;
+  const ctx: SkinCtx = {
+    rand,
+    stage,
+    element,
+    seed,
+    skinColor,
+    hairColor,
+    eyeColor,
+    colorPrimary,
+    colorSecondary,
+    colorAccent,
   };
 
-  const headFront = makeHeadFront();
+  const headFront = makeHeadFront(ctx);
 
   // Draw Head Base (0, 0) - w=8, h=8, d=8
   drawSkinBox(
@@ -153,26 +147,6 @@ export function generateCharacterData(address: string, stage = 6): CharacterData
   );
 
   // 3. Draw Body Base (16, 16) - w=4, h=12, d=8
-  const makeBodyFront = (): Color[] => {
-    const f: Color[] = [];
-    for (let y = 0; y < 12; y++) {
-      for (let x = 0; x < 8; x++) {
-        let c = colorPrimary;
-        if (y === 0) c = skinColor;
-        else if (y < 4) c = colorPrimary;
-        else if (y < 10) c = colorSecondary;
-        else c = colorPrimary;
-
-        // Accent Core Reactor
-        if (y >= 4 && y <= 6 && x >= 3 && x <= 4) {
-          c = colorAccent;
-        }
-        f.push(c);
-      }
-    }
-    return f;
-  };
-
   drawSkinBox(
     pixels,
     16,
@@ -184,7 +158,7 @@ export function generateCharacterData(address: string, stage = 6): CharacterData
       top: colorPrimary,
       bottom: colorPrimary,
       right: colorPrimary,
-      front: makeBodyFront(),
+      front: makeBodyFront(ctx),
       left: colorPrimary,
       back: colorPrimary,
     },
@@ -193,19 +167,6 @@ export function generateCharacterData(address: string, stage = 6): CharacterData
   );
 
   // 4. Arms and Legs
-  const makeLegFront = (): Color[] => {
-    const f: Color[] = [];
-    for (let y = 0; y < 12; y++) {
-      for (let x = 0; x < 4; x++) {
-        let c = colorPrimary;
-        if (y >= 8) c = colorSecondary;
-        if (y === 11 && (x === 0 || x === 3)) c = colorAccent;
-        f.push(c);
-      }
-    }
-    return f;
-  };
-
   // Right Leg (0, 16)
   drawSkinBox(
     pixels,
@@ -218,7 +179,7 @@ export function generateCharacterData(address: string, stage = 6): CharacterData
       top: colorPrimary,
       bottom: colorSecondary,
       right: colorPrimary,
-      front: makeLegFront(),
+      front: makeLegFront(ctx),
       left: colorPrimary,
       back: colorPrimary,
     },
@@ -238,26 +199,13 @@ export function generateCharacterData(address: string, stage = 6): CharacterData
       top: colorPrimary,
       bottom: colorSecondary,
       right: colorPrimary,
-      front: makeLegFront(),
+      front: makeLegFront(ctx),
       left: colorPrimary,
       back: colorPrimary,
     },
     rand,
     10
   );
-
-  const makeArmFront = (): Color[] => {
-    const f: Color[] = [];
-    for (let y = 0; y < 12; y++) {
-      for (let x = 0; x < 4; x++) {
-        let c = colorPrimary;
-        if (y >= 6) c = skinColor;
-        if (y >= 10) c = colorSecondary;
-        f.push(c);
-      }
-    }
-    return f;
-  };
 
   // Right Arm (40, 16)
   drawSkinBox(
@@ -271,7 +219,7 @@ export function generateCharacterData(address: string, stage = 6): CharacterData
       top: colorPrimary,
       bottom: skinColor,
       right: colorPrimary,
-      front: makeArmFront(),
+      front: makeArmFront(ctx),
       left: colorPrimary,
       back: colorPrimary,
     },
@@ -291,7 +239,7 @@ export function generateCharacterData(address: string, stage = 6): CharacterData
       top: colorPrimary,
       bottom: skinColor,
       right: colorPrimary,
-      front: makeArmFront(),
+      front: makeArmFront(ctx),
       left: colorPrimary,
       back: colorPrimary,
     },
@@ -301,72 +249,7 @@ export function generateCharacterData(address: string, stage = 6): CharacterData
 
   // 5. OVERLAYS (Accessories) - HIGHLY DISTINCT BY ELEMENT
   // Head Overlay (Hat) (32, 0)
-  const makeHatFront = (): (Color | null)[] => {
-    const f: (Color | null)[] = new Array(64).fill(null);
-    
-    if (stage === 6) {
-      // Angel Halo: Golden floating crown at the top
-      for (let x = 1; x <= 6; x++) {
-        f[0 * 8 + x] = colorSecondary;
-        f[1 * 8 + x] = colorAccent;
-      }
-      f[1 * 8 + 1] = null;
-      f[1 * 8 + 6] = null;
-      return f;
-    }
-
-    if (element === 'Cyber') {
-      // Cyber Visor: Sleek VR Goggles / Visor (rows 3, 4)
-      for (let x = 1; x <= 6; x++) {
-        f[3 * 8 + x] = { ...colorSecondary, a: 220 };
-        f[4 * 8 + x] = { ...colorSecondary, a: 220 };
-      }
-      // Cyber Headphones on sides
-      f[4 * 8 + 0] = colorAccent;
-      f[4 * 8 + 7] = colorAccent;
-      f[5 * 8 + 0] = colorAccent;
-      f[5 * 8 + 7] = colorAccent;
-    } else if (element === 'Void') {
-      // Wizard Hood / Galaxy Cowl: Wrap head in deep purple
-      for (let y = 0; y < 8; y++) {
-        for (let x = 0; x < 8; x++) {
-          if (x === 0 || x === 7 || y === 0 || y === 1) {
-            f[y * 8 + x] = colorSecondary; // purple hood borders
-          }
-        }
-      }
-      f[2 * 8 + 1] = colorAccent;
-      f[2 * 8 + 6] = colorAccent;
-    } else if (element === 'Inferno') {
-      // Demon Horns: Upward red spikes on top-left and top-right
-      f[0 * 8 + 1] = colorSecondary;
-      f[1 * 8 + 1] = colorSecondary;
-      f[2 * 8 + 1] = colorAccent;
-      f[0 * 8 + 6] = colorSecondary;
-      f[1 * 8 + 6] = colorSecondary;
-      f[2 * 8 + 6] = colorAccent;
-    } else if (element === 'Solana') {
-      // Leaves Crown / Elven Ears: green crown + pointed ears
-      for (let x = 1; x <= 6; x++) {
-        if (x % 2 === 1) f[2 * 8 + x] = colorAccent;
-        f[3 * 8 + x] = colorSecondary;
-      }
-      // Pointy Ears
-      f[4 * 8 + 0] = skinColor;
-      f[3 * 8 + 0] = skinColor;
-      f[4 * 8 + 7] = skinColor;
-      f[3 * 8 + 7] = skinColor;
-    } else if (element === 'Glitch') {
-      // Glitchband: horizontal pixel shift / broken band
-      for (let x = 0; x < 8; x++) {
-        if ((x + seed) % 3 === 0) f[3 * 8 + x] = colorSecondary;
-        if ((x + seed) % 3 === 1) f[4 * 8 + x] = colorAccent;
-      }
-    }
-    return f;
-  };
-
-  const hatFront = makeHatFront();
+  const hatFront = makeHatFront(ctx);
   drawSkinBox(
     pixels,
     32,
@@ -383,67 +266,6 @@ export function generateCharacterData(address: string, stage = 6): CharacterData
   );
 
   // Body Overlay (Jacket) (16, 32)
-  const makeJacketFront = (): (Color | null)[] => {
-    const f: (Color | null)[] = new Array(8 * 12).fill(null);
-    
-    if (stage === 6) {
-      // Angel Breastplate: Pure white armor with gold chest cross
-      for (let y = 0; y < 12; y++) {
-        for (let x = 0; x < 8; x++) {
-          if (x === 3 || x === 4 || y === 4 || y === 5) {
-            f[y * 8 + x] = colorSecondary; // gold cross
-          } else if (y >= 1 && y <= 10) {
-            f[y * 8 + x] = colorPrimary; // white plates
-          }
-        }
-      }
-      return f;
-    }
-
-    if (element === 'Cyber') {
-      // Cyber Harness / Neon Jacket: X harness lines
-      for (let y = 1; y < 11; y++) {
-        f[y * 8 + y % 8] = colorSecondary;
-        f[y * 8 + (7 - y % 8)] = colorSecondary;
-      }
-    } else if (element === 'Void') {
-      // Nebula Cape: starry sparkles in the center
-      for (let y = 2; y < 10; y++) {
-        f[y * 8 + 3] = colorSecondary;
-        f[y * 8 + 4] = colorSecondary;
-        if (y % 3 === 0) {
-          f[y * 8 + 2] = colorAccent;
-          f[y * 8 + 5] = colorAccent;
-        }
-      }
-    } else if (element === 'Inferno') {
-      // Lava Armor: glowing molten core
-      for (let y = 3; y < 9; y++) {
-        for (let x = 2; x < 6; x++) {
-          f[y * 8 + x] = colorSecondary;
-        }
-      }
-      f[5 * 8 + 3] = colorAccent;
-      f[5 * 8 + 4] = colorAccent;
-    } else if (element === 'Solana') {
-      // Vine Wraps / Elven Cloak
-      for (let y = 1; y < 11; y += 2) {
-        f[y * 8 + 1] = colorSecondary;
-        f[y * 8 + 6] = colorSecondary;
-        f[(y + 1) * 8 + 2] = colorAccent;
-        f[(y + 1) * 8 + 5] = colorAccent;
-      }
-    } else if (element === 'Glitch') {
-      // Noise Blocks
-      for (let i = 0; i < 20; i++) {
-        const ry = Math.floor(rand() * 12);
-        const rx = Math.floor(rand() * 8);
-        f[ry * 8 + rx] = rand() > 0.5 ? colorSecondary : colorAccent;
-      }
-    }
-    return f;
-  };
-
   drawSkinBox(
     pixels,
     16,
@@ -452,7 +274,7 @@ export function generateCharacterData(address: string, stage = 6): CharacterData
     12,
     8,
     {
-      front: makeJacketFront().map((c) => c || { r: 0, g: 0, b: 0, a: 0 }),
+      front: makeJacketFront(ctx).map((c) => c || { r: 0, g: 0, b: 0, a: 0 }),
     },
     rand,
     5
