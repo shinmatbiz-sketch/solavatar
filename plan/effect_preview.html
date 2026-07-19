@@ -3,10 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SolPet 背景Blinkエフェクト プレビュー一覧</title>
+  <title>SolPet 人型アバター＆全オーラエフェクトプレビュー一覧</title>
   <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
   <style>
-    /* ─── 共通変数とベーススタイル ─── */
     :root {
       --bg: #0b0e1d;
       --surface: #141830;
@@ -46,8 +45,8 @@
       z-index: 50;
       background: repeating-linear-gradient(
         0deg,
-        rgba(0, 0, 0, 0.1) 0px,
-        rgba(0, 0, 0, 0.1) 1px,
+        rgba(0, 0, 0, 0.05) 0px,
+        rgba(0, 0, 0, 0.05) 1px,
         transparent 1px,
         transparent 3px
       ),
@@ -56,77 +55,74 @@
 
     header {
       text-align: center;
-      margin-bottom: 3rem;
+      margin-bottom: 2rem;
     }
 
     h1 {
       font-family: var(--font-pixel);
-      font-size: 2.5rem;
+      font-size: 2.2rem;
       color: var(--accent);
       text-shadow: 0 0 10px rgba(98, 230, 168, 0.4);
       margin-bottom: 0.5rem;
-      letter-spacing: 0.1em;
+      letter-spacing: 0.05em;
     }
 
     .subtitle {
-      font-size: 1rem;
+      font-size: 0.95rem;
       color: var(--muted);
-      max-width: 600px;
+      max-width: 700px;
       margin: 0 auto 1.5rem auto;
       line-height: 1.6;
     }
 
     /* ─── コントロールパネル ─── */
     .controls {
-      display: flex;
-      justify-content: center;
-      gap: 1rem;
-      margin-bottom: 3rem;
       background: var(--surface);
       border: 3px solid var(--line);
-      padding: 1rem;
-      max-width: 500px;
-      margin-left: auto;
-      margin-right: auto;
+      padding: 1.5rem;
+      max-width: 800px;
+      margin: 0 auto 3rem auto;
       box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--line);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      justify-content: space-around;
     }
 
-    .btn-group {
+    .control-group {
       display: flex;
       flex-direction: column;
       gap: 0.5rem;
-      width: 100%;
+      align-items: center;
     }
 
-    .label-title {
+    .control-title {
       font-family: var(--font-pixel);
       font-size: 0.85rem;
       color: var(--muted);
-      text-align: center;
     }
 
     .btn-row {
       display: flex;
       gap: 0.5rem;
-      justify-content: center;
     }
 
-    .speed-btn {
+    .control-btn {
       font-family: var(--font-pixel);
       background: var(--surface-2);
       color: var(--ink);
       border: 2px solid var(--line);
-      padding: 0.4rem 1rem;
+      padding: 0.4rem 0.8rem;
       cursor: pointer;
-      font-size: 0.9rem;
+      font-size: 0.85rem;
       transition: all 0.1s ease;
     }
 
-    .speed-btn:hover {
+    .control-btn:hover {
       border-color: var(--accent);
     }
 
-    .speed-btn.active {
+    .control-btn.active {
       background: var(--accent);
       color: #06281a;
       border-color: #0a3a26;
@@ -136,8 +132,8 @@
     /* ─── グリッドレイアウト ─── */
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 2.5rem;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 2rem;
       max-width: 1400px;
       margin: 0 auto;
     }
@@ -147,11 +143,11 @@
       background: var(--surface);
       border: 3px solid var(--line);
       box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--line), 0 10px 20px rgba(0, 0, 0, 0.3);
-      padding: 1.5rem;
+      padding: 1.25rem;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 1rem;
+      gap: 0.75rem;
       transition: transform 0.2s ease;
     }
 
@@ -161,36 +157,34 @@
 
     .card-title {
       font-family: var(--font-pixel);
-      font-size: 1.1rem;
+      font-size: 0.95rem;
       text-align: center;
       color: var(--ink);
+      margin-top: 0.25rem;
     }
 
-    /* ─── キャラクターディスプレイ領域 ─── */
-    .pet-screen {
-      background: radial-gradient(ellipse at 50% 35%, rgba(98, 230, 168, 0.05), transparent 70%), var(--surface-2);
+    .card-desc {
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    /* ─── アバターレンダリング領域 ─── */
+    .canvas-container {
       width: 100%;
       aspect-ratio: 1 / 1;
-      max-width: 220px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      max-width: 180px;
       position: relative;
       overflow: hidden;
       border: 3px solid var(--line);
       box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--line);
     }
 
-    .pet-screen svg {
+    canvas {
+      width: 100%;
+      height: 100%;
       image-rendering: pixelated;
-      filter: drop-shadow(0 6px 0 rgba(0, 0, 0, 0.35));
-      animation: pet-idle 1.6s steps(2, end) infinite;
-      z-index: 10;
-    }
-
-    @keyframes pet-idle {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-4px); }
     }
 
     /* ─── レア度バッジ ─── */
@@ -203,7 +197,6 @@
       padding: 2px 6px;
       border-style: solid;
       border-width: 2px;
-      image-rendering: pixelated;
       text-transform: uppercase;
       letter-spacing: 0.05em;
       line-height: 1;
@@ -243,39 +236,21 @@
       50% { box-shadow: 0 0 18px rgba(234, 179, 8, 0.7); }
     }
 
-    /* ─── Glow / Blink CSS 定義 (実装そのまま) ─── */
+    /* ─── Glow / Blink CSS アニメーション効果 ─── */
+    .glow-rarity-common { --glow-color: rgba(138, 142, 155, 0.25); }
+    .glow-rarity-rare { --glow-color: rgba(59, 130, 246, 0.55); }
+    .glow-rarity-epic { --glow-color: rgba(168, 85, 247, 0.75); }
+    .glow-rarity-legend { --glow-color: rgba(234, 179, 8, 0.95); }
 
-    /* 1. Rarity Color Variables */
-    .glow-rarity-common {
-      --glow-color: rgba(138, 142, 155, 0.25);
-    }
-    .glow-rarity-rare {
-      --glow-color: rgba(59, 130, 246, 0.55);
-    }
-    .glow-rarity-epic {
-      --glow-color: rgba(168, 85, 247, 0.7);
-    }
-    .glow-rarity-legend {
-      --glow-color: rgba(234, 179, 8, 0.85);
-    }
+    .glow-speed-slow { --glow-speed: 3.2s; }
+    .glow-speed-medium { --glow-speed: 1.6s; }
+    .glow-speed-fast { --glow-speed: 0.8s; }
 
-    /* 2. Speed Variables */
-    .glow-speed-slow {
-      --glow-speed: 3.2s;
-    }
-    .glow-speed-medium {
-      --glow-speed: 1.6s;
-    }
-    .glow-speed-fast {
-      --glow-speed: 0.8s;
-    }
-
-    /* 3. Style Animations */
     .glow-active {
       position: relative;
     }
 
-    /* --- style: strength (炎のような揺らめき) --- */
+    /* 属性オーラ別CSSアニメーションキーフレーム */
     .glow-style-strength {
       animation: glow-style-fire var(--glow-speed) ease-in-out infinite;
     }
@@ -286,11 +261,10 @@
       }
       50% {
         box-shadow: 0 0 16px rgba(0,0,0,0.15) inset, 0 -16px 36px var(--glow-color);
-        transform: scale(1.005) translateY(-1px);
+        transform: scale(1.01) translateY(-1px);
       }
     }
 
-    /* --- style: charm (ネオングリッチ) --- */
     .glow-style-charm {
       animation: glow-style-neon var(--glow-speed) steps(1) infinite;
     }
@@ -299,12 +273,11 @@
         box-shadow: 0 0 16px rgba(0,0,0,0.15) inset, 0 0 24px var(--glow-color);
       }
       10%, 30%, 50%, 70%, 90% {
-        box-shadow: 0 0 16px rgba(0,0,0,0.15) inset, 0 0 8px rgba(0,0,0,0.2);
-        filter: brightness(1.15);
+        box-shadow: 0 0 16px rgba(0,0,0,0.15) inset, 0 0 6px rgba(0,0,0,0.3);
+        filter: brightness(1.1);
       }
     }
 
-    /* --- style: vitality (心臓の鼓動/ダブルパルス) --- */
     .glow-style-vitality {
       animation: glow-style-heart var(--glow-speed) ease-in-out infinite;
     }
@@ -313,17 +286,16 @@
         box-shadow: 0 0 16px rgba(0,0,0,0.15) inset, 0 0 12px var(--glow-color);
       }
       20% {
-        box-shadow: 0 0 16px rgba(0,0,0,0.15) inset, 0 0 28px var(--glow-color);
+        box-shadow: 0 0 16px rgba(0,0,0,0.15) inset, 0 0 32px var(--glow-color);
       }
       40% {
         box-shadow: 0 0 16px rgba(0,0,0,0.15) inset, 0 0 16px var(--glow-color);
       }
       60% {
-        box-shadow: 0 0 16px rgba(0,0,0,0.15) inset, 0 0 32px var(--glow-color);
+        box-shadow: 0 0 16px rgba(0,0,0,0.15) inset, 0 0 36px var(--glow-color);
       }
     }
 
-    /* --- style: wisdom (賢者の波動) --- */
     .glow-style-wisdom {
       animation: glow-style-wave var(--glow-speed) cubic-bezier(0.4, 0, 0.2, 1) infinite;
     }
@@ -332,11 +304,10 @@
         box-shadow: 0 0 16px rgba(0,0,0,0.15) inset, 0 0 10px var(--glow-color);
       }
       50% {
-        box-shadow: 0 0 16px rgba(0,0,0,0.15) inset, 0 0 54px 10px var(--glow-color);
+        box-shadow: 0 0 16px rgba(0,0,0,0.15) inset, 0 0 48px 12px var(--glow-color);
       }
     }
 
-    /* --- style: curiosity (カオス・ドリフト) --- */
     .glow-style-curiosity {
       animation: glow-style-chaos var(--glow-speed) linear infinite;
     }
@@ -359,66 +330,371 @@
 <body>
 
   <header>
-    <h1>SOLPET GLOW PREVIEW</h1>
+    <h1>SOLPET AVATAR & GLOW EFFECTS</h1>
     <p class="subtitle">
-      新しく実装された背景Blinkエフェクトのプレビューページです。<br>
-      レア度 (縦軸) と 各ステータス属性スタイル (横軸) の全20パターンの演出を実機同様のアニメーションで確認できます。
+      決定論的に生成される人型ピクセルアバターと、オーラエフェクトのプレビューページです。<br>
+      レア度 (縦軸 4種) と 属性オーラスタイル (横軸 5種) の計20パターンの演出を確認できます。
     </p>
 
-    <!-- 点滅速度の一括切替コントロール -->
     <div class="controls">
-      <div class="btn-group">
-        <span class="label-title">点滅スピード（進化段階）の一括切り替え</span>
+      <!-- 速度切り替え -->
+      <div class="control-group">
+        <span class="control-title">点滅スピード（進化段階）の一括切り替え</span>
         <div class="btn-row">
-          <button class="speed-btn active" onclick="setSpeed('slow')">SLOW (現在一律適用中)</button>
-          <button class="speed-btn" onclick="setSpeed('medium')">MEDIUM</button>
-          <button class="speed-btn" onclick="setSpeed('fast')">FAST</button>
+          <button class="control-btn active" id="btn-slow" onclick="setSpeed('slow')">SLOW (一律標準)</button>
+          <button class="control-btn" id="btn-medium" onclick="setSpeed('medium')">MEDIUM</button>
+          <button class="control-btn" id="btn-fast" onclick="setSpeed('fast')">FAST</button>
+        </div>
+      </div>
+      
+      <!-- ステージ（進化形態）切り替え -->
+      <div class="control-group">
+        <span class="control-title">進化ステージ (キャラ表示装備)</span>
+        <div class="btn-row">
+          <button class="control-btn" id="stage-btn-0" onclick="setStage(0)">Stage 0 (初心者)</button>
+          <button class="control-btn" id="stage-btn-3" onclick="setStage(3)">Stage 3 (超越者)</button>
+          <button class="control-btn active" id="stage-btn-6" onclick="setStage(6)">Stage 6 (古代神話: 翼)</button>
         </div>
       </div>
     </div>
   </header>
 
-  <!-- カードの全パターン表示グリッド -->
   <main class="grid" id="preview-grid">
-    <!-- JSで自動的に全組み合わせを生成して挿入します -->
+    <!-- JSで20パターンのCanvas入りカードを動的に生成します -->
   </main>
 
   <script>
-    // ダミーのペット (成体) のSVG
-    const dummySvg = `
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12" width="100%" height="100%" shape-rendering="crispEdges">
-        <!-- Body (#818cf8) / Eyes (#1b1e2b) / Belly (#e0f2fe) -->
-        <rect x="2" y="0" width="1" height="1" fill="#818cf8"/>
-        <rect x="9" y="0" width="1" height="1" fill="#818cf8"/>
-        <rect x="2" y="1" width="2" height="1" fill="#818cf8"/>
-        <rect x="8" y="1" width="2" height="1" fill="#818cf8"/>
-        <rect x="2" y="2" width="8" height="1" fill="#818cf8"/>
-        <rect x="1" y="3" width="10" height="1" fill="#818cf8"/>
-        <rect x="1" y="4" width="2" height="1" fill="#818cf8"/>
-        <rect x="3" y="4" width="1" height="1" fill="#1b1e2b"/>
-        <rect x="4" y="4" width="4" height="1" fill="#818cf8"/>
-        <rect x="8" y="4" width="1" height="1" fill="#1b1e2b"/>
-        <rect x="9" y="4" width="2" height="1" fill="#818cf8"/>
-        <rect x="1" y="5" width="10" height="1" fill="#818cf8"/>
-        <rect x="0" y="6" width="4" height="1" fill="#818cf8"/>
-        <rect x="4" y="6" width="4" height="1" fill="#e0f2fe"/>
-        <rect x="8" y="6" width="4" height="1" fill="#818cf8"/>
-        <rect x="0" y="7" width="1" height="1" fill="#818cf8"/>
-        <rect x="2" y="7" width="2" height="1" fill="#818cf8"/>
-        <rect x="4" y="7" width="4" height="1" fill="#e0f2fe"/>
-        <rect x="8" y="7" width="2" height="1" fill="#818cf8"/>
-        <rect x="11" y="7" width="1" height="1" fill="#818cf8"/>
-        <rect x="2" y="8" width="2" height="1" fill="#818cf8"/>
-        <rect x="4" y="8" width="4" height="1" fill="#e0f2fe"/>
-        <rect x="8" y="8" width="2" height="1" fill="#818cf8"/>
-        <rect x="2" y="9" width="8" height="1" fill="#818cf8"/>
-        <rect x="2" y="10" width="2" height="1" fill="#818cf8"/>
-        <rect x="8" y="10" width="2" height="1" fill="#818cf8"/>
-        <rect x="1" y="11" width="2" height="1" fill="#818cf8"/>
-        <rect x="9" y="11" width="2" height="1" fill="#818cf8"/>
-      </svg>
-    `;
+    // ─── 疑似決定論的アバター生成ロジック (Vanilla JS) ───
+    function FNV1a(str) {
+      let hash = 0x811c9dc5;
+      for (let i = 0; i < str.length; i++) {
+        hash ^= str.charCodeAt(i);
+        hash = (hash * 0x01000193) >>> 0;
+      }
+      return hash;
+    }
 
+    function mulberry32(a) {
+      return function() {
+        let t = a += 0x6d2b79f5;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      }
+    }
+
+    // 基本パレット定義
+    const SCHEMES = [
+      { primary: '#0f172a', secondary: '#0891b2', accent: '#a78bfa' }, // Cyber
+      { primary: '#1e1b4b', secondary: '#6d28d9', accent: '#f472b6' }, // Void
+      { primary: '#450a0a', secondary: '#c2410c', accent: '#facc15' }, // Inferno
+      { primary: '#022c22', secondary: '#14f195', accent: '#a855f7' }, // Solana
+      { primary: '#090514', secondary: '#ec4899', accent: '#22d3ee' }  // Glitch
+    ];
+
+    function generateAvatarPixels(seedStr, elementIndex) {
+      const hash = FNV1a(seedStr);
+      const rand = mulberry32(hash);
+
+      const scheme = SCHEMES[elementIndex % SCHEMES.length];
+      const colors = {
+        primary: scheme.primary,
+        secondary: scheme.secondary,
+        accent: scheme.accent,
+        skin: `hsl(${Math.floor(rand() * 30 + 20)}, ${Math.floor(rand() * 40 + 50)}%, ${Math.floor(rand() * 20 + 65)}%)`,
+        hair: `hsl(${Math.floor(rand() * 360)}, 65%, 45%)`,
+        eyes: rand() > 0.5 ? '#111827' : '#1e3a8a',
+        clothes: `hsl(${Math.floor(rand() * 360)}, 60%, 50%)`,
+        ornament: scheme.accent
+      };
+
+      // 16x32 の二次元配列を初期化
+      const view = Array(32).fill(null).map(() => Array(16).fill(null));
+
+      // 頭部 (Y: 2〜9, X: 4〜11)
+      for (let y = 2; y <= 9; y++) {
+        for (let x = 4; x <= 11; x++) {
+          view[y][x] = colors.skin;
+        }
+      }
+      // 髪の毛 (頭の周り、上・横)
+      for (let x = 3; x <= 12; x++) {
+        view[2][x] = colors.hair;
+        view[3][x] = colors.hair;
+      }
+      for (let y = 4; y <= 8; y++) {
+        view[y][3] = colors.hair;
+        view[y][12] = colors.hair;
+      }
+      // 目 (Y: 5, X: 5, 10)
+      view[5][5] = colors.eyes;
+      view[5][10] = colors.eyes;
+
+      // 体 / 服 (Y: 10〜21, X: 3〜12)
+      for (let y = 10; y <= 21; y++) {
+        for (let x = 3; x <= 12; x++) {
+          view[y][x] = colors.clothes;
+        }
+      }
+      // 手 (Y: 12〜16, X: 1〜2, 13-14)
+      for (let y = 12; y <= 16; y++) {
+        view[y][1] = colors.skin;
+        view[y][2] = colors.skin;
+        view[y][13] = colors.skin;
+        view[y][14] = colors.skin;
+      }
+
+      // 足 (Y: 22〜31, X: 4〜7, 8〜11)
+      for (let y = 22; y <= 31; y++) {
+        for (let x = 4; x <= 6; x++) view[y][x] = colors.clothes;
+        for (let x = 9; x <= 11; x++) view[y][x] = colors.clothes;
+        // 靴先
+        if (y === 31) {
+          view[y][3] = '#111827';
+          view[y][4] = '#111827';
+          view[y][11] = '#111827';
+          view[y][12] = '#111827';
+        }
+      }
+
+      // 飾り
+      view[10][7] = colors.ornament;
+      view[10][8] = colors.ornament;
+
+      return { view, colors };
+    }
+
+    // ─── パーティクル & グラデーションヘルパー ───
+    function getElementGradient(elementName) {
+      if (elementName === 'Angel') return ['#ffffff', '#fbbf24'];
+      if (elementName === 'Cyber') return ['#0f172a', '#0891b2'];
+      if (elementName === 'Void') return ['#1e1b4b', '#6d28d9'];
+      if (elementName === 'Inferno') return ['#450a0a', '#c2410c'];
+      if (elementName === 'Solana') return ['#022c22', '#14f195'];
+      return ['#000000', '#4c0519']; // Glitch
+    }
+
+    // ─── レンダリングエンジンループ ───
+    const activeLoops = [];
+
+    function startCanvasRender(canvas, element, rarity, styleKey) {
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const seed = `addr_${styleKey}_${rarity}`;
+      const elementIndex = ['Cyber', 'Void', 'Inferno', 'Solana', 'Glitch'].indexOf(element);
+      const avatar = generateAvatarPixels(seed, elementIndex);
+
+      let time = 0;
+      const particles = [];
+      let isDestroyed = false;
+
+      function spawnParticle() {
+        const interval = window.currentStage === 6 ? 3 : Math.max(2, 12 - window.currentStage);
+        if (time % interval !== 0) return;
+
+        let pColor = avatar.colors.secondary;
+        if (Math.random() > 0.5) pColor = avatar.colors.accent;
+
+        let px = Math.random() * 120 + 4;
+        let py = 130;
+        let pSize = Math.random() * 3 + 1;
+        let pVy = -(Math.random() * 0.8 + 0.4);
+        let pAngle = Math.random() * Math.PI * 2;
+        let pRadius = Math.random() * 30 + 50;
+
+        if (window.currentStage === 6) {
+          py = -10;
+          pVy = Math.random() * 0.4 + 0.3;
+          pColor = '#ffffff';
+          if (Math.random() > 0.6) pColor = '#fbbf24';
+          pSize = Math.random() * 3 + 2;
+        } else if (element === 'Void') {
+          pRadius = 60 + Math.random() * 20;
+          px = 64 + Math.cos(pAngle) * pRadius;
+          py = 64 + Math.sin(pAngle) * pRadius;
+        } else if (element === 'Solana') {
+          py = -10;
+          pVy = Math.random() * 0.4 + 0.5;
+          pSize = Math.random() * 4 + 2;
+        } else if (element === 'Glitch') {
+          px = 64 + (Math.random() - 0.5) * 16;
+          py = 100 + (Math.random() - 0.5) * 16;
+          pRadius = 2 + Math.random() * 6;
+          pVy = 0;
+        }
+
+        particles.push({
+          x: px, y: py, size: pSize, vy: pVy, color: pColor, life: 0,
+          maxLife: window.currentStage === 6 ? Math.random() * 120 + 120 : (element === 'Void' ? 120 : Math.random() * 80 + 40),
+          angle: pAngle, radius: pRadius
+        });
+      }
+
+      function updateAndDrawParticles() {
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.life += 1;
+          if (p.life >= p.maxLife) {
+            particles.splice(i, 1);
+            continue;
+          }
+
+          if (window.currentStage === 6) {
+            p.y += p.vy;
+            p.x += Math.sin(time * 0.04 + p.life * 0.02) * 0.5;
+          } else if (element === 'Inferno') {
+            p.y += p.vy;
+            p.x += Math.sin(time * 0.06 + p.life * 0.05) * 0.3;
+          } else if (element === 'Cyber') {
+            p.y += p.vy;
+          } else if (element === 'Void') {
+            p.radius -= 0.5;
+            p.angle += 0.03;
+            p.x = 64 + Math.cos(p.angle) * p.radius;
+            p.y = 64 + Math.sin(p.angle) * p.radius;
+          } else if (element === 'Solana') {
+            p.y += p.vy;
+            p.x += Math.sin(time * 0.03 + p.life * 0.03) * 0.6;
+          } else if (element === 'Glitch') {
+            p.radius += 0.8;
+            p.x = 64 + Math.cos(p.angle) * p.radius;
+            p.y = 95 + Math.sin(p.angle) * p.radius;
+          }
+
+          ctx.fillStyle = p.color;
+          ctx.globalAlpha = 1 - p.life / p.maxLife;
+
+          if (window.currentStage === 6) {
+            ctx.beginPath();
+            ctx.ellipse(p.x, p.y, p.size, p.size / 2, Math.PI / 4 + Math.sin(time * 0.02) * 0.2, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (element === 'Solana') {
+            ctx.beginPath();
+            ctx.ellipse(p.x, p.y, p.size, p.size / 2.5, Math.sin(time * 0.03 + p.life * 0.02) * 0.5, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (element === 'Glitch') {
+            ctx.fillRect(p.x, p.y, p.size * 2, p.size);
+          } else if (element === 'Inferno') {
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.fillRect(p.x, p.y, p.size, p.size);
+          }
+        }
+        ctx.globalAlpha = 1.0;
+      }
+
+      function drawWings(bounceY) {
+        const wingSwing = Math.sin(time * 0.06) * 4;
+        ctx.save();
+        ctx.shadowColor = '#fbbf24';
+        ctx.shadowBlur = 12;
+
+        // Left Wing
+        const leftGrad = ctx.createLinearGradient(48, 48, 8, 24);
+        leftGrad.addColorStop(0, '#ffffff');
+        leftGrad.addColorStop(0.5, '#fbbf24');
+        leftGrad.addColorStop(1, '#ea580c');
+        ctx.fillStyle = leftGrad;
+        ctx.beginPath();
+        ctx.moveTo(48, 40 + bounceY * 2);
+        ctx.lineTo(8, 20 + wingSwing + bounceY * 2);
+        ctx.lineTo(16, 68 + wingSwing + bounceY * 2);
+        ctx.lineTo(48, 64 + bounceY * 2);
+        ctx.closePath();
+        ctx.fill();
+
+        // Right Wing
+        const rightGrad = ctx.createLinearGradient(80, 48, 120, 24);
+        rightGrad.addColorStop(0, '#ffffff');
+        rightGrad.addColorStop(0.5, '#fbbf24');
+        rightGrad.addColorStop(1, '#ea580c');
+        ctx.fillStyle = rightGrad;
+        ctx.beginPath();
+        ctx.moveTo(80, 40 + bounceY * 2);
+        ctx.lineTo(120, 20 + wingSwing + bounceY * 2);
+        ctx.lineTo(112, 68 + wingSwing + bounceY * 2);
+        ctx.lineTo(80, 64 + bounceY * 2);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function drawBackground() {
+        const bgType = window.currentStage === 6 ? 'Angel' : element;
+        const gradColors = getElementGradient(bgType);
+        const grad = ctx.createLinearGradient(0, 0, 128, 128);
+        grad.addColorStop(0, gradColors[0]);
+        grad.addColorStop(1, gradColors[1]);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 128, 128);
+
+        // Cyber Grid lines
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+        ctx.lineWidth = 1;
+        for (let x = 0; x < 128; x += 16) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 128); ctx.stroke();
+        }
+        for (let y = 0; y < 128; y += 16) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(128, y); ctx.stroke();
+        }
+      }
+
+      function drawAvatarImage(bounceY) {
+        const scale = 4;
+        const offsetX = 32;
+        const offsetY = 0 + bounceY * 2;
+
+        for (let ay = 0; ay < 32; ay++) {
+          for (let ax = 0; ax < 16; ax++) {
+            const pixel = avatar.view[ay][ax];
+            if (pixel) {
+              ctx.fillStyle = pixel;
+              ctx.fillRect(offsetX + ax * scale, offsetY + ay * scale, scale, scale);
+            }
+          }
+        }
+      }
+
+      function loop() {
+        if (isDestroyed) return;
+        time += 1;
+        ctx.clearRect(0, 0, 128, 128);
+
+        drawBackground();
+        spawnParticle();
+        updateAndDrawParticles();
+
+        const bounceY = Math.floor(time / 25) % 2 === 0 ? 0 : 1;
+
+        // Stage 6 古代神話の時のみ翼を描画
+        if (window.currentStage === 6) {
+          drawWings(bounceY);
+        }
+
+        drawAvatarImage(bounceY);
+
+        if (element === 'Glitch' && Math.random() < 0.08) {
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.15)';
+          ctx.fillRect(0, Math.random() * 120, 128, Math.random() * 10 + 2);
+        }
+
+        requestAnimationFrame(loop);
+      }
+
+      loop();
+
+      return {
+        destroy() {
+          isDestroyed = true;
+        }
+      };
+    }
+
+    // ─── UI制御とカードリスト生成 ───
     const rarities = [
       { key: 'common', label: 'コモン', badgeClass: 'rarity-badge--common' },
       { key: 'rare', label: 'レア', badgeClass: 'rarity-badge--rare' },
@@ -427,16 +703,21 @@
     ];
 
     const styles = [
-      { key: 'strength', label: 'ちから (DeFi) ➔ 炎のオーラ' },
-      { key: 'charm', label: 'みりょく (NFT) ➔ グリッチ' },
-      { key: 'vitality', label: 'たいりょく (Stake) ➔ 鼓動' },
-      { key: 'wisdom', label: 'ちえ (Age) ➔ 賢者の波動' },
-      { key: 'curiosity', label: 'こうきしん (多種) ➔ カオス' }
+      { key: 'strength', element: 'Inferno', label: 'ちから (DeFi) ➔ 炎オーラ' },
+      { key: 'charm', element: 'Glitch', label: 'みりょく (NFT) ➔ グリッチ明滅' },
+      { key: 'vitality', element: 'Solana', label: 'たいりょく (Stake) ➔ 脈動鼓動' },
+      { key: 'wisdom', element: 'Void', label: 'ちえ (Age) ➔ 賢者の波動' },
+      { key: 'curiosity', element: 'Cyber', label: 'こうきしん (多種) ➔ カオス移動' }
     ];
 
-    let currentSpeed = 'slow';
+    window.currentSpeed = 'slow';
+    window.currentStage = 6;
 
-    function generateGrid() {
+    function buildGrid() {
+      // 既存のループ処理をすべてクリーンアップ
+      activeLoops.forEach(l => l.destroy());
+      activeLoops.length = 0;
+
       const grid = document.getElementById('preview-grid');
       grid.innerHTML = '';
 
@@ -445,41 +726,56 @@
           const card = document.createElement('div');
           card.className = 'card';
 
-          const title = document.createElement('div');
-          title.className = 'card-title';
-          title.textContent = style.label;
-
           const badge = document.createElement('span');
           badge.className = `rarity-badge ${rarity.badgeClass}`;
           badge.textContent = rarity.label;
 
-          const screen = document.createElement('div');
-          // glow-active, glow-rarity-*, glow-speed-*, glow-style-* の結合
-          screen.className = `pet-screen glow-active glow-rarity-${rarity.key} glow-speed-${currentSpeed} glow-style-${style.key}`;
-          screen.innerHTML = dummySvg;
+          const container = document.createElement('div');
+          container.className = `canvas-container glow-active glow-rarity-${rarity.key} glow-speed-${window.currentSpeed} glow-style-${style.key}`;
+
+          const canvas = document.createElement('canvas');
+          canvas.width = 128;
+          canvas.height = 128;
+
+          container.appendChild(canvas);
+
+          const title = document.createElement('div');
+          title.className = 'card-title';
+          title.textContent = style.label;
+
+          const desc = document.createElement('div');
+          desc.className = 'card-desc';
+          desc.innerHTML = `オーラ色: ${rarity.label}カラー<br>属性: ${style.element}`;
 
           card.appendChild(badge);
-          card.appendChild(screen);
+          card.appendChild(container);
           card.appendChild(title);
+          card.appendChild(desc);
           grid.appendChild(card);
+
+          // レンダリングループを開始
+          const renderLoop = startCanvasRender(canvas, style.element, rarity.key, style.key);
+          activeLoops.push(renderLoop);
         });
       });
     }
 
     function setSpeed(speed) {
-      currentSpeed = speed;
-      
-      // ボタンのアクティブ切り替え
-      const buttons = document.querySelectorAll('.speed-btn');
-      buttons.forEach(btn => btn.classList.remove('active'));
-      event.target.classList.add('active');
-
-      // グリッドの再生成
-      generateGrid();
+      window.currentSpeed = speed;
+      document.querySelectorAll('.control-btn[id^="btn-"]').forEach(btn => btn.classList.remove('active'));
+      document.getElementById(`btn-${speed}`).classList.add('active');
+      buildGrid();
     }
 
-    // 初期起動
-    generateGrid();
+    function setStage(stage) {
+      window.currentStage = stage;
+      document.querySelectorAll('.control-btn[id^="stage-btn-"]').forEach(btn => btn.classList.remove('active'));
+      document.getElementById(`stage-btn-${stage}`).classList.add('active');
+      buildGrid();
+    }
+
+    // 初期ビルド実行
+    buildGrid();
   </script>
 </body>
 </html>
