@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { ANCIENT_STAGE } from '@/lib/skinGenerator';
 import { startAvatarAnimation, downloadSkinPng, downloadCanvasPng } from './avatarCanvas';
 
 interface Props {
@@ -42,7 +43,7 @@ export function AvatarDisplay({
     downloadCanvasPng(canvasRef.current, `${name}_avatar.png`);
   };
 
-  const speed = stage >= 6 ? 'fast' : stage >= 5 ? 'medium' : 'slow';
+  const speed = stage >= ANCIENT_STAGE ? 'fast' : stage >= 5 ? 'medium' : 'slow';
   const glowClasses = stage >= 3
     ? `glow-active glow-rarity-${rarity} glow-speed-${speed} glow-style-${primaryStat}`
     : '';

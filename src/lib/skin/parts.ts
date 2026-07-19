@@ -6,6 +6,7 @@
  * deterministic RNG sequence.
  */
 import { hexToColor, type Color } from './paint';
+import { ANCIENT_STAGE } from './data';
 
 export interface SkinCtx {
   rand: () => number;
@@ -98,7 +99,7 @@ export function makeArmFront(ctx: SkinCtx): Color[] {
 export function makeHatFront(ctx: SkinCtx): (Color | null)[] {
   const f: (Color | null)[] = new Array(64).fill(null);
 
-  if (ctx.stage === 6) {
+  if (ctx.stage === ANCIENT_STAGE) {
     // Angel Halo: Golden floating crown at the top
     for (let x = 1; x <= 6; x++) {
       f[0 * 8 + x] = ctx.colorSecondary;
@@ -164,7 +165,7 @@ export function makeHatFront(ctx: SkinCtx): (Color | null)[] {
 export function makeJacketFront(ctx: SkinCtx): (Color | null)[] {
   const f: (Color | null)[] = new Array(8 * 12).fill(null);
 
-  if (ctx.stage === 6) {
+  if (ctx.stage === ANCIENT_STAGE) {
     // Angel Breastplate: Pure white armor with gold chest cross
     for (let y = 0; y < 12; y++) {
       for (let x = 0; x < 8; x++) {

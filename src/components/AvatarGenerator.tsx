@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 import {
   generateCharacterData,
+  ANCIENT_STAGE,
   type CharacterData,
 } from '@/lib/skinGenerator';
 import { startAvatarAnimation, downloadSkinPng, downloadCanvasPng } from './avatarCanvas';
@@ -29,7 +30,7 @@ export function AvatarGenerator() {
   // Initial generation on mount with a default address
   useEffect(() => {
     const t = setTimeout(() => {
-      setCharData(generateCharacterData(DEFAULT_ADDR, 6));
+      setCharData(generateCharacterData(DEFAULT_ADDR, ANCIENT_STAGE));
       setIsGenerating(false);
     }, 600);
     return () => clearTimeout(t);
@@ -40,7 +41,7 @@ export function AvatarGenerator() {
     setIsGenerating(true);
     // Simulate generation delay for visual effect
     setTimeout(() => {
-      const data = generateCharacterData(targetAddr, 6);
+      const data = generateCharacterData(targetAddr, ANCIENT_STAGE);
       setCharData(data);
       setIsGenerating(false);
     }, 600);
@@ -50,7 +51,7 @@ export function AvatarGenerator() {
   useEffect(() => {
     if (!charData || !canvasRef.current) return;
     const { element, skinPixels, colors } = charData;
-    return startAvatarAnimation(canvasRef.current, { skinPixels, element, colors, stage: 6 });
+    return startAvatarAnimation(canvasRef.current, { skinPixels, element, colors, stage: ANCIENT_STAGE });
   }, [charData]);
 
   // Downloader for 64x64 Minecraft Skin

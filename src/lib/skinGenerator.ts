@@ -4,6 +4,7 @@
  */
 import { fnv1a, mulberry32 } from './rng';
 import {
+  ANCIENT_STAGE,
   CLASSES,
   ELEMENTS,
   PERSONALITIES,
@@ -58,35 +59,35 @@ export interface CharacterData {
 }
 
 // Generate the whole character skin and properties
-export function generateCharacterData(address: string, stage = 6): CharacterData {
+export function generateCharacterData(address: string, stage = ANCIENT_STAGE): CharacterData {
   const seed = fnv1a(address);
   const rand = mulberry32(seed);
 
   // 1. Determine Story metadata
   const className = CLASSES[Math.floor(rand() * CLASSES.length)];
-  const element = stage === 6 ? 'Angel (古代神話)' : ELEMENTS[Math.floor(rand() * ELEMENTS.length)];
-  const personality = stage === 6 ? 'Divine (神聖)' : PERSONALITIES[Math.floor(rand() * PERSONALITIES.length)];
+  const element = stage === ANCIENT_STAGE ? 'Angel (古代神話)' : ELEMENTS[Math.floor(rand() * ELEMENTS.length)];
+  const personality = stage === ANCIENT_STAGE ? 'Divine (神聖)' : PERSONALITIES[Math.floor(rand() * PERSONALITIES.length)];
 
-  const name = stage === 6 
+  const name = stage === ANCIENT_STAGE 
     ? `ArkAngel-${address.slice(0, 3)}${address.slice(-3)}`
     : `Sol${className}-${address.slice(0, 3)}${address.slice(-3)}`;
 
   // Random base stats (boosted for stage 6 ancient)
   const stats = {
-    hp: stage === 6 ? 99 : Math.floor(rand() * 40) + 60,
-    atk: stage === 6 ? 99 : Math.floor(rand() * 40) + 60,
-    def: stage === 6 ? 99 : Math.floor(rand() * 40) + 60,
-    spd: stage === 6 ? 99 : Math.floor(rand() * 40) + 60,
+    hp: stage === ANCIENT_STAGE ? 99 : Math.floor(rand() * 40) + 60,
+    atk: stage === ANCIENT_STAGE ? 99 : Math.floor(rand() * 40) + 60,
+    def: stage === ANCIENT_STAGE ? 99 : Math.floor(rand() * 40) + 60,
+    spd: stage === ANCIENT_STAGE ? 99 : Math.floor(rand() * 40) + 60,
   };
-  const story = stage === 6 
+  const story = stage === ANCIENT_STAGE 
     ? 'オンチェーンの究極進化。神聖なる光の加護を受け、全ネットワークを照らす超越守護者。'
     : STORIES[className]?.[element] || '謎に包まれたブロックチェーンの住人。';
-  const skill = stage === 6
+  const skill = stage === ANCIENT_STAGE
     ? 'ジャスティス・ゴールド・ヘイロー'
     : SKILLS[className]?.[element] || '謎の呪文';
 
   // Colors
-  const palette = stage === 6 
+  const palette = stage === ANCIENT_STAGE 
     ? { primary: '#ffffff', secondary: '#fbbf24', accent: '#fef08a', bgGrad: 'linear-gradient(135deg, #ffffff, #fbbf24)' }
     : ELEMENTS_INFO[element];
   const colorPrimary = hexToColor(palette.primary);
@@ -95,13 +96,13 @@ export function generateCharacterData(address: string, stage = 6): CharacterData
 
   // Deterministic skin tones and hair
   const skinTones = ['#ffdbac', '#f1c27d', '#e0ac69', '#c68642', '#cbd5e1'];
-  const skinColorStr = stage === 6 ? '#ffdbac' : (element === 'Cyborg' ? '#cbd5e1' : skinTones[Math.floor(rand() * skinTones.length)]);
+  const skinColorStr = stage === ANCIENT_STAGE ? '#ffdbac' : (element === 'Cyborg' ? '#cbd5e1' : skinTones[Math.floor(rand() * skinTones.length)]);
   const skinColor = hexToColor(skinColorStr);
 
-  const hairColorStr = stage === 6 ? '#ffffff' : ['#090d16', '#2d1b09', '#f39c12', '#7f8c8d', '#d35400', '#2ecc71', '#9b59b6', '#ffffff'][Math.floor(rand() * 8)];
+  const hairColorStr = stage === ANCIENT_STAGE ? '#ffffff' : ['#090d16', '#2d1b09', '#f39c12', '#7f8c8d', '#d35400', '#2ecc71', '#9b59b6', '#ffffff'][Math.floor(rand() * 8)];
   const hairColor = hexToColor(hairColorStr);
 
-  const eyeColorStr = stage === 6 ? '#fbbf24' : [palette.secondary, palette.accent, '#3b82f6', '#ef4444', '#10b981', '#f59e0b', '#ec4899'][Math.floor(rand() * 7)];
+  const eyeColorStr = stage === ANCIENT_STAGE ? '#fbbf24' : [palette.secondary, palette.accent, '#3b82f6', '#ef4444', '#10b981', '#f59e0b', '#ec4899'][Math.floor(rand() * 7)];
   const eyeColor = hexToColor(eyeColorStr);
 
   // Initialize pixels array (RGBA transparent)
@@ -259,7 +260,7 @@ export function generateCharacterData(address: string, stage = 6): CharacterData
     8,
     {
       front: hatFront.map((c) => c || { r: 0, g: 0, b: 0, a: 0 }),
-      top: stage === 6 || className === 'Mage' ? colorSecondary : undefined,
+      top: stage === ANCIENT_STAGE || className === 'Mage' ? colorSecondary : undefined,
     },
     rand,
     5
@@ -317,6 +318,9 @@ export function generateCharacterData(address: string, stage = 6): CharacterData
 
 /** Overlay parts unlock at these stages (limbs=sleeves+pants). */
 export const OVERLAY_UNLOCK = { limbs: 2, jacket: 4, hat: 6 } as const;
+
+// Re-exported so UI components can import the top stage from here.
+export { ANCIENT_STAGE };
 
 /**
  * Compose the 16x32 front view from a 64x64 skin.
@@ -438,7 +442,7 @@ export function computeFrontView(
 }
 
 // Generate static SVG of 16x32 character front view
-export function generateAvatarSvg(address: string, stage = 6): string {
+export function generateAvatarSvg(address: string, stage = ANCIENT_STAGE): string {
   const charData = generateCharacterData(address, stage);
   const { skinPixels } = charData;
 

@@ -1,4 +1,4 @@
-import { colorToStyle, computeFrontView, type Color } from '@/lib/skinGenerator';
+import { colorToStyle, computeFrontView, ANCIENT_STAGE, type Color } from '@/lib/skinGenerator';
 
 export interface Particle {
   x: number;
@@ -55,7 +55,7 @@ export function spawnParticle(
   element: string,
   colors: { secondary: string; accent: string }
 ): void {
-  const particleInterval = stage === 6 ? 3 : Math.max(2, 12 - stage);
+  const particleInterval = stage === ANCIENT_STAGE ? 3 : Math.max(2, 12 - stage);
   if (time % particleInterval !== 0) return;
 
   let pColor = colors.secondary;
@@ -69,7 +69,7 @@ export function spawnParticle(
   const pAngle = Math.random() * Math.PI * 2;
   let pRadius = Math.random() * 30 + 50;
 
-  if (stage === 6) {
+  if (stage === ANCIENT_STAGE) {
     // Angel Feather: drops from top
     py = -10;
     pVy = Math.random() * 0.4 + 0.3; // slow descend
@@ -102,7 +102,7 @@ export function spawnParticle(
     vx: pVx,
     color: pColor,
     life: 0,
-    maxLife: stage === 6 ? Math.random() * 120 + 120 : (element === 'Void' ? 120 : Math.random() * 80 + 40),
+    maxLife: stage === ANCIENT_STAGE ? Math.random() * 120 + 120 : (element === 'Void' ? 120 : Math.random() * 80 + 40),
     angle: pAngle,
     radius: pRadius
   });
@@ -125,7 +125,7 @@ export function updateAndDrawParticles(
     }
 
     // Behavior by Element / Stage
-    if (stage === 6) {
+    if (stage === ANCIENT_STAGE) {
       // Angel Feather float down with swing
       p.y += p.vy;
       p.x += Math.sin(time * 0.04 + p.life * 0.02) * 0.5;
@@ -177,7 +177,7 @@ export function updateAndDrawParticles(
     ctx.globalAlpha = 1 - p.life / p.maxLife;
 
     // Custom particle shapes
-    if (stage === 6) {
+    if (stage === ANCIENT_STAGE) {
       // Feather: tiny leaf-like path
       ctx.beginPath();
       ctx.ellipse(p.x, p.y, p.size, p.size / 2, Math.PI / 4 + Math.sin(time * 0.02) * 0.2, 0, Math.PI * 2);
@@ -325,7 +325,7 @@ export function startAvatarAnimation(
     const bounceY = Math.floor(time / 25) % 2 === 0 ? 0 : 1;
 
     // 2.5 Draw Stage 6 Angel Wings (Behind character, before drawing it)
-    if (opts.stage === 6) {
+    if (opts.stage === ANCIENT_STAGE) {
       drawAngelWings(ctx, time, bounceY);
     }
 

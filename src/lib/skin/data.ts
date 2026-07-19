@@ -3,6 +3,13 @@
  * Pure data (no randomness), split out of skinGenerator.ts.
  */
 
+/**
+ * Top evolution stage (古代神話) — unlocks the Angel look.
+ * Defined here (a leaf module) so skin/parts.ts can use it without an
+ * import cycle back through skinGenerator.ts; re-exported from there.
+ */
+export const ANCIENT_STAGE = 6;
+
 export const CLASSES = ['Warrior', 'Mage', 'Hacker', 'Ranger', 'Cyborg'];
 export const ELEMENTS = ['Cyber', 'Void', 'Inferno', 'Solana', 'Glitch'];
 export const PERSONALITIES = ['Brave', 'Calm', 'Sneaky', 'Glitched', 'Divine'];
