@@ -97,12 +97,22 @@ export function selectTopPool(
 // in module scope: pool discovery for a day, computed change for 10 minutes.
 const POOL_TTL_MS = 24 * 3600_000;
 const CHANGE_TTL_MS = 10 * 60_000;
-const poolCache = new Map<string, { choice: PoolChoice; ts: number }>();
-const changeCache = new Map<string, { pct: number | null; ts: number }>();
+
+interface TtlEntry<V> { v: V; ts: number }
+function ttlGet<V>(map: Map<string, TtlEntry<V>>, key: string, ttlMs: number): V | undefined {
+  const hit = map.get(key);
+  return hit && Date.now() - hit.ts < ttlMs ? hit.v : undefined;
+}
+function ttlSet<V>(map: Map<string, TtlEntry<V>>, key: string, v: V): void {
+  map.set(key, { v, ts: Date.now() });
+}
+
+const poolCache = new Map<string, TtlEntry<PoolChoice>>();
+const changeCache = new Map<string, TtlEntry<number | null>>();
 
 async function topPoolFor(mint: string): Promise<PoolChoice | null> {
-  const cached = poolCache.get(mint);
-  if (cached && Date.now() - cached.ts < POOL_TTL_MS) return cached.choice;
+  const cached = ttlGet(poolCache, mint, POOL_TTL_MS);
+  if (cached) return cached;
 
   const res = await fetch(`${GT}/networks/solana/tokens/${mint}/pools?page=1`, {
     headers: JSON_HEADERS,
@@ -112,7 +122,7 @@ async function topPoolFor(mint: string): Promise<PoolChoice | null> {
   const json = await res.json();
   const choice = selectTopPool(json.data ?? [], mint);
   if (!choice) return null;
-  poolCache.set(mint, { choice, ts: Date.now() });
+  ttlSet(poolCache, mint, choice);
   return choice;
 }
 
@@ -121,8 +131,8 @@ async function topPoolFor(mint: string): Promise<PoolChoice | null> {
  * top pool lookup → hourly OHLCV. Returns null on any failure.
  */
 export async function fetchChange4h(mint: string): Promise<number | null> {
-  const cached = changeCache.get(mint);
-  if (cached && Date.now() - cached.ts < CHANGE_TTL_MS) return cached.pct;
+  const cached = ttlGet(changeCache, mint, CHANGE_TTL_MS);
+  if (cached !== undefined) return cached;
 
   try {
     const choice = await topPoolFor(mint);
@@ -137,7 +147,7 @@ export async function fetchChange4h(mint: string): Promise<number | null> {
     const list = ohlcv.data?.attributes?.ohlcv_list;
     const pct = Array.isArray(list) ? change4hFromOhlcv(list) : null;
     // Only cache real results; a rate-limited null should retry next view.
-    if (pct !== null) changeCache.set(mint, { pct, ts: Date.now() });
+    if (pct !== null) ttlSet(changeCache, mint, pct);
     return pct;
   } catch {
     return null;
