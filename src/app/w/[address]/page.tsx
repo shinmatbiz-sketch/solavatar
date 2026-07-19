@@ -42,6 +42,13 @@ function ErrorPanel({ message }: { message: string }) {
   );
 }
 
+const STAT_BARS = [
+  { key: 'vitality',  en: 'HP',  ja: 'たいりょく (vitality)',  color: 'secondary' },
+  { key: 'strength',  en: 'ATK', ja: 'きんりょく (strength)',  color: 'accent' },
+  { key: 'wisdom',    en: 'DEF', ja: 'かしこさ (wisdom)',      color: 'ink' },
+  { key: 'curiosity', en: 'SPD', ja: 'こうきしん (curiosity)', color: 'secondary' },
+] as const;
+
 export default async function WalletPage({ params }: Props) {
   const { address } = await params;
   const decoded = decodeURIComponent(address);
@@ -141,73 +148,36 @@ export default async function WalletPage({ params }: Props) {
             {/* Stats Grid with Radar Chart */}
             <div className="grid grid-cols-1 lg:grid-cols-[1fr_220px] gap-6 items-center">
               <div className="flex flex-col gap-4">
-                {/* HP (Vitality) */}
-                <div>
-                  <div className="flex justify-between text-xs mb-1">
-                    <span>HP <span className="text-muted ml-2">たいりょく (vitality)</span></span>
-                    <span style={{ color: charData.colors.secondary }}>{stats.vitality}</span>
-                  </div>
-                  <div className="stat-bar-track">
-                    <div
-                      className="stat-bar-fill"
-                      style={{
-                        width: `${Math.min(100, stats.vitality)}%`,
-                        background: `repeating-linear-gradient(90deg, ${charData.colors.secondary} 0px, ${charData.colors.secondary} 6px, ${charData.colors.primary} 6px, ${charData.colors.primary} 8px)`,
-                      }}
-                    />
-                  </div>
-                </div>
+                {STAT_BARS.map((bar) => {
+                  const val = stats[bar.key];
+                  const barColor = bar.color === 'ink'
+                    ? '#eef1ff'
+                    : bar.color === 'accent'
+                    ? charData.colors.accent
+                    : charData.colors.secondary;
+                  
+                  const textEl = bar.color === 'ink'
+                    ? <span className="text-ink">{val}</span>
+                    : <span style={{ color: bar.color === 'accent' ? charData.colors.accent : charData.colors.secondary }}>{val}</span>;
 
-                {/* ATK (Strength) */}
-                <div>
-                  <div className="flex justify-between text-xs mb-1">
-                    <span>ATK <span className="text-muted ml-2">きんりょく (strength)</span></span>
-                    <span style={{ color: charData.colors.accent }}>{stats.strength}</span>
-                  </div>
-                  <div className="stat-bar-track">
-                    <div
-                      className="stat-bar-fill"
-                      style={{
-                        width: `${Math.min(100, stats.strength)}%`,
-                        background: `repeating-linear-gradient(90deg, ${charData.colors.accent} 0px, ${charData.colors.accent} 6px, ${charData.colors.primary} 6px, ${charData.colors.primary} 8px)`,
-                      }}
-                    />
-                  </div>
-                </div>
-
-                {/* DEF (Wisdom) */}
-                <div>
-                  <div className="flex justify-between text-xs mb-1">
-                    <span>DEF <span className="text-muted ml-2">かしこさ (wisdom)</span></span>
-                    <span className="text-ink">{stats.wisdom}</span>
-                  </div>
-                  <div className="stat-bar-track">
-                    <div
-                      className="stat-bar-fill"
-                      style={{
-                        width: `${Math.min(100, stats.wisdom)}%`,
-                        background: `repeating-linear-gradient(90deg, #eef1ff 0px, #eef1ff 6px, ${charData.colors.primary} 6px, ${charData.colors.primary} 8px)`,
-                      }}
-                    />
-                  </div>
-                </div>
-
-                {/* SPD (Curiosity) */}
-                <div>
-                  <div className="flex justify-between text-xs mb-1">
-                    <span>SPD <span className="text-muted ml-2">こうきしん (curiosity)</span></span>
-                    <span style={{ color: charData.colors.secondary }}>{stats.curiosity}</span>
-                  </div>
-                  <div className="stat-bar-track">
-                    <div
-                      className="stat-bar-fill"
-                      style={{
-                        width: `${Math.min(100, stats.curiosity)}%`,
-                        background: `repeating-linear-gradient(90deg, ${charData.colors.secondary} 0px, ${charData.colors.secondary} 6px, ${charData.colors.primary} 6px, ${charData.colors.primary} 8px)`,
-                      }}
-                    />
-                  </div>
-                </div>
+                  return (
+                    <div key={bar.key}>
+                      <div className="flex justify-between text-xs mb-1">
+                        <span>{bar.en} <span className="text-muted ml-2">{bar.ja}</span></span>
+                        {textEl}
+                      </div>
+                      <div className="stat-bar-track">
+                        <div
+                          className="stat-bar-fill"
+                          style={{
+                            width: `${Math.min(100, val)}%`,
+                            background: `repeating-linear-gradient(90deg, ${barColor} 0px, ${barColor} 6px, ${charData.colors.primary} 6px, ${charData.colors.primary} 8px)`,
+                          }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
 
               {/* Radar Chart */}
