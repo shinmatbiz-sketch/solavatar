@@ -14,9 +14,9 @@ Solanaアドレスを入れると、オンチェーン活動からピクセル�
 | ウォレット年齢 | ちえ |
 | 触れたプログラムの多様性 | こうきしん |
 
-- 総合スコアの閾値（5 / 20 / 50）で **たまご → 幼体 → 成体 → 進化体** に進化
+- 総合スコアの閾値（5 / 50 / 110 / 135 / 160 / 185）で **初心者 → 専門家 → 師範 → 超越者 → 伝説 → 神話 → 古代神話** に進化（Stage 0〜6の7段階）。最上位の古代神話では天使の翼と白金背景が解禁されます。
 - キャラの外見はアドレスをシードにした決定論的生成（同じアドレスは常に同じキャラ）
-- `/w/[address]` ごとにOGPシェアカードを動的生成
+- `/w/[address]` ごとにOGPシェアカードを動的生成（モンスタードット絵を使用）
 - **もちもの（トークン）**: 保有トークンを評価額（JPY換算）順に、単価（＠¥）・4時間前比の変動%付きで表示
   - 残高・価格: Helius DAS API（`getAssetsByOwner` + showFungible/showNativeBalance）
   - 4h変動（優先）: Birdeye `/defi/price_volume/multi`（`BIRDEYE_API_KEY` 設定時）— 1リクエストで全トークン分を一括取得
@@ -41,12 +41,16 @@ npm test        # Vitest（純関数のユニットテスト）
 npm run build   # 本番ビルド
 ```
 
-主要モジュール（すべて `src/lib/`、純関数中心）:
+主要モジュール（`src/lib/` および `src/components/`）:
 
 - `helius.ts` — Helius Enhanced Transactions API クライアント＋正規化
 - `metrics.ts` — tx履歴 → 指標集計（`aggregateMetrics`）
 - `scoring.ts` — 指標 → ステータス・進化段階（`computeStats`）
-- `character.ts` — アドレス → ドット絵SVG（`generateCharacterSvg`）
+- `skinGenerator.ts` — アドレス → 人型アバター・Minecraftスキン・正面SVG（メイン表示用）
+- `character.ts` — アドレス → モンスタードット絵SVG（OGP・404用）
+- `rng.ts` — 決定論的生成のための FNV-1a ハッシュおよび Mulberry32 乱数生成
+- `address.ts` — Base58 アドレスフォーマット正規表現およびバリデーション
+- `components/avatarCanvas.ts` — キャンバス描画および画像ダウンロードヘルパー
 - `tokens.ts` — DAS API → 保有トークン正規化（`normalizeDasAssets`）
 - `prices.ts` — GeckoTerminalプール選定＋4h変動＋USD/JPY（`selectTopPool`, `fetchChange4h`）
 - `portfolio.ts` — 上記を束ねるポートフォリオ取得
