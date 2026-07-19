@@ -1,4 +1,4 @@
-import type { Rarity, StageName, WalletStats } from './types';
+import type { StageName, WalletStats } from './types';
 
 export const STAGE_LABELS: Record<StageName, string> = {
   novice: '初心者',
@@ -10,19 +10,14 @@ export const STAGE_LABELS: Record<StageName, string> = {
   ancient: '古代神話',
 };
 
-export const RARITY_LABELS: Record<Rarity, string> = {
-  common: 'コモン',
-  rare: 'レア',
-  epic: 'エピック',
-  legend: 'レジェンド',
-};
 
-export const STAT_AXES: { key: keyof WalletStats; label: string; hint: string }[] = [
-  { key: 'strength', label: 'ちから', hint: 'スワップ・DeFi操作' },
-  { key: 'charm', label: 'みりょく', hint: 'NFTの売買・ミント' },
-  { key: 'vitality', label: 'たいりょく', hint: 'ステーキング' },
-  { key: 'wisdom', label: 'ちえ', hint: 'ウォレットの年齢' },
-  { key: 'curiosity', label: 'こうきしん', hint: '触れたプログラムの多様性' },
+
+export const STAT_AXES: { key: keyof WalletStats; label: string }[] = [
+  { key: 'strength', label: 'ちから' },
+  { key: 'charm', label: 'みりょく' },
+  { key: 'vitality', label: 'たいりょく' },
+  { key: 'wisdom', label: 'ちえ' },
+  { key: 'curiosity', label: 'こうきしん' },
 ];
 
 export const TYPE_LABELS: Record<string, string> = {
@@ -41,7 +36,7 @@ export const TYPE_LABELS: Record<string, string> = {
   UNKNOWN: 'その他',
 };
 
-export { STAGE_THRESHOLDS } from './scoring';
+
 
 export function shortAddress(address: string): string {
   if (address.length <= 12) return address;
