@@ -2,6 +2,8 @@
  * Deterministic demo wallet histories so the app works without a Helius key.
  */
 import type { TxRecord } from './types';
+import type { WalletMetrics } from './types';
+import type { TokenHolding } from './tokens';
 import { mulberry32 } from './rng';
 
 const DAY = 86_400;
@@ -72,7 +74,6 @@ export const DEMO_PROFILES: Record<string, DemoProfile> = {
  * size (hundreds of millions) cannot be materialized. Totals land ≈226 →
  * 古代神話 (stage 6).
  */
-import type { WalletMetrics } from './types';
 
 export const DEMO_METRIC_PROFILES: Record<
   string,
@@ -129,7 +130,6 @@ export function isDemoAddress(address: string): boolean {
 /** Fixed demo USD/JPY rate so demo pages are stable. */
 export const DEMO_USD_JPY = 155.2;
 
-import type { TokenHolding } from './tokens';
 
 const DEMO_HOLDINGS: Record<string, TokenHolding[]> = {
   'demo:newbie': [
