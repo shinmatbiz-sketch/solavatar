@@ -1,4 +1,4 @@
-import { generateCharacterSvg } from './character';
+
 import {
   DEMO_METRIC_PROFILES,
   DEMO_PROFILES,
@@ -27,7 +27,7 @@ export interface WalletReport {
   demoLabel: string | null;
   metrics: WalletMetrics;
   stats: WalletStats;
-  characterSvg: string;
+
   /** true when txCount hit the signature-pagination cap (value is a lower bound) */
   txCountIsLowerBound: boolean;
 }
@@ -80,7 +80,7 @@ export async function getWalletReport(address: string): Promise<WalletReport> {
     demoLabel,
     metrics,
     stats,
-    characterSvg: generateCharacterSvg(address, stats.stage),
+
     txCountIsLowerBound,
   };
 }

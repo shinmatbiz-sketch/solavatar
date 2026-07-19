@@ -24,7 +24,7 @@ describe('getWalletReport (characterization)', () => {
       expect(r.address).toBe(addr);
       expect(r.demoLabel).toBeTruthy();
       expect(r.txCountIsLowerBound).toBe(false);
-      expect(r.characterSvg.startsWith('<svg')).toBe(true);
+
       expect(r.stats).toMatchSnapshot();
     },
   );
