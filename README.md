@@ -23,6 +23,7 @@ Solanaアドレスを入れると、オンチェーン活動からピクセル�
   - 4h変動（優先）: Birdeye `/defi/price_volume/multi`（`BIRDEYE_API_KEY` 設定時）— 1リクエストで全トークン分を一括取得
   - 4h変動（フォールバック）: GeckoTerminal（キー不要）。信頼できるプール（USDC/USDT/SOLカウンターパート・作成3日以上・出来高順）の1時間足OHLCVから計算。レート制限が厳しいため上位4件のみ＋キャッシュ
   - 為替: frankfurter.app のUSD/JPY（1時間キャッシュ、取得失敗時はUSD表示）
+- **NFTミント（Devnet）**: Phantomを接続すると、自分のウォレットのアバターを Metaplex Core NFT としてミント可能。メタデータ・画像は `/api/nft/[address]` が動的生成するため、ウォレットが育つとNFTの属性も追従します（手数料は接続ウォレット負担・Devnet）
 
 ## セットアップ
 
@@ -30,6 +31,7 @@ Solanaアドレスを入れると、オンチェーン活動からピクセル�
 npm install
 cp .env.example .env.local   # HELIUS_API_KEY を設定（無料: https://dev.helius.xyz/）
                              # BIRDEYE_API_KEY も設定推奨（無料: https://bds.birdeye.so）
+                             # NEXT_PUBLIC_APP_URL に公開URLを設定（Phantomで画像表示するのに必要）
 npm run dev
 ```
 
@@ -65,5 +67,5 @@ npm run build   # 本番ビルド
 
 ## ロードマップ
 
-- **Phase 2**: Metaplex Core（Attributesプラグイン）でキャラをNFT化し、
+- **Phase 2**: Metaplex Core（Attributesプラグイン）でキャラをNFT化（実装済み）し、
   Helius Webhookで属性を自動更新する「育つNFT」へ
