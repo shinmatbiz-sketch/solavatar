@@ -2,8 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-
-const BASE58_ADDRESS = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+import { BASE58_ADDRESS } from '@/lib/address';
 
 export function AddressForm() {
   const router = useRouter();

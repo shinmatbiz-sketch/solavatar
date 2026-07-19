@@ -9,8 +9,8 @@ import { fetchTxCount, fetchTxHistory } from './helius';
 import { aggregateMetrics, scaleMetrics } from './metrics';
 import { computeStats } from './scoring';
 import type { WalletMetrics, WalletStats } from './types';
-
-export const BASE58_ADDRESS = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+import { BASE58_ADDRESS } from './address';
+export { BASE58_ADDRESS };
 
 export class ReportError extends Error {
   constructor(
