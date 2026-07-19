@@ -1,0 +1,53 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`buildNftMetadata > builds standard metadata for a demo wallet 1`] = `
+{
+  "attributes": [
+    {
+      "trait_type": "Level",
+      "value": 12,
+    },
+    {
+      "trait_type": "Stage",
+      "value": "master",
+    },
+    {
+      "trait_type": "Rarity",
+      "value": "common",
+    },
+    {
+      "trait_type": "Class",
+      "value": "Cyborg",
+    },
+    {
+      "trait_type": "Element",
+      "value": "Void",
+    },
+    {
+      "trait_type": "STR",
+      "value": 50,
+    },
+    {
+      "trait_type": "CHA",
+      "value": 38,
+    },
+    {
+      "trait_type": "VIT",
+      "value": 88,
+    },
+    {
+      "trait_type": "WIS",
+      "value": 97,
+    },
+    {
+      "trait_type": "CUR",
+      "value": 36,
+    },
+  ],
+  "description": "Solavatar — Solanaウォレット demo:og のオンチェーン活動から生まれたピクセルアバター。ステージ: 師範 / レア度: コモン",
+  "external_url": "https://example.com/w/demo%3Aog",
+  "image": "https://example.com/api/nft/demo%3Aog/image",
+  "name": "SolCyborg-dem:og",
+  "symbol": "SOLAV",
+}
+`;
