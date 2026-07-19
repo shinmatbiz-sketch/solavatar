@@ -45,6 +45,10 @@
 ### R-11: README を現状仕様に同期
 - 進化段階（7段階）や閾値の修正値、新設された主要ファイルモジュール（`skinGenerator.ts`, `rng.ts`, `address.ts`, `avatarCanvas.ts`）のドキュメンテーションを [README.md](file:///D:/Dev/solpet-agwork/README.md) に反映。
 
+### R-14: メインページからのプレビューリンク削除とクリーンアップ
+- 本番Webへのプレビュー画面実装が不要となったため、メインページ（`src/app/page.tsx`）からプレビューページへのリンクを削除。
+- 不要となったNext.jsルーティングディレクトリ `src/app/preview` を完全に削除・クリーンアップ。
+
 ---
 
 ## 🧪 最終検証結果
