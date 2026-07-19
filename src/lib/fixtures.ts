@@ -2,6 +2,7 @@
  * Deterministic demo wallet histories so the app works without a Helius key.
  */
 import type { TxRecord } from './types';
+import { mulberry32 } from './rng';
 
 const DAY = 86_400;
 /** Fixed "now" anchor so demo data is stable across runs. */
@@ -255,16 +256,7 @@ export function getDemoHoldings(address: string): TokenHolding[] {
   return DEMO_HOLDINGS[address] ?? [];
 }
 
-function mulberry32(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
+
 
 export function makeDemoHistory(address: string): TxRecord[] {
   const profile = DEMO_PROFILES[address];

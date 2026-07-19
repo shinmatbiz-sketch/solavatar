@@ -4,6 +4,7 @@
  *
  * Mask legend: '.'=empty  B=body  E=eye  W=belly/highlight  A=accent
  */
+import { fnv1a, mulberry32 } from './rng';
 
 const EGG = [
   '....BBBB....',
@@ -143,27 +144,7 @@ const MAX_STAGE = MASKS.length - 1;
 /** Fixed ancient-gold — stage-derived, independent of the address hue. */
 const GOLD = '#f2c14e';
 
-/** FNV-1a 32-bit hash of a string. */
-function fnv1a(str: string): number {
-  let h = 0x811c9dc5;
-  for (let i = 0; i < str.length; i++) {
-    h ^= str.charCodeAt(i);
-    h = Math.imul(h, 0x01000193);
-  }
-  return h >>> 0;
-}
 
-/** mulberry32 PRNG — deterministic from seed. */
-function mulberry32(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 export interface CharacterPixels {
   size: number;
