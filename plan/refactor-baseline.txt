@@ -1,0 +1,12 @@
+SolPet Refactoring Baseline
+Date: 2026-07-19
+
+- Tests: 4 failed / 54 passed (npx.cmd vitest run)
+  Failed tests are all in src/lib/scoring.test.ts:
+    - computeStats > empty wallet is a level-0 egg with all-zero stats
+    - computeStats > stage boundaries follow the 8-stage ladder
+    - computeStats > a ×100,000-scale wallet reaches the ancient stage
+    - computeStats > a ×1 fully saturated wallet is an adult, not beyond
+- Type Check: 0 errors (npx.cmd tsc --noEmit)
+- ESLint: 11 errors / 12 warnings (npx.cmd eslint src)
+- Build: Successful (npm.cmd run build)
