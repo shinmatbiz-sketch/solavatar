@@ -41,9 +41,12 @@ export function AvatarDisplay({
       y: number;
       size: number;
       vy: number;
+      vx: number;
       color: string;
       life: number;
       maxLife: number;
+      angle: number;
+      radius: number;
     }
     const particles: Particle[] = [];
 
@@ -99,8 +102,8 @@ export function AvatarDisplay({
         let py = 130;
         let pSize = Math.random() * 3 + 1;
         let pVy = -(Math.random() * 0.8 + 0.4);
-        let pVx = 0;
-        let pAngle = Math.random() * Math.PI * 2;
+        const pVx = 0;
+        const pAngle = Math.random() * Math.PI * 2;
         let pRadius = Math.random() * 30 + 50;
 
         if (stage === 6) {
@@ -139,12 +142,12 @@ export function AvatarDisplay({
           maxLife: stage === 6 ? Math.random() * 120 + 120 : (element === 'Void' ? 120 : Math.random() * 80 + 40),
           angle: pAngle,
           radius: pRadius
-        } as any);
+        });
       }
 
       // Update & Draw particles
       for (let i = particles.length - 1; i >= 0; i--) {
-        const p = particles[i] as any;
+        const p = particles[i];
         p.life += 1;
         
         if (p.life >= p.maxLife) {

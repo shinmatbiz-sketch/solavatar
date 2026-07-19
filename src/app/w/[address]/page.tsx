@@ -7,7 +7,6 @@ import { RadarChart } from '@/components/RadarChart';
 import { ShareActions } from '@/components/ShareActions';
 import {
   STAGE_LABELS,
-  STAGE_THRESHOLDS,
   TYPE_LABELS,
   shortAddress,
 } from '@/lib/labels';

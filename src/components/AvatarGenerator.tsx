@@ -18,18 +18,22 @@ function generateRandomAddress(): string {
   return result;
 }
 
+const DEFAULT_ADDR = 'SolPetPlayDeterminismAddr1111111111111111';
+
 export function AvatarGenerator() {
-  const [address, setAddress] = useState('');
+  const [address, setAddress] = useState(DEFAULT_ADDR);
   const [charData, setCharData] = useState<CharacterData | null>(null);
-  const [isGenerating, setIsGenerating] = useState(false);
+  const [isGenerating, setIsGenerating] = useState(true);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const animationFrameRef = useRef<number | null>(null);
 
   // Initial generation on mount with a default address
   useEffect(() => {
-    const defaultAddr = 'SolPetPlayDeterminismAddr1111111111111111';
-    setAddress(defaultAddr);
-    handleGenerate(defaultAddr);
+    const t = setTimeout(() => {
+      setCharData(generateCharacterData(DEFAULT_ADDR, 6));
+      setIsGenerating(false);
+    }, 600);
+    return () => clearTimeout(t);
   }, []);
 
   const handleGenerate = (targetAddr = address) => {
@@ -56,12 +60,12 @@ export function AvatarGenerator() {
       y: number;
       size: number;
       vy: number;
-      vx?: number;
+      vx: number;
       color: string;
       life: number;
       maxLife: number;
-      angle?: number;
-      radius?: number;
+      angle: number;
+      radius: number;
     }
     const particles: Particle[] = [];
     const { element, skinPixels, colors } = charData;
@@ -118,13 +122,13 @@ export function AvatarGenerator() {
         let pColor = colors.secondary;
         if (Math.random() > 0.5) pColor = colors.accent;
         
-        let px = Math.random() * 120 + 4;
+        const px = Math.random() * 120 + 4;
         let py = 130;
         let pSize = Math.random() * 3 + 1;
         let pVy = -(Math.random() * 0.8 + 0.4);
-        let pVx = 0;
-        let pAngle = Math.random() * Math.PI * 2;
-        let pRadius = Math.random() * 30 + 50;
+        const pVx = 0;
+        const pAngle = Math.random() * Math.PI * 2;
+        const pRadius = Math.random() * 30 + 50;
 
         if (stage === 6) {
           // Angel Feather: drops from top
@@ -151,7 +155,7 @@ export function AvatarGenerator() {
 
       // Update & Draw particles
       for (let i = particles.length - 1; i >= 0; i--) {
-        const p = particles[i] as any;
+        const p = particles[i];
         p.life += 1;
         
         if (p.life >= p.maxLife) {
