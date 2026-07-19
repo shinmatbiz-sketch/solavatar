@@ -1,5 +1,6 @@
 const GT = 'https://api.geckoterminal.com/api/v2';
 const JSON_HEADERS = { Accept: 'application/json' };
+const FETCH_TIMEOUT_MS = 10_000;
 
 /**
  * Percent change between the newest close and the close 4 hourly candles
@@ -117,6 +118,7 @@ async function topPoolFor(mint: string): Promise<PoolChoice | null> {
   const res = await fetch(`${GT}/networks/solana/tokens/${mint}/pools?page=1`, {
     headers: JSON_HEADERS,
     next: { revalidate: 3600 },
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
   });
   if (!res.ok) return null;
   const json = await res.json();
@@ -140,7 +142,11 @@ export async function fetchChange4h(mint: string): Promise<number | null> {
 
     const ohlcvRes = await fetch(
       `${GT}/networks/solana/pools/${choice.pool}/ohlcv/hour?aggregate=1&limit=6&token=${choice.side}`,
-      { headers: JSON_HEADERS, next: { revalidate: 300 } },
+      {
+        headers: JSON_HEADERS,
+        next: { revalidate: 300 },
+        signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+      },
     );
     if (!ohlcvRes.ok) {
       console.warn(`[prices] GeckoTerminal OHLCV ${ohlcvRes.status} for ${mint}`);
@@ -202,6 +208,7 @@ export async function fetchChanges4hBirdeye(
           type: '4h',
         }),
         next: { revalidate: 300 },
+        signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
       },
     );
     if (!res.ok) {

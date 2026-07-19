@@ -3,6 +3,7 @@ import { heliusRpc } from './heliusRpc';
 
 const HELIUS_BASE = 'https://api.helius.xyz/v0';
 const PAGE_LIMIT = 100;
+const FETCH_TIMEOUT_MS = 10_000;
 
 interface RawInstruction {
   programId?: string;
@@ -96,7 +97,10 @@ export async function fetchTxHistory(
     url.searchParams.set('limit', String(PAGE_LIMIT));
     if (before) url.searchParams.set('before', before);
 
-    const res = await fetch(url, { next: { revalidate: 300 } });
+    const res = await fetch(url, {
+      next: { revalidate: 300 },
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    });
     if (!res.ok) {
       throw new Error(`Helius API error: ${res.status} ${await res.text()}`);
     }
