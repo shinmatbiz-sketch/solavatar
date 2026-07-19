@@ -1,5 +1,6 @@
 import { DEMO_USD_JPY, getDemoHoldings, isDemoAddress } from './fixtures';
-import { fetchChange4h, fetchChanges4hBirdeye, fetchUsdJpy } from './prices';
+import { fetchChange4h, fetchChanges4hBirdeye } from './prices';
+import { fetchUsdJpy } from './fx';
 import {
   fetchTokenHoldings,
   WRAPPED_SOL_MINT,
