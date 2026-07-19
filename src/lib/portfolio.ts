@@ -10,6 +10,11 @@ const MAX_ROWS = 12;
 /** GeckoTerminal is tightly rate-limited; only enrich the top priced holdings. */
 const MAX_CHANGE_LOOKUPS = 4;
 
+/** DAS uses 'native' for SOL; price APIs need the wSOL mint. */
+const priceMint = (h: TokenHolding): string =>
+  h.mint === 'native' ? WRAPPED_SOL_MINT : h.mint;
+
+
 export interface TokenPortfolio {
   holdings: TokenHolding[];
   usdJpy: number | null;
@@ -42,13 +47,11 @@ export async function getTokenPortfolio(
     if (birdeyeKey) {
       // One batched request covers every priced holding.
       const priced = holdings.filter((h) => h.valueUsd !== null);
-      const mints = priced.map((h) =>
-        h.mint === 'native' ? WRAPPED_SOL_MINT : h.mint,
-      );
+      const mints = priced.map((h) => priceMint(h));
       const changes = await fetchChanges4hBirdeye(mints, birdeyeKey);
       for (const h of priced) {
         h.change4hPct =
-          changes.get(h.mint === 'native' ? WRAPPED_SOL_MINT : h.mint) ?? null;
+          changes.get(priceMint(h)) ?? null;
       }
     } else {
       // GeckoTerminal fallback. Sequential on purpose: parallel bursts trip
@@ -57,9 +60,7 @@ export async function getTokenPortfolio(
         .filter((h) => h.valueUsd !== null)
         .slice(0, MAX_CHANGE_LOOKUPS);
       for (const h of priced) {
-        h.change4hPct = await fetchChange4h(
-          h.mint === 'native' ? WRAPPED_SOL_MINT : h.mint,
-        );
+        h.change4hPct = await fetchChange4h(priceMint(h));
       }
     }
     return { holdings, usdJpy, error: null };
