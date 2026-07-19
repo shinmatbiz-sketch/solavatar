@@ -53,19 +53,17 @@ export function computeStats(m: WalletMetrics): WalletStats {
     Math.floor(wisdom / 100) +
     Math.floor(curiosity / 100);
 
-  let rarity: Rarity = 'common';
-  let rarityLabel = 'コモン';
+  const RARITY_STEPS: { min: number; rarity: Rarity; label: string }[] = [
+    { min: 4, rarity: 'legend', label: 'レジェンド' },
+    { min: 2, rarity: 'epic', label: 'エピック' },
+    { min: 1, rarity: 'rare', label: 'レア' },
+    { min: 0, rarity: 'common', label: 'コモン' },
+  ];
+  const step =
+    RARITY_STEPS.find((s) => totalStars >= s.min) ?? RARITY_STEPS[RARITY_STEPS.length - 1];
+  const rarity = step.rarity;
+  const rarityLabel = step.label;
 
-  if (totalStars === 1) {
-    rarity = 'rare';
-    rarityLabel = 'レア';
-  } else if (totalStars >= 2 && totalStars <= 3) {
-    rarity = 'epic';
-    rarityLabel = 'エピック';
-  } else if (totalStars >= 4) {
-    rarity = 'legend';
-    rarityLabel = 'レジェンド';
-  }
 
   // Find the highest score among the 5 main stats
   const statMap: Record<'strength' | 'charm' | 'vitality' | 'wisdom' | 'curiosity', number> = {
