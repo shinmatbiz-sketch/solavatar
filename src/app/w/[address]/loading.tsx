@@ -7,7 +7,7 @@ export default function Loading() {
       {/* Header */}
       <header className="flex items-center justify-between">
         <Link href="/" className="text-xl tracking-widest hover:text-accent">
-          SOLPET<span className="blink text-accent">_</span>
+          SOLAVATAR<span className="blink text-accent">_</span>
         </Link>
       </header>
 

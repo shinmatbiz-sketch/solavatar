@@ -91,7 +91,7 @@ export async function fetchTokenHoldings(
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       jsonrpc: '2.0',
-      id: 'solpet',
+      id: 'solavatar',
       method: 'getAssetsByOwner',
       params: {
         ownerAddress: address,

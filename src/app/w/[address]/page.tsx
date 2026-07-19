@@ -23,8 +23,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { address } = await params;
   const decoded = decodeURIComponent(address);
   return {
-    title: `SolPet — ${shortAddress(decoded)} のモンスター`,
-    description: `${shortAddress(decoded)} のオンチェーン活動から生まれたピクセルモンスター`,
+    title: `Solavatar — ${shortAddress(decoded)} のアバター`,
+    description: `${shortAddress(decoded)} のオンチェーン活動から生まれたピクセルアバター`,
   };
 }
 
@@ -80,7 +80,7 @@ export default async function WalletPage({ params }: Props) {
     <main className="flex-1 w-full max-w-4xl mx-auto px-5 py-10 flex flex-col gap-8">
       <header className="flex items-center justify-between">
         <Link href="/" className="text-xl tracking-widest hover:text-accent">
-          SOLPET<span className="blink text-accent">_</span>
+          SOLAVATAR<span className="blink text-accent">_</span>
         </Link>
         {demoLabel && (
           <span className="text-xs text-amber border-2 border-amber px-2 py-1">
@@ -269,7 +269,7 @@ export default async function WalletPage({ params }: Props) {
 
       <footer className="flex items-center justify-between">
         <ShareActions
-          text={`ぼくのSolanaウォレットは Lv.${stats.level} [${stats.rarityLabel}] ${STAGE_LABELS[stats.stageName]} だった！ #SolPet`}
+          text={`ぼくのSolanaウォレットは Lv.${stats.level} [${stats.rarityLabel}] ${STAGE_LABELS[stats.stageName]} だった！ #Solavatar`}
         />
         <Link href="/" className="text-xs text-muted hover:text-ink">
           ◀ べつのアドレスをみる

@@ -61,7 +61,7 @@ export async function fetchTxCount(
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         jsonrpc: '2.0',
-        id: 'solpet-sigs',
+        id: 'solavatar-sigs',
         method: 'getSignaturesForAddress',
         params: [address, { limit: SIG_PAGE_LIMIT, ...(before ? { before } : {}) }],
       }),

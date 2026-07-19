@@ -49,7 +49,7 @@ className={`pet-screen ... glow-active glow-rarity-${rarity} glow-speed-${speed}
 
 ### 1. ロジック・データ型の拡張 (`src/lib`)
 
-#### [MODIFY] [types.ts](file:///D:/Dev/solpet-agwork/src/lib/types.ts)
+#### [MODIFY] [types.ts](file:///D:/Dev/solavatar/src/lib/types.ts)
 - `WalletStats` に `primaryStat: 'strength' | 'charm' | 'vitality' | 'wisdom' | 'curiosity'` を追加。
 
 #### [MODIFY] [scoring.ts](file:///D:/Dev/solpet-agwork/src/lib/scoring.ts)
@@ -59,18 +59,18 @@ className={`pet-screen ... glow-active glow-rarity-${rarity} glow-speed-${speed}
 
 ### 2. UIコンポーネントの修正 (`src/components` / `src/app`)
 
-#### [MODIFY] [CharacterDisplay.tsx](file:///D:/Dev/solpet-agwork/src/components/CharacterDisplay.tsx)
+#### [MODIFY] [CharacterDisplay.tsx](file:///D:/Dev/solavatar/src/components/CharacterDisplay.tsx)
 - Props に `rarity: Rarity` と `primaryStat` を追加。
 - `stage >= 3` の時に、上記3要素のクラス名を動的に組み立てて背景 `div` に付与する。
 
-#### [MODIFY] [page.tsx](file:///D:/Dev/solpet-agwork/src/app/w/%5Baddress%5D/page.tsx)
+#### [MODIFY] [page.tsx](file:///D:/Dev/solavatar/src/app/w/%5Baddress%5D/page.tsx)
 - `CharacterDisplay` 呼び出し箇所に、`stats.rarity` と `stats.primaryStat` を引き渡すように修正。
 
 ---
 
 ### 3. CSSスタイルの実装 (`src/app`)
 
-#### [MODIFY] [globals.css](file:///D:/Dev/solpet-agwork/src/app/globals.css)
+#### [MODIFY] [globals.css](file:///D:/Dev/solavatar/src/app/globals.css)
 - 各レア度カラー変数（RGB値）の定義。
 - `glow-rarity-*`, `glow-speed-*`, `glow-style-*` のスタイルクラスを追加。
 - 属性別の5種類のユニークな `@keyframes`（炎、グリッチ、鼓動、波動、カオス）を実装。
@@ -79,7 +79,7 @@ className={`pet-screen ... glow-active glow-rarity-${rarity} glow-speed-${speed}
 
 ### 4. テストコードの修正 (`src/lib`)
 
-#### [MODIFY] [scoring.test.ts](file:///D:/Dev/solpet-agwork/src/lib/scoring.test.ts)
+#### [MODIFY] [scoring.test.ts](file:///D:/Dev/solavatar/src/lib/scoring.test.ts)
 - `primaryStat` が最も高いステータスを正しく指し示しているかを検証するテストケースを追加。
 
 ---

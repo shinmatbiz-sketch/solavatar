@@ -15,7 +15,7 @@ export default function WalletError({
   unstable_retry: () => void;
 }) {
   useEffect(() => {
-    console.error('[SolPet] Wallet page error:', error);
+    console.error('[Solavatar] Wallet page error:', error);
   }, [error]);
 
   return (

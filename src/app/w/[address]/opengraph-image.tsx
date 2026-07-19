@@ -3,7 +3,7 @@ import { generateCharacterPixels } from '@/lib/character';
 import { shortAddress } from '@/lib/labels';
 import { getWalletReport } from '@/lib/report';
 
-export const alt = 'SolPet — wallet monster';
+export const alt = 'Solavatar — wallet avatar';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
@@ -29,7 +29,7 @@ export default async function Image({
 
   let pixels;
   let statsView: { label: string; value: number }[] = [];
-  let headline = 'SOLPET';
+  let headline = 'SOLAVATAR';
   let sub = shortAddress(decoded);
 
   try {
@@ -87,7 +87,7 @@ export default async function Image({
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
           <div style={{ display: 'flex', fontSize: 40, color: '#62e6a8', letterSpacing: 10 }}>
-            SOLPET
+            SOLAVATAR
           </div>
           <div style={{ display: 'flex', fontSize: 64 }}>{headline}</div>
           <div style={{ display: 'flex', fontSize: 30, color: '#98a1cb' }}>{sub}</div>

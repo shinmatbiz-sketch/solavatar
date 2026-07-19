@@ -3,7 +3,7 @@ import { AvatarGenerator } from '@/components/AvatarGenerator';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'SolPet アバタージェネレーター — Solanaスキン生成ツール',
+  title: 'Solavatar アバタージェネレーター — Solanaスキン生成ツール',
   description:
     'Solanaアドレスから決定論的にMinecraft互換スキンと128x128ピクセルアバター画像を生成するツールです。同じアドレスなら常に同じアバターが生まれます。',
 };

@@ -18,7 +18,7 @@ function generateRandomAddress(): string {
   return result;
 }
 
-const DEFAULT_ADDR = 'SolPetPlayDeterminismAddr1111111111111111';
+const DEFAULT_ADDR = 'SolavatarPlayDeterminismAddr1111111111111111';
 
 export function AvatarGenerator() {
   const [address, setAddress] = useState(DEFAULT_ADDR);

@@ -39,7 +39,7 @@ export default function Home() {
           ▚▚ WALLET AVATAR ▞▞
         </p>
         <h1 className="text-5xl sm:text-6xl tracking-widest">
-          SOLPET<span className="blink text-accent">_</span>
+          SOLAVATAR<span className="blink text-accent">_</span>
         </h1>
         <p className="mt-5 text-muted max-w-md mx-auto text-sm leading-6">
           Solanaアドレスを入れると、オンチェーン活動から

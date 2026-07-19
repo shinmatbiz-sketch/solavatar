@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'SolPet — ウォレットで育つピクセルモンスター',
+  title: 'Solavatar — ウォレットで育つピクセルアバター',
   description:
-    'Solanaアドレスを入れると、オンチェーン活動からピクセルキャラクターが生まれて育ちます。あなたのウォレットは今どんな姿？',
+    'Solanaアドレスを入れると、オンチェーン活動からピクセルアバターが生まれて育ちます。あなたのウォレットは今どんな姿？',
 };
 
 export default function RootLayout({

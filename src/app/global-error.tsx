@@ -14,13 +14,13 @@ export default function GlobalError({
   unstable_retry: () => void;
 }) {
   useEffect(() => {
-    console.error('[SolPet] Global error:', error);
+    console.error('[Solavatar] Global error:', error);
   }, [error]);
 
   return (
     <html lang="ja">
       <head>
-        <title>SolPet — エラーが発生しました</title>
+        <title>Solavatar — エラーが発生しました</title>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
           rel="preconnect"
