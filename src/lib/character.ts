@@ -51,21 +51,6 @@ const ADULT = [
   '.BB......BB.',
 ];
 
-const EVOLVED = [
-  '.A.B....B.A.',
-  '..BBB..BBB..',
-  '..BBBBBBBB..',
-  '.BBBBBBBBBB.',
-  'ABBEBBBBEBBA',
-  'ABBBBBBBBBBA',
-  '.BBBWWWWBBB.',
-  'B.BBWWWWBB.B',
-  '..BBWWWWBB..',
-  '..BBBBBBBB..',
-  '..BB....BB..',
-  '.BBA....ABB.',
-];
-
 const HYPER = [
   '.B.A....A.B.',
   '.BB.B..B.BB.',
@@ -138,7 +123,7 @@ const ANCIENT = [
   '...G...GG...G...',
 ];
 
-const MASKS = [EGG, HATCHLING, ADULT, EVOLVED, HYPER, LEGEND, MYTHIC, ANCIENT];
+const MASKS = [EGG, HATCHLING, ADULT, HYPER, LEGEND, MYTHIC, ANCIENT];
 const MAX_STAGE = MASKS.length - 1;
 
 /** Fixed ancient-gold — stage-derived, independent of the address hue. */

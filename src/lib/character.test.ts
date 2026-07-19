@@ -23,27 +23,27 @@ describe('generateCharacterSvg', () => {
     expect(generateCharacterSvg(ADDR_A, 0)).not.toBe(generateCharacterSvg(ADDR_A, 3));
   });
 
-  test('all 8 stages are deterministic and mutually distinct', () => {
-    const svgs = Array.from({ length: 8 }, (_, s) =>
+  test('all 7 stages are deterministic and mutually distinct', () => {
+    const svgs = Array.from({ length: 7 }, (_, s) =>
       generateCharacterSvg(ADDR_A, s),
     );
-    for (let s = 0; s < 8; s++) {
+    for (let s = 0; s < 7; s++) {
       expect(svgs[s]).toBe(generateCharacterSvg(ADDR_A, s));
-      for (let t = s + 1; t < 8; t++) {
+      for (let t = s + 1; t < 7; t++) {
         expect(svgs[s]).not.toBe(svgs[t]);
       }
     }
   });
 
   test('legend and above use a 16x16 grid', () => {
-    for (const stage of [5, 6, 7]) {
+    for (const stage of [4, 5, 6]) {
       expect(generateCharacterSvg(ADDR_A, stage)).toContain('viewBox="0 0 16 16"');
     }
-    expect(generateCharacterSvg(ADDR_A, 4)).toContain('viewBox="0 0 12 12"');
+    expect(generateCharacterSvg(ADDR_A, 3)).toContain('viewBox="0 0 12 12"');
   });
 
   test('ancient stage carries fixed gold pixels', () => {
-    expect(generateCharacterSvg(ADDR_A, 7)).toContain('#f2c14e');
+    expect(generateCharacterSvg(ADDR_A, 6)).toContain('#f2c14e');
     expect(generateCharacterSvg(ADDR_A, 3)).not.toContain('#f2c14e');
   });
 });

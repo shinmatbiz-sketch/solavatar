@@ -45,6 +45,7 @@ function ErrorPanel({ message }: { message: string }) {
 const STAT_BARS = [
   { key: 'vitality',  en: 'HP',  ja: 'たいりょく (vitality)',  color: 'secondary' },
   { key: 'strength',  en: 'ATK', ja: 'きんりょく (strength)',  color: 'accent' },
+  { key: 'charm',     en: 'CHA', ja: 'みりょく (charm)',       color: 'accent' },
   { key: 'wisdom',    en: 'DEF', ja: 'かしこさ (wisdom)',      color: 'ink' },
   { key: 'curiosity', en: 'SPD', ja: 'こうきしん (curiosity)', color: 'secondary' },
 ] as const;
@@ -150,12 +151,13 @@ export default async function WalletPage({ params }: Props) {
               <div className="flex flex-col gap-4">
                 {STAT_BARS.map((bar) => {
                   const val = stats[bar.key];
+                  const stars = Math.floor(val / 100);
                   const barColor = bar.color === 'ink'
                     ? '#eef1ff'
                     : bar.color === 'accent'
                     ? charData.colors.accent
                     : charData.colors.secondary;
-                  
+
                   const textEl = bar.color === 'ink'
                     ? <span className="text-ink">{val}</span>
                     : <span style={{ color: bar.color === 'accent' ? charData.colors.accent : charData.colors.secondary }}>{val}</span>;
@@ -164,7 +166,18 @@ export default async function WalletPage({ params }: Props) {
                     <div key={bar.key}>
                       <div className="flex justify-between text-xs mb-1">
                         <span>{bar.en} <span className="text-muted ml-2">{bar.ja}</span></span>
-                        {textEl}
+                        <span className="flex items-center gap-1.5">
+                          {stars > 0 && (
+                            <span
+                              className="text-[10px] tracking-tight"
+                              style={{ color: charData.colors.accent }}
+                              title={`${stars}★ (100ポイント毎)`}
+                            >
+                              {'★'.repeat(stars)}
+                            </span>
+                          )}
+                          {textEl}
+                        </span>
                       </div>
                       <div className="stat-bar-track">
                         <div
@@ -234,11 +247,11 @@ export default async function WalletPage({ params }: Props) {
 
         <div className="pixel-frame p-6">
           <h2 className="text-sm text-muted tracking-[0.25em] mb-4">
-            とりひきの内やく
+            かつどうのなかみ
           </h2>
           <div className="flex flex-col gap-3">
             {topTypes.length === 0 && (
-              <p className="text-muted text-xs">まだ活動がありません</p>
+              <p className="text-muted text-xs">まだかつどうがありません</p>
             )}
             {topTypes.map(([type, count]) => (
               <div key={type}>
@@ -256,7 +269,7 @@ export default async function WalletPage({ params }: Props) {
             ))}
           </div>
           <div className="grid grid-cols-2 gap-2 text-xs text-muted mt-5">
-            <span>ウォレット年齢 {metrics.walletAgeDays}日</span>
+            <span>ウォレットねんれい {metrics.walletAgeDays}日</span>
             <span>プログラム {metrics.uniquePrograms}種</span>
           </div>
         </div>

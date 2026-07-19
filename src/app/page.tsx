@@ -42,8 +42,7 @@ export default function Home() {
           SOLAVATAR<span className="blink text-accent">_</span>
         </h1>
         <p className="mt-5 text-muted max-w-md mx-auto text-sm leading-6">
-          Solanaアドレスを入れると、オンチェーン活動から
-          ピクセルアバターが生まれる。
+          Solanaアドレスを入れると、オンチェーン活動からピクセルアバターがうまれる。
           トランザクションを重ねるほど、きみのアバターは育つ。
         </p>
       </header>
@@ -52,7 +51,7 @@ export default function Home() {
 
       <section className="w-full max-w-3xl">
         <h2 className="text-center text-muted text-xs tracking-[0.3em] mb-5">
-          — もしくは デモウォレットをのぞく —
+          — こんなかんじでうまれる —
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {demos.map((d) => (
