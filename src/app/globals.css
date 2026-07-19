@@ -22,6 +22,7 @@
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-accent: var(--accent);
+  --color-accent-dim: var(--accent-dim);
   --color-amber: var(--amber);
   --color-danger: var(--danger);
 }
