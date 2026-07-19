@@ -1,0 +1,288 @@
+import { colorToStyle, type Color } from '@/lib/skinGenerator';
+
+export interface Particle {
+  x: number;
+  y: number;
+  size: number;
+  vy: number;
+  vx: number;
+  color: string;
+  life: number;
+  maxLife: number;
+  angle: number;
+  radius: number;
+}
+
+/** element 名 → 背景グラデの [start, end]。Angel は白金。未知の element は Glitch 扱い */
+export function elementGradient(element: string): [string, string] {
+  if (element.startsWith('Angel')) return ['#ffffff', '#fbbf24'];
+  if (element === 'Cyber') return ['#0f172a', '#0891b2'];
+  if (element === 'Void') return ['#1e1b4b', '#6d28d9'];
+  if (element === 'Inferno') return ['#450a0a', '#c2410c'];
+  if (element === 'Solana') return ['#022c22', '#14f195'];
+  return ['#000000', '#4c0519']; // Glitch / fallback
+}
+
+export function drawBackground(ctx: CanvasRenderingContext2D, element: string): void {
+  const gradColors = elementGradient(element);
+  const grad = ctx.createLinearGradient(0, 0, 128, 128);
+  grad.addColorStop(0, gradColors[0]);
+  grad.addColorStop(1, gradColors[1]);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 128, 128);
+
+  // Draw cyber grids for background vibe
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+  ctx.lineWidth = 1;
+  for (let x = 0; x < 128; x += 16) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, 128);
+    ctx.stroke();
+  }
+  for (let y = 0; y < 128; y += 16) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(128, y);
+    ctx.stroke();
+  }
+}
+
+export function spawnParticle(
+  particles: Particle[],
+  time: number,
+  stage: number,
+  element: string,
+  colors: { secondary: string; accent: string }
+): void {
+  const particleInterval = stage === 6 ? 3 : Math.max(2, 12 - stage);
+  if (time % particleInterval !== 0) return;
+
+  let pColor = colors.secondary;
+  if (Math.random() > 0.5) pColor = colors.accent;
+  
+  let px = Math.random() * 120 + 4;
+  let py = 130;
+  let pSize = Math.random() * 3 + 1;
+  let pVy = -(Math.random() * 0.8 + 0.4);
+  const pVx = 0;
+  const pAngle = Math.random() * Math.PI * 2;
+  let pRadius = Math.random() * 30 + 50;
+
+  if (stage === 6) {
+    // Angel Feather: drops from top
+    py = -10;
+    pVy = Math.random() * 0.4 + 0.3; // slow descend
+    pColor = '#ffffff';
+    if (Math.random() > 0.6) pColor = '#fbbf24';
+    pSize = Math.random() * 3 + 2;
+  } else if (element === 'Void') {
+    // Spawn at outer radius for galaxy spiral
+    pRadius = 60 + Math.random() * 20;
+    px = 64 + Math.cos(pAngle) * pRadius;
+    py = 64 + Math.sin(pAngle) * pRadius;
+  } else if (element === 'Solana') {
+    // Leaf falling from top
+    py = -10;
+    pVy = Math.random() * 0.4 + 0.5;
+    pSize = Math.random() * 4 + 2;
+  } else if (element === 'Glitch') {
+    // Spawn around center foot
+    px = 64 + (Math.random() - 0.5) * 16;
+    py = 100 + (Math.random() - 0.5) * 16;
+    pRadius = 2 + Math.random() * 6;
+    pVy = 0;
+  }
+
+  particles.push({
+    x: px,
+    y: py,
+    size: pSize,
+    vy: pVy,
+    vx: pVx,
+    color: pColor,
+    life: 0,
+    maxLife: stage === 6 ? Math.random() * 120 + 120 : (element === 'Void' ? 120 : Math.random() * 80 + 40),
+    angle: pAngle,
+    radius: pRadius
+  });
+}
+
+export function updateAndDrawParticles(
+  ctx: CanvasRenderingContext2D,
+  particles: Particle[],
+  time: number,
+  stage: number,
+  element: string
+): void {
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.life += 1;
+    
+    if (p.life >= p.maxLife) {
+      particles.splice(i, 1);
+      continue;
+    }
+
+    // Behavior by Element / Stage
+    if (stage === 6) {
+      // Angel Feather float down with swing
+      p.y += p.vy;
+      p.x += Math.sin(time * 0.04 + p.life * 0.02) * 0.5;
+      if (p.y > 140) {
+        particles.splice(i, 1);
+        continue;
+      }
+    } else if (element === 'Inferno') {
+      // Flame float up with slight heat wave sway
+      p.y += p.vy;
+      p.x += Math.sin(time * 0.06 + p.life * 0.05) * 0.3;
+      if (p.y < -10) {
+        particles.splice(i, 1);
+        continue;
+      }
+    } else if (element === 'Cyber') {
+      // Cyber straight up
+      p.y += p.vy;
+      if (p.y < -10) {
+        particles.splice(i, 1);
+        continue;
+      }
+    } else if (element === 'Void') {
+      // Spiral inwards to center
+      p.radius -= 0.5;
+      p.angle += 0.03;
+      p.x = 64 + Math.cos(p.angle) * p.radius;
+      p.y = 64 + Math.sin(p.angle) * p.radius;
+      if (p.radius < 5) {
+        particles.splice(i, 1);
+        continue;
+      }
+    } else if (element === 'Solana') {
+      // Leaf drift down
+      p.y += p.vy;
+      p.x += Math.sin(time * 0.03 + p.life * 0.03) * 0.6;
+      if (p.y > 140) {
+        particles.splice(i, 1);
+        continue;
+      }
+    } else if (element === 'Glitch') {
+      // Pulse outwards in circle from center bottom
+      p.radius += 0.8;
+      p.x = 64 + Math.cos(p.angle) * p.radius;
+      p.y = 95 + Math.sin(p.angle) * p.radius;
+    }
+
+    ctx.fillStyle = p.color;
+    ctx.globalAlpha = 1 - p.life / p.maxLife;
+
+    // Custom particle shapes
+    if (stage === 6) {
+      // Feather: tiny leaf-like path
+      ctx.beginPath();
+      ctx.ellipse(p.x, p.y, p.size, p.size / 2, Math.PI / 4 + Math.sin(time * 0.02) * 0.2, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (element === 'Solana') {
+      // Leaf shape
+      ctx.beginPath();
+      ctx.ellipse(p.x, p.y, p.size, p.size / 2.5, Math.sin(time * 0.03 + p.life * 0.02) * 0.5, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (element === 'Glitch') {
+      // Cyber squares / lines
+      ctx.fillRect(p.x, p.y, p.size * 2, p.size);
+    } else if (element === 'Inferno') {
+      // Flame circles
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      // Default squares
+      ctx.fillRect(p.x, p.y, p.size, p.size);
+    }
+  }
+  ctx.globalAlpha = 1.0;
+}
+
+export function drawAngelWings(
+  ctx: CanvasRenderingContext2D,
+  time: number,
+  bounceY: number
+): void {
+  const wingSwing = Math.sin(time * 0.06) * 4;
+  ctx.save();
+  ctx.shadowColor = '#fbbf24';
+  ctx.shadowBlur = 12;
+
+  // Left Wing
+  const leftGrad = ctx.createLinearGradient(48, 48, 8, 24);
+  leftGrad.addColorStop(0, '#ffffff');
+  leftGrad.addColorStop(0.5, '#fbbf24');
+  leftGrad.addColorStop(1, '#ea580c');
+  ctx.fillStyle = leftGrad;
+  ctx.beginPath();
+  ctx.moveTo(48, 40 + bounceY * 2);
+  ctx.lineTo(8, 20 + wingSwing + bounceY * 2);
+  ctx.lineTo(16, 68 + wingSwing + bounceY * 2);
+  ctx.lineTo(48, 64 + bounceY * 2);
+  ctx.closePath();
+  ctx.fill();
+
+  // Right Wing
+  const rightGrad = ctx.createLinearGradient(80, 48, 120, 24);
+  rightGrad.addColorStop(0, '#ffffff');
+  rightGrad.addColorStop(0.5, '#fbbf24');
+  rightGrad.addColorStop(1, '#ea580c');
+  ctx.fillStyle = rightGrad;
+  ctx.beginPath();
+  ctx.moveTo(80, 40 + bounceY * 2);
+  ctx.lineTo(120, 20 + wingSwing + bounceY * 2);
+  ctx.lineTo(112, 68 + wingSwing + bounceY * 2);
+  ctx.lineTo(80, 64 + bounceY * 2);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.restore();
+}
+
+export function drawFrontView(
+  ctx: CanvasRenderingContext2D,
+  view: (Color | null)[][],
+  offsetX: number,
+  offsetY: number,
+  scale: number
+): void {
+  for (let ay = 0; ay < 32; ay++) {
+    for (let ax = 0; ax < 16; ax++) {
+      const c = view[ay][ax];
+      if (!c) continue;
+      ctx.fillStyle = colorToStyle(c);
+      ctx.fillRect(offsetX + ax * scale, offsetY + ay * scale, scale, scale);
+    }
+  }
+}
+
+export function downloadSkinPng(skinPixels: number[], filename: string): void {
+  const canvas = document.createElement('canvas');
+  canvas.width = 64;
+  canvas.height = 64;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  const imgData = ctx.createImageData(64, 64);
+  for (let i = 0; i < skinPixels.length; i++) {
+    imgData.data[i] = skinPixels[i];
+  }
+  ctx.putImageData(imgData, 0, 0);
+
+  const link = document.createElement('a');
+  link.download = filename;
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+}
+
+export function downloadCanvasPng(canvas: HTMLCanvasElement, filename: string): void {
+  const link = document.createElement('a');
+  link.download = filename;
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+}

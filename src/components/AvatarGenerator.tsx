@@ -3,10 +3,10 @@
 import { useState, useEffect, useRef } from 'react';
 import {
   generateCharacterData,
-  colorToStyle,
   computeFrontView,
   type CharacterData,
 } from '@/lib/skinGenerator';
+import { drawBackground, spawnParticle, updateAndDrawParticles, drawAngelWings, drawFrontView, downloadSkinPng, downloadCanvasPng, type Particle } from './avatarCanvas';
 
 // Helper to generate a random Solana address for demo
 function generateRandomAddress(): string {
@@ -55,18 +55,6 @@ export function AvatarGenerator() {
     if (!ctx) return;
 
     let time = 0;
-    interface Particle {
-      x: number;
-      y: number;
-      size: number;
-      vy: number;
-      vx: number;
-      color: string;
-      life: number;
-      maxLife: number;
-      angle: number;
-      radius: number;
-    }
     const particles: Particle[] = [];
     const { element, skinPixels, colors } = charData;
     const stage = 6; // Use stage 6 for generator preview (Fully unlocked + wings)
@@ -76,162 +64,26 @@ export function AvatarGenerator() {
       time += 1;
       ctx.clearRect(0, 0, 128, 128);
 
-      // 1. Draw element background
-      const grad = ctx.createLinearGradient(0, 0, 128, 128);
-      if (element.startsWith('Angel')) {
-        grad.addColorStop(0, '#ffffff');
-        grad.addColorStop(1, '#fbbf24');
-      } else if (element === 'Cyber') {
-        grad.addColorStop(0, '#0f172a');
-        grad.addColorStop(1, '#0891b2');
-      } else if (element === 'Void') {
-        grad.addColorStop(0, '#1e1b4b');
-        grad.addColorStop(1, '#6d28d9');
-      } else if (element === 'Inferno') {
-        grad.addColorStop(0, '#450a0a');
-        grad.addColorStop(1, '#c2410c');
-      } else if (element === 'Solana') {
-        grad.addColorStop(0, '#022c22');
-        grad.addColorStop(1, '#14f195');
-      } else {
-        // Glitch
-        grad.addColorStop(0, '#000000');
-        grad.addColorStop(1, '#4c0519');
-      }
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, 128, 128);
-
-      // Draw cyber grids for background vibe
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
-      ctx.lineWidth = 1;
-      for (let x = 0; x < 128; x += 16) {
-        ctx.beginPath();
-        ctx.moveTo(x, 0);
-        ctx.lineTo(x, 128);
-        ctx.stroke();
-      }
-      for (let y = 0; y < 128; y += 16) {
-        ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.lineTo(128, y);
-        ctx.stroke();
-      }
+      // 1. Draw element background & grid
+      drawBackground(ctx, element);
 
       // 2. Generate particles based on element
-      const particleInterval = 3; // fast particle flow for stage 6
-      if (time % particleInterval === 0) {
-        let pColor = colors.secondary;
-        if (Math.random() > 0.5) pColor = colors.accent;
-        
-        const px = Math.random() * 120 + 4;
-        let py = 130;
-        let pSize = Math.random() * 3 + 1;
-        let pVy = -(Math.random() * 0.8 + 0.4);
-        const pVx = 0;
-        const pAngle = Math.random() * Math.PI * 2;
-        const pRadius = Math.random() * 30 + 50;
-
-        if (stage === 6) {
-          // Angel Feather: drops from top
-          py = -10;
-          pVy = Math.random() * 0.4 + 0.3; // slow descend
-          pColor = '#ffffff';
-          if (Math.random() > 0.6) pColor = '#fbbf24';
-          pSize = Math.random() * 3 + 2;
-        }
-
-        particles.push({
-          x: px,
-          y: py,
-          size: pSize,
-          vy: pVy,
-          vx: pVx,
-          color: pColor,
-          life: 0,
-          maxLife: Math.random() * 120 + 120,
-          angle: pAngle,
-          radius: pRadius
-        });
-      }
+      spawnParticle(particles, time, stage, element, colors);
 
       // Update & Draw particles
-      for (let i = particles.length - 1; i >= 0; i--) {
-        const p = particles[i];
-        p.life += 1;
-        
-        if (p.life >= p.maxLife) {
-          particles.splice(i, 1);
-          continue;
-        }
-
-        // Behavior (Angel Feather float down with swing)
-        p.y += p.vy;
-        p.x += Math.sin(time * 0.04 + p.life * 0.02) * 0.5;
-        if (p.y > 140) {
-          particles.splice(i, 1);
-          continue;
-        }
-
-        ctx.fillStyle = p.color;
-        ctx.globalAlpha = 1 - p.life / p.maxLife;
-
-        // Feather shape
-        ctx.beginPath();
-        ctx.ellipse(p.x, p.y, p.size, p.size / 2, Math.PI / 4 + Math.sin(time * 0.02) * 0.2, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.globalAlpha = 1.0;
-
-      // 2.5 Draw Stage 6 Angel Wings (Behind character, before drawing it)
-      const bounceY = Math.floor(time / 25) % 2 === 0 ? 0 : 1;
-      const wingSwing = Math.sin(time * 0.06) * 4;
-      ctx.save();
-      ctx.shadowColor = '#fbbf24';
-      ctx.shadowBlur = 12;
-
-      // Left Wing
-      const leftGrad = ctx.createLinearGradient(48, 48, 8, 24);
-      leftGrad.addColorStop(0, '#ffffff');
-      leftGrad.addColorStop(0.5, '#fbbf24');
-      leftGrad.addColorStop(1, '#ea580c');
-      ctx.fillStyle = leftGrad;
-      ctx.beginPath();
-      ctx.moveTo(48, 40 + bounceY * 2);
-      ctx.lineTo(8, 20 + wingSwing + bounceY * 2);
-      ctx.lineTo(16, 68 + wingSwing + bounceY * 2);
-      ctx.lineTo(48, 64 + bounceY * 2);
-      ctx.closePath();
-      ctx.fill();
-
-      // Right Wing
-      const rightGrad = ctx.createLinearGradient(80, 48, 120, 24);
-      rightGrad.addColorStop(0, '#ffffff');
-      rightGrad.addColorStop(0.5, '#fbbf24');
-      rightGrad.addColorStop(1, '#ea580c');
-      ctx.fillStyle = rightGrad;
-      ctx.beginPath();
-      ctx.moveTo(80, 40 + bounceY * 2);
-      ctx.lineTo(120, 20 + wingSwing + bounceY * 2);
-      ctx.lineTo(112, 68 + wingSwing + bounceY * 2);
-      ctx.lineTo(80, 64 + bounceY * 2);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.restore();
+      updateAndDrawParticles(ctx, particles, time, stage, element);
 
       // 3. Draw character正面モデル (16x32)
+      const bounceY = Math.floor(time / 25) % 2 === 0 ? 0 : 1;
+
+      // 2.5 Draw Stage 6 Angel Wings (Behind character, before drawing it)
+      drawAngelWings(ctx, time, bounceY);
+
       const scale = 4;
       const offsetX = 32;
       const offsetY = 0 + bounceY * 2;
 
-      for (let ay = 0; ay < 32; ay++) {
-        for (let ax = 0; ax < 16; ax++) {
-          const c = view[ay][ax];
-          if (!c) continue;
-          ctx.fillStyle = colorToStyle(c);
-          ctx.fillRect(offsetX + ax * scale, offsetY + ay * scale, scale, scale);
-        }
-      }
+      drawFrontView(ctx, view, offsetX, offsetY, scale);
 
       if (element === 'Glitch' && Math.random() < 0.08) {
         ctx.fillStyle = 'rgba(255, 255, 255, 0.15)';
@@ -253,31 +105,13 @@ export function AvatarGenerator() {
   // Downloader for 64x64 Minecraft Skin
   const downloadSkin = () => {
     if (!charData) return;
-    const canvas = document.createElement('canvas');
-    canvas.width = 64;
-    canvas.height = 64;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    const imgData = ctx.createImageData(64, 64);
-    for (let i = 0; i < charData.skinPixels.length; i++) {
-      imgData.data[i] = charData.skinPixels[i];
-    }
-    ctx.putImageData(imgData, 0, 0);
-
-    const link = document.createElement('a');
-    link.download = `${charData.name}_minecraft_skin.png`;
-    link.href = canvas.toDataURL('image/png');
-    link.click();
+    downloadSkinPng(charData.skinPixels, `${charData.name}_minecraft_skin.png`);
   };
 
   // Downloader for 128x128 Avatar
   const downloadAvatar = () => {
     if (!charData || !canvasRef.current) return;
-    const link = document.createElement('a');
-    link.download = `${charData.name}_avatar.png`;
-    link.href = canvasRef.current.toDataURL('image/png');
-    link.click();
+    downloadCanvasPng(canvasRef.current, `${charData.name}_avatar.png`);
   };
 
   return (
