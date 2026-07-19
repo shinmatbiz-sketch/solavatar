@@ -1,8 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { computeFrontView } from '@/lib/skinGenerator';
-import { drawBackground, spawnParticle, updateAndDrawParticles, drawAngelWings, drawFrontView, downloadSkinPng, downloadCanvasPng, type Particle } from './avatarCanvas';
+import { startAvatarAnimation, downloadSkinPng, downloadCanvasPng } from './avatarCanvas';
 
 interface Props {
   name: string;
@@ -28,60 +27,10 @@ export function AvatarDisplay({
   primaryStat,
 }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const animationFrameRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (!canvasRef.current) return;
-    const canvas = canvasRef.current;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    const view = computeFrontView(skinPixels, stage);
-    let time = 0;
-    const particles: Particle[] = [];
-
-    const render = () => {
-      time += 1;
-      ctx.clearRect(0, 0, 128, 128);
-
-      // 1. Draw element background & grid
-      drawBackground(ctx, element);
-
-      // 2. Generate particles based on element
-      spawnParticle(particles, time, stage, element, colors);
-
-      // Update & Draw particles
-      updateAndDrawParticles(ctx, particles, time, stage, element);
-
-      // 3. Draw character正面モデル (16x32)
-      const bounceY = Math.floor(time / 25) % 2 === 0 ? 0 : 1;
-
-      // 2.5 Draw Stage 6 Angel Wings (Behind character, before drawing it)
-      if (stage === 6) {
-        drawAngelWings(ctx, time, bounceY);
-      }
-
-      const scale = 4;
-      const offsetX = 32;
-      const offsetY = 0 + bounceY * 2;
-
-      drawFrontView(ctx, view, offsetX, offsetY, scale);
-
-      if (element === 'Glitch' && Math.random() < 0.08) {
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.15)';
-        ctx.fillRect(0, Math.random() * 120, 128, Math.random() * 10 + 2);
-      }
-
-      animationFrameRef.current = requestAnimationFrame(render);
-    };
-
-    render();
-
-    return () => {
-      if (animationFrameRef.current) {
-        cancelAnimationFrame(animationFrameRef.current);
-      }
-    };
+    return startAvatarAnimation(canvasRef.current, { skinPixels, element, colors, stage });
   }, [element, skinPixels, colors, stage]);
 
   const downloadSkin = () => {

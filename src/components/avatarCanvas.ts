@@ -1,4 +1,4 @@
-import { colorToStyle, type Color } from '@/lib/skinGenerator';
+import { colorToStyle, computeFrontView, type Color } from '@/lib/skinGenerator';
 
 export interface Particle {
   x: number;
@@ -285,4 +285,67 @@ export function downloadCanvasPng(canvas: HTMLCanvasElement, filename: string): 
   link.download = filename;
   link.href = canvas.toDataURL('image/png');
   link.click();
+}
+
+/**
+ * Start the shared avatar render loop on a canvas.
+ * Returns a cleanup function that cancels the animation frame.
+ */
+export function startAvatarAnimation(
+  canvas: HTMLCanvasElement,
+  opts: {
+    skinPixels: number[];
+    element: string;
+    colors: { primary: string; secondary: string; accent: string };
+    stage: number;
+  },
+): () => void {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return () => {};
+
+  const view = computeFrontView(opts.skinPixels, opts.stage);
+  let time = 0;
+  let frame: number | null = null;
+  const particles: Particle[] = [];
+
+  const render = () => {
+    time += 1;
+    ctx.clearRect(0, 0, 128, 128);
+
+    // 1. Draw element background & grid
+    drawBackground(ctx, opts.element);
+
+    // 2. Generate particles based on element
+    spawnParticle(particles, time, opts.stage, opts.element, opts.colors);
+
+    // Update & Draw particles
+    updateAndDrawParticles(ctx, particles, time, opts.stage, opts.element);
+
+    // 3. Draw character正面モデル (16x32)
+    const bounceY = Math.floor(time / 25) % 2 === 0 ? 0 : 1;
+
+    // 2.5 Draw Stage 6 Angel Wings (Behind character, before drawing it)
+    if (opts.stage === 6) {
+      drawAngelWings(ctx, time, bounceY);
+    }
+
+    const scale = 4;
+    const offsetX = 32;
+    const offsetY = 0 + bounceY * 2;
+
+    drawFrontView(ctx, view, offsetX, offsetY, scale);
+
+    if (opts.element === 'Glitch' && Math.random() < 0.08) {
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.15)';
+      ctx.fillRect(0, Math.random() * 120, 128, Math.random() * 10 + 2);
+    }
+
+    frame = requestAnimationFrame(render);
+  };
+
+  render();
+
+  return () => {
+    if (frame !== null) cancelAnimationFrame(frame);
+  };
 }

@@ -3,10 +3,9 @@
 import { useState, useEffect, useRef } from 'react';
 import {
   generateCharacterData,
-  computeFrontView,
   type CharacterData,
 } from '@/lib/skinGenerator';
-import { drawBackground, spawnParticle, updateAndDrawParticles, drawAngelWings, drawFrontView, downloadSkinPng, downloadCanvasPng, type Particle } from './avatarCanvas';
+import { startAvatarAnimation, downloadSkinPng, downloadCanvasPng } from './avatarCanvas';
 import { StatBar } from './StatBar';
 
 // Helper to generate a random Solana address for demo
@@ -26,7 +25,6 @@ export function AvatarGenerator() {
   const [charData, setCharData] = useState<CharacterData | null>(null);
   const [isGenerating, setIsGenerating] = useState(true);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const animationFrameRef = useRef<number | null>(null);
 
   // Initial generation on mount with a default address
   useEffect(() => {
@@ -48,59 +46,11 @@ export function AvatarGenerator() {
     }, 600);
   };
 
-  // Canvas animation logic
+  // Canvas animation logic — stage 6 for generator preview (fully unlocked + wings)
   useEffect(() => {
     if (!charData || !canvasRef.current) return;
-    const canvas = canvasRef.current;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    let time = 0;
-    const particles: Particle[] = [];
     const { element, skinPixels, colors } = charData;
-    const stage = 6; // Use stage 6 for generator preview (Fully unlocked + wings)
-    const view = computeFrontView(skinPixels, stage);
-
-    const render = () => {
-      time += 1;
-      ctx.clearRect(0, 0, 128, 128);
-
-      // 1. Draw element background & grid
-      drawBackground(ctx, element);
-
-      // 2. Generate particles based on element
-      spawnParticle(particles, time, stage, element, colors);
-
-      // Update & Draw particles
-      updateAndDrawParticles(ctx, particles, time, stage, element);
-
-      // 3. Draw character正面モデル (16x32)
-      const bounceY = Math.floor(time / 25) % 2 === 0 ? 0 : 1;
-
-      // 2.5 Draw Stage 6 Angel Wings (Behind character, before drawing it)
-      drawAngelWings(ctx, time, bounceY);
-
-      const scale = 4;
-      const offsetX = 32;
-      const offsetY = 0 + bounceY * 2;
-
-      drawFrontView(ctx, view, offsetX, offsetY, scale);
-
-      if (element === 'Glitch' && Math.random() < 0.08) {
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.15)';
-        ctx.fillRect(0, Math.random() * 120, 128, Math.random() * 10 + 2);
-      }
-
-      animationFrameRef.current = requestAnimationFrame(render);
-    };
-
-    render();
-
-    return () => {
-      if (animationFrameRef.current) {
-        cancelAnimationFrame(animationFrameRef.current);
-      }
-    };
+    return startAvatarAnimation(canvasRef.current, { skinPixels, element, colors, stage: 6 });
   }, [charData]);
 
   // Downloader for 64x64 Minecraft Skin
