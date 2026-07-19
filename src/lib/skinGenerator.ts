@@ -695,11 +695,18 @@ export function generateCharacterData(address: string, stage = 6): CharacterData
   };
 }
 
-// Generate static SVG of 16x32 character front view
-export function generateAvatarSvg(address: string, stage = 6): string {
-  const charData = generateCharacterData(address);
-  const { skinPixels } = charData;
+/** Overlay parts unlock at these stages (limbs=sleeves+pants). */
+export const OVERLAY_UNLOCK = { limbs: 2, jacket: 4, hat: 6 } as const;
 
+/**
+ * Compose the 16x32 front view from a 64x64 skin.
+ * Returns view[y][x] = Color (a>0) or null (transparent).
+ * Single source of truth shared by SVG rendering and canvas components.
+ */
+export function computeFrontView(
+  skinPixels: number[],
+  stage: number,
+): (Color | null)[][] {
   const getSkinPixel = (sx: number, sy: number): Color => {
     if (sx < 0 || sx >= 64 || sy < 0 || sy >= 64) {
       return { r: 0, g: 0, b: 0, a: 0 };
@@ -713,9 +720,10 @@ export function generateAvatarSvg(address: string, stage = 6): string {
     };
   };
 
-  const rects: string[] = [];
+  const view: (Color | null)[][] = [];
 
   for (let ay = 0; ay < 32; ay++) {
+    const row: (Color | null)[] = [];
     for (let ax = 0; ax < 16; ax++) {
       let pixelColor: Color = { r: 0, g: 0, b: 0, a: 0 };
 
@@ -725,7 +733,7 @@ export function generateAvatarSvg(address: string, stage = 6): string {
           const sy = 8 + ay;
           pixelColor = getSkinPixel(sx, sy);
           
-          if (stage >= 6) {
+          if (stage >= OVERLAY_UNLOCK.hat) {
             const osx = 40 + (ax - 4);
             const osy = 8 + ay;
             const overlay = getSkinPixel(osx, osy);
@@ -739,7 +747,7 @@ export function generateAvatarSvg(address: string, stage = 6): string {
           const sy = 20 + bodyY;
           pixelColor = getSkinPixel(sx, sy);
           
-          if (stage >= 4) {
+          if (stage >= OVERLAY_UNLOCK.jacket) {
             const osx = 20 + (ax - 4);
             const osy = 36 + bodyY;
             const overlay = getSkinPixel(osx, osy);
@@ -750,7 +758,7 @@ export function generateAvatarSvg(address: string, stage = 6): string {
           const sy = 52 + bodyY;
           pixelColor = getSkinPixel(sx, sy);
           
-          if (stage >= 2) {
+          if (stage >= OVERLAY_UNLOCK.limbs) {
             const osx = 52 + ax;
             const osy = 52 + bodyY;
             const overlay = getSkinPixel(osx, osy);
@@ -762,7 +770,7 @@ export function generateAvatarSvg(address: string, stage = 6): string {
           const sy = 20 + bodyY;
           pixelColor = getSkinPixel(sx, sy);
           
-          if (stage >= 2) {
+          if (stage >= OVERLAY_UNLOCK.limbs) {
             const osx = 44 + armX;
             const osy = 36 + bodyY;
             const overlay = getSkinPixel(osx, osy);
@@ -776,7 +784,7 @@ export function generateAvatarSvg(address: string, stage = 6): string {
           const sy = 52 + legY;
           pixelColor = getSkinPixel(sx, sy);
           
-          if (stage >= 2) {
+          if (stage >= OVERLAY_UNLOCK.limbs) {
             const osx = 4 + (ax - 4);
             const osy = 52 + legY;
             const overlay = getSkinPixel(osx, osy);
@@ -788,7 +796,7 @@ export function generateAvatarSvg(address: string, stage = 6): string {
           const sy = 20 + legY;
           pixelColor = getSkinPixel(sx, sy);
           
-          if (stage >= 2) {
+          if (stage >= OVERLAY_UNLOCK.limbs) {
             const osx = 4 + legX;
             const osy = 36 + legY;
             const overlay = getSkinPixel(osx, osy);
@@ -798,6 +806,29 @@ export function generateAvatarSvg(address: string, stage = 6): string {
       }
 
       if (pixelColor.a > 0) {
+        row.push(pixelColor);
+      } else {
+        row.push(null);
+      }
+    }
+    view.push(row);
+  }
+
+  return view;
+}
+
+// Generate static SVG of 16x32 character front view
+export function generateAvatarSvg(address: string, stage = 6): string {
+  const charData = generateCharacterData(address);
+  const { skinPixels } = charData;
+
+  const view = computeFrontView(skinPixels, stage);
+  const rects: string[] = [];
+
+  for (let ay = 0; ay < 32; ay++) {
+    for (let ax = 0; ax < 16; ax++) {
+      const pixelColor = view[ay][ax];
+      if (pixelColor) {
         const fill = `rgba(${pixelColor.r},${pixelColor.g},${pixelColor.b},${pixelColor.a / 255})`;
         // Center the 16-pixel character inside the 32x32 canvas (add 8px left padding)
         rects.push(`<rect x="${ax + 8}" y="${ay}" width="1" height="1" fill="${fill}"/>`);

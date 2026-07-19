@@ -4,8 +4,8 @@ import { useState, useEffect, useRef } from 'react';
 import {
   generateCharacterData,
   colorToStyle,
+  computeFrontView,
   type CharacterData,
-  type Color,
 } from '@/lib/skinGenerator';
 
 // Helper to generate a random Solana address for demo
@@ -70,6 +70,7 @@ export function AvatarGenerator() {
     const particles: Particle[] = [];
     const { element, skinPixels, colors } = charData;
     const stage = 6; // Use stage 6 for generator preview (Fully unlocked + wings)
+    const view = computeFrontView(skinPixels, stage);
 
     const render = () => {
       time += 1;
@@ -219,140 +220,16 @@ export function AvatarGenerator() {
       ctx.restore();
 
       // 3. Draw character正面モデル (16x32)
-      const getSkinPixel = (sx: number, sy: number): Color => {
-        if (sx < 0 || sx >= 64 || sy < 0 || sy >= 64) {
-          return { r: 0, g: 0, b: 0, a: 0 };
-        }
-        const idx = (sy * 64 + sx) * 4;
-        return {
-          r: skinPixels[idx],
-          g: skinPixels[idx + 1],
-          b: skinPixels[idx + 2],
-          a: skinPixels[idx + 3],
-        };
-      };
-
       const scale = 4;
       const offsetX = 32;
       const offsetY = 0 + bounceY * 2;
 
       for (let ay = 0; ay < 32; ay++) {
         for (let ax = 0; ax < 16; ax++) {
-          let pixelColor: Color = { r: 0, g: 0, b: 0, a: 0 };
-
-          if (ay < 8) {
-            // Head
-            if (ax >= 4 && ax < 12) {
-              const sx = 8 + (ax - 4);
-              const sy = 8 + ay;
-              pixelColor = getSkinPixel(sx, sy);
-              
-              // Head Overlay (Hat)
-              if (stage >= 6) {
-                const osx = 40 + (ax - 4);
-                const osy = 8 + ay;
-                const overlay = getSkinPixel(osx, osy);
-                if (overlay.a > 0) {
-                  pixelColor = overlay;
-                }
-              }
-            }
-          } else if (ay < 20) {
-            // Body and Arms
-            const bodyY = ay - 8;
-            if (ax >= 4 && ax < 12) {
-              // Torso
-              const sx = 20 + (ax - 4);
-              const sy = 20 + bodyY;
-              pixelColor = getSkinPixel(sx, sy);
-              
-              // Body Overlay (Jacket)
-              if (stage >= 4) {
-                const osx = 20 + (ax - 4);
-                const osy = 36 + bodyY;
-                const overlay = getSkinPixel(osx, osy);
-                if (overlay.a > 0) {
-                  pixelColor = overlay;
-                }
-              }
-            } else if (ax < 4) {
-              // Left Arm
-              const sx = 36 + ax;
-              const sy = 52 + bodyY;
-              pixelColor = getSkinPixel(sx, sy);
-              
-              // Arm Overlay (Left Sleeve)
-              if (stage >= 2) {
-                const osx = 52 + ax;
-                const osy = 52 + bodyY;
-                const overlay = getSkinPixel(osx, osy);
-                if (overlay.a > 0) {
-                  pixelColor = overlay;
-                }
-              }
-            } else {
-              // Right Arm
-              const armX = ax - 12;
-              const sx = 44 + armX;
-              const sy = 20 + bodyY;
-              pixelColor = getSkinPixel(sx, sy);
-              
-              // Arm Overlay (Right Sleeve)
-              if (stage >= 2) {
-                const osx = 44 + armX;
-                const osy = 36 + bodyY;
-                const overlay = getSkinPixel(osx, osy);
-                if (overlay.a > 0) {
-                  pixelColor = overlay;
-                }
-              }
-            }
-          } else {
-            // Legs
-            const legY = ay - 20;
-            if (ax >= 4 && ax < 8) {
-              // Left Leg
-              const sx = 20 + (ax - 4);
-              const sy = 52 + legY;
-              pixelColor = getSkinPixel(sx, sy);
-              
-              // Leg Overlay (Left Pants)
-              if (stage >= 2) {
-                const osx = 4 + (ax - 4);
-                const osy = 52 + legY;
-                const overlay = getSkinPixel(osx, osy);
-                if (overlay.a > 0) {
-                  pixelColor = overlay;
-                }
-              }
-            } else if (ax >= 8 && ax < 12) {
-              // Right Leg
-              const legX = ax - 8;
-              const sx = 4 + legX;
-              const sy = 20 + legY;
-              pixelColor = getSkinPixel(sx, sy);
-              
-              // Leg Overlay (Right Pants)
-              if (stage >= 2) {
-                const osx = 4 + legX;
-                const osy = 36 + legY;
-                const overlay = getSkinPixel(osx, osy);
-                if (overlay.a > 0) {
-                  pixelColor = overlay;
-                }
-              }
-            }
-          }
-
-          if (pixelColor.a > 0) {
-            ctx.fillStyle = colorToStyle(pixelColor);
-            ctx.fillRect(
-              offsetX + ax * scale,
-              offsetY + ay * scale,
-              scale,
-              scale
-            );
-          }
+          const c = view[ay][ax];
+          if (!c) continue;
+          ctx.fillStyle = colorToStyle(c);
+          ctx.fillRect(offsetX + ax * scale, offsetY + ay * scale, scale, scale);
         }
       }
 
