@@ -1,3 +1,5 @@
+import { heliusRpc } from './heliusRpc';
+
 export interface TokenHolding {
   /** 'native' for SOL itself */
   mint: string;
@@ -86,35 +88,24 @@ export async function fetchTokenHoldings(
   address: string,
   apiKey: string,
 ): Promise<TokenHolding[]> {
-  const res = await fetch(`https://mainnet.helius-rpc.com/?api-key=${apiKey}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      jsonrpc: '2.0',
-      id: 'solavatar',
-      method: 'getAssetsByOwner',
-      params: {
-        ownerAddress: address,
-        page: 1,
-        limit: 200,
-        options: {
-          showFungible: true,
-          showNativeBalance: true,
-          showZeroBalance: false,
-        },
+  const result = await heliusRpc<{ items?: DasItem[]; nativeBalance?: DasNativeBalance | null } | null>(
+
+    apiKey,
+    'getAssetsByOwner',
+    {
+      ownerAddress: address,
+      page: 1,
+      limit: 200,
+      options: {
+        showFungible: true,
+        showNativeBalance: true,
+        showZeroBalance: false,
       },
-    }),
-    next: { revalidate: 120 },
-  });
-  if (!res.ok) {
-    throw new Error(`DAS API error: ${res.status}`);
-  }
-  const json = await res.json();
-  if (json.error) {
-    throw new Error(`DAS API error: ${json.error.message ?? 'unknown'}`);
-  }
+    },
+    { errorPrefix: 'DAS API error', revalidate: 120 },
+  );
   return normalizeDasAssets(
-    json.result?.items ?? [],
-    json.result?.nativeBalance ?? null,
+    result?.items ?? [],
+    result?.nativeBalance ?? null,
   );
 }

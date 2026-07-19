@@ -1,4 +1,5 @@
 import type { TxRecord } from './types';
+import { heliusRpc } from './heliusRpc';
 
 const HELIUS_BASE = 'https://api.helius.xyz/v0';
 const PAGE_LIMIT = 100;
@@ -56,21 +57,14 @@ export async function fetchTxCount(
   let before: string | undefined;
 
   for (let page = 0; page < maxPages; page++) {
-    const res = await fetch(`https://mainnet.helius-rpc.com/?api-key=${apiKey}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        jsonrpc: '2.0',
-        id: 'solavatar-sigs',
-        method: 'getSignaturesForAddress',
-        params: [address, { limit: SIG_PAGE_LIMIT, ...(before ? { before } : {}) }],
-      }),
-    });
-    if (!res.ok) throw new Error(`RPC error: ${res.status}`);
-    const json = await res.json();
-    if (json.error) throw new Error(`RPC error: ${json.error.message ?? 'unknown'}`);
     const sigs: { signature: string; blockTime?: number | null }[] =
-      json.result ?? [];
+      await heliusRpc<{ signature: string; blockTime?: number | null }[]>(
+        apiKey,
+        'getSignaturesForAddress',
+        [address, { limit: SIG_PAGE_LIMIT, ...(before ? { before } : {}) }],
+        { errorPrefix: 'RPC error' },
+      ) ?? [];
+
     txCount += sigs.length;
     if (sigs.length > 0) {
       const last = sigs[sigs.length - 1];
