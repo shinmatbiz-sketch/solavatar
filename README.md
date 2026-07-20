@@ -23,7 +23,7 @@ Solanaアドレスを入れると、オンチェーン活動からピクセル�
   - 4h変動（優先）: Birdeye `/defi/price_volume/multi`（`BIRDEYE_API_KEY` 設定時）— 1リクエストで全トークン分を一括取得
   - 4h変動（フォールバック）: GeckoTerminal（キー不要）。信頼できるプール（USDC/USDT/SOLカウンターパート・作成3日以上・出来高順）の1時間足OHLCVから計算。レート制限が厳しいため上位4件のみ＋キャッシュ
   - 為替: frankfurter.app のUSD/JPY（1時間キャッシュ、取得失敗時はUSD表示）
-- **NFTミント（Devnet）**: Phantomを接続すると、自分のウォレットのアバターを Metaplex Core NFT としてミント可能。メタデータ・画像は `/api/nft/[address]` が動的生成するため、ウォレットが育つとNFTの属性も追従します（手数料は接続ウォレット負担・Devnet）
+- **NFTミント/更新（Devnet）**: Phantomを接続すると、自分のウォレットのアバターを Metaplex Core NFT としてミント可能。ミント済みの場合は「🔄 NFTを最新ステータスに更新」でオンチェーンの名前・Attributes を現在の育成状況に追従できる（署名は保有者のPhantom、サーバーは鍵を持たない）。メタデータ・画像は `/api/nft/[address]` が動的生成
 
 ## セットアップ
 
@@ -67,5 +67,8 @@ npm run build   # 本番ビルド
 
 ## ロードマップ
 
-- **Phase 2**: Metaplex Core（Attributesプラグイン）でキャラをNFT化（実装済み）し、
-  Helius Webhookで属性を自動更新する「育つNFT」へ
+- **Phase 2**: Metaplex Core（Attributesプラグイン）でキャラをNFT化（完了。ミント + 保有者による手動更新）
+- **Phase 3（今後のロードマップ候補）**:
+  - Metaplex Core Collection化
+  - Helius Webhookによるアバター進化時のオンチェーン属性自動更新
+  - Solana Mainnet-beta への移行
