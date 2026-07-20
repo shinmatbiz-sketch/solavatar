@@ -1,0 +1,54 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { useWallet } from './wallet/WalletProvider';
+
+/** Mobile-only bottom tab bar (PancakeSwap-style). Hidden at md and up. */
+export function BottomNav() {
+  const pathname = usePathname();
+  const { connectedAddress } = useWallet();
+
+  const homeHref = connectedAddress ? `/w/${connectedAddress}` : '/';
+  const tabs = [
+    {
+      href: homeHref,
+      icon: '▚',
+      label: 'ステータス',
+      active: pathname === '/' || pathname.startsWith('/w/'),
+    },
+    {
+      href: '/avatar',
+      icon: '▣',
+      label: 'プレイグラウンド',
+      active: pathname === '/avatar',
+    },
+  ];
+
+  return (
+    <nav className="bottom-nav md:hidden" aria-label="モバイルナビゲーション">
+      <ul className="grid grid-cols-2 h-[var(--bottom-nav-h)] list-none">
+        {tabs.map((tab) => (
+          <li key={tab.href} className="relative">
+            {tab.active && (
+              <span
+                aria-hidden="true"
+                className="absolute top-0 inset-x-6 h-[2px] bg-accent"
+              />
+            )}
+            <Link
+              href={tab.href}
+              aria-current={tab.active ? 'page' : undefined}
+              className={`h-full flex flex-col items-center justify-center gap-1 ${
+                tab.active ? 'text-accent' : 'text-muted'
+              }`}
+            >
+              <span aria-hidden="true" className="text-base leading-none">{tab.icon}</span>
+              <span className="text-[10px] tracking-wider">{tab.label}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}

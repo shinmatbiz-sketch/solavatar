@@ -50,11 +50,11 @@ export function AvatarDisplay({
 
   return (
     <div className="w-full flex flex-col items-center justify-center p-5 pixel-glass-card relative">
-      <div className="absolute top-3 left-3 flex gap-2">
-        <span className="text-[10px] bg-bg px-2 py-0.5 border border-line text-muted">
+      <div className="absolute top-3 left-3 flex gap-2 font-arcade">
+        <span className="text-[8px] bg-bg px-2 py-1 border border-line text-muted">
           64x64 MC SKIN BASE
         </span>
-        <span className="text-[10px] bg-accent-dim/40 px-2 py-0.5 border border-accent text-accent">
+        <span className="text-[8px] bg-accent-dim/40 px-2 py-1 border border-accent text-accent">
           128x128 RENDER
         </span>
       </div>

@@ -11,7 +11,21 @@
   --accent-dim: #2f7a5c;
   --amber: #ffc46b;
   --danger: #ff7d92;
+  --nav-h: 72px;
+  --bottom-nav-h: 60px;
+}
+
+/*
+ * z-index map:
+ *   z-50 — CRT scanline overlay (body::before). Always on top so the whole
+ *          UI, nav included, sits "inside" the CRT. pointer-events: none.
+ *   z-40 — Navbar / BottomNav / wallet dropdown.
+ *   z-0+ — page content. Future modals belong in the z-40 range too.
+ */
+
+@theme {
   --font-pixel: "DotGothic16", "MS Gothic", monospace;
+  --font-arcade: "Press Start 2P", "DotGothic16", "MS Gothic", monospace;
 }
 
 @theme inline {
@@ -28,7 +42,14 @@
 }
 
 body {
-  background: var(--bg);
+  /* Pixel starfield: tiled 1px dots at three densities over the base color */
+  background-image:
+    radial-gradient(rgba(238, 241, 255, 0.14) 1px, transparent 1.5px),
+    radial-gradient(rgba(98, 230, 168, 0.1) 1px, transparent 1.5px),
+    radial-gradient(rgba(238, 241, 255, 0.06) 1px, transparent 1.5px);
+  background-size: 260px 260px, 380px 380px, 150px 150px;
+  background-position: 0 0, 90px 130px, 50px 70px;
+  background-color: var(--bg);
   color: var(--ink);
   font-family: var(--font-pixel);
   position: relative;
@@ -293,9 +314,9 @@ input.pixel-input:focus {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 10px;
-  font-weight: bold;
-  padding: 2px 6px;
+  font-family: var(--font-arcade);
+  font-size: 9px;
+  padding: 3px 6px 2px;
   border-style: solid;
   border-width: 2px;
   image-rendering: pixelated;
@@ -452,26 +473,20 @@ input.pixel-input:focus {
 
 /* ─── Retro-Modern Glassmorphism & Neon System ─── */
 
+/*
+ * Static panels stay quiet: no hover motion on the base class.
+ * Interactive cards opt in via .pixel-glass-card--link.
+ */
 .pixel-glass-card {
   background: rgba(20, 24, 48, 0.6);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border: 2px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 
+  border: 2px solid var(--line);
+  box-shadow:
     0 0 0 3px var(--bg),
-    0 0 0 5px rgba(255, 255, 255, 0.05),
+    0 0 0 5px rgba(43, 49, 87, 0.55),
     0 10px 30px rgba(0, 0, 0, 0.5);
   position: relative;
-  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-}
-
-.pixel-glass-card:hover {
-  border-color: rgba(98, 230, 168, 0.35);
-  box-shadow: 
-    0 0 0 3px var(--bg),
-    0 0 0 5px rgba(98, 230, 168, 0.15),
-    0 12px 40px rgba(98, 230, 168, 0.1);
-  transform: translateY(-2px);
 }
 
 .pixel-glass-card::after {
@@ -483,6 +498,141 @@ input.pixel-input:focus {
   bottom: 3px;
   border: 1px dashed rgba(255, 255, 255, 0.06);
   pointer-events: none;
+}
+
+.pixel-glass-card--link {
+  transition: transform 0.25s cubic-bezier(0.25, 0.8, 0.25, 1),
+    border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.pixel-glass-card--link:hover {
+  border-color: rgba(98, 230, 168, 0.45);
+  box-shadow:
+    0 0 0 3px var(--bg),
+    0 0 0 5px rgba(98, 230, 168, 0.18),
+    0 12px 40px rgba(98, 230, 168, 0.12);
+  transform: translateY(-2px);
+}
+
+/* ─── Navigation ─── */
+
+.nav-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 12px;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.nav-link:hover {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.nav-link--active {
+  color: var(--accent);
+}
+
+.nav-link--active::after {
+  content: '';
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 0;
+  height: 2px;
+  background: var(--accent);
+}
+
+.nav-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 9px 12px;
+  font-family: var(--font-pixel);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  border: 1px solid transparent;
+  background: transparent;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.nav-menu-item:hover {
+  background: rgba(98, 230, 168, 0.08);
+  border-color: var(--accent-dim);
+}
+
+.nav-menu-item--danger:hover {
+  background: rgba(255, 125, 146, 0.08);
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.bottom-nav {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 40;
+  padding-bottom: env(safe-area-inset-bottom);
+  background: rgba(11, 14, 29, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-top: 2px solid var(--line);
+}
+
+/* ─── Accessibility ─── */
+
+.pixel-btn:focus-visible,
+.nav-link:focus-visible,
+.nav-menu-item:focus-visible,
+.pixel-glass-card--link:focus-visible,
+input.pixel-input:focus-visible {
+  outline: 2px dashed var(--accent);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pet-idle,
+  .blink,
+  .char-entrance,
+  .glow-pulse,
+  .glow-style-strength,
+  .glow-style-charm,
+  .glow-style-vitality,
+  .glow-style-wisdom,
+  .glow-style-curiosity,
+  .rarity-badge--legend,
+  .particle,
+  .skeleton,
+  .loading-dot,
+  .glitch-text {
+    animation: none !important;
+  }
+
+  .fade-in,
+  .fade-in-delay-1,
+  .fade-in-delay-2,
+  .fade-in-delay-3,
+  .fade-in-delay-4 {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .pixel-glass-card--link,
+  .pixel-btn {
+    transition: none !important;
+  }
+
+  .pixel-glass-card--link:hover {
+    transform: none !important;
+  }
 }
 
 /* Neon glow helpers */

@@ -80,10 +80,10 @@ export default async function WalletPage({ params }: Props) {
       )}
 
       {/* Bento Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-[340px_1fr] gap-6 items-start fade-in">
-        
+      <div className="grid grid-cols-1 lg:grid-cols-[340px_1fr] gap-6 items-start">
+
         {/* Left Column: Avatar & NFT Actions */}
-        <div className="flex flex-col gap-6 w-full">
+        <aside className="flex flex-col gap-6 w-full lg:sticky lg:top-[calc(var(--nav-h)+1.5rem)] fade-in">
           <AvatarDisplay
             name={charData.name}
             element={charData.element}
@@ -94,14 +94,14 @@ export default async function WalletPage({ params }: Props) {
             primaryStat={stats.primaryStat}
           />
           <MintButton address={decoded} demoMode={demoLabel !== null} />
-        </div>
+        </aside>
 
         {/* Right Column: Stats & Chronicles */}
         <div className="flex flex-col gap-6 w-full">
-          
+
           {/* Chronicle Card */}
           <div
-            className="pixel-glass-card p-6 flex flex-col justify-between gap-6 relative overflow-hidden"
+            className="pixel-glass-card p-6 flex flex-col justify-between gap-6 relative overflow-hidden fade-in fade-in-delay-1"
             style={{
               borderColor: charData.colors.secondary,
               boxShadow: `0 0 20px ${charData.colors.secondary}1a`,
@@ -117,11 +117,11 @@ export default async function WalletPage({ params }: Props) {
               {/* Header */}
               <div className="flex items-center justify-between border-b border-line pb-4 mb-4">
                 <div>
-                  <span className="text-[10px] text-muted block uppercase tracking-widest">
+                  <span className="text-[10px] text-muted block uppercase tracking-widest font-arcade">
                     CHRONICLE CARD — Lv.{stats.level}
                   </span>
                   <h2
-                    className="text-2xl font-bold tracking-wider font-pixel"
+                    className="text-2xl tracking-[0.15em] font-pixel"
                     style={{ color: charData.colors.secondary }}
                   >
                     {charData.name}
@@ -129,7 +129,7 @@ export default async function WalletPage({ params }: Props) {
                 </div>
                 <div className="flex gap-2">
                   <span
-                    className="rarity-badge font-bold px-2 py-0.5 text-xs rounded border"
+                    className="rarity-badge px-2 py-0.5 text-xs rounded border"
                     style={{
                       borderColor: charData.colors.accent,
                       color: charData.colors.accent,
@@ -163,7 +163,7 @@ export default async function WalletPage({ params }: Props) {
                     return (
                       <StatBar
                         key={bar.key}
-                        label={<>{bar.en} <span className="text-muted ml-2">{bar.ja}</span></>}
+                        label={<><span className="font-arcade text-[11px]">{bar.en}</span> <span className="text-muted ml-2">{bar.ja}</span></>}
                         value={
                           <span className="flex items-center gap-1.5">
                             {stars > 0 && (
@@ -192,11 +192,11 @@ export default async function WalletPage({ params }: Props) {
 
               {/* Special Skill */}
               <div className="mt-6 bg-bg/50 p-4 border border-line">
-                <span className="text-[10px] text-muted block uppercase tracking-widest mb-1">
+                <span className="text-[10px] text-muted block uppercase tracking-widest mb-1 font-arcade">
                   SPECIAL SKILL
                 </span>
                 <p
-                  className="text-sm font-bold tracking-wider"
+                  className="text-sm tracking-[0.2em]"
                   style={{ color: charData.colors.accent }}
                 >
                   🔥 {charData.skill}
@@ -205,7 +205,7 @@ export default async function WalletPage({ params }: Props) {
 
               {/* Story */}
               <div className="mt-4">
-                <span className="text-[10px] text-muted block uppercase tracking-widest mb-2">
+                <span className="text-[10px] text-muted block uppercase tracking-widest mb-2 font-arcade">
                   BIOGRAPHY & DESTINY
                 </span>
                 <p className="text-xs text-muted leading-6 bg-bg/30 p-4 border border-line/50 rounded-none">
@@ -215,7 +215,7 @@ export default async function WalletPage({ params }: Props) {
             </div>
 
             {/* Footer */}
-            <div className="border-t border-line/50 pt-4 flex justify-between items-center text-[10px] text-muted">
+            <div className="border-t border-line/50 pt-4 flex justify-between items-center text-[9px] text-muted font-arcade">
               <span>CLASS: {charData.className.toUpperCase()}</span>
               <span>SEED HASH: #{decoded.slice(0, 8)}...</span>
             </div>
@@ -223,7 +223,7 @@ export default async function WalletPage({ params }: Props) {
 
           {/* Activity and Tokens Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full">
-            <div className="pixel-glass-card p-6 flex flex-col justify-between">
+            <div className="pixel-glass-card p-6 flex flex-col justify-between fade-in fade-in-delay-2">
               <div>
                 <h2 className="text-sm text-muted tracking-[0.25em] mb-4">
                   かつどうきろく（12ヶ月）
@@ -239,7 +239,7 @@ export default async function WalletPage({ params }: Props) {
               </div>
             </div>
 
-            <div className="pixel-glass-card p-6">
+            <div className="pixel-glass-card p-6 fade-in fade-in-delay-2">
               <h2 className="text-sm text-muted tracking-[0.25em] mb-4">
                 かつどうのなかみ
               </h2>
@@ -268,7 +268,7 @@ export default async function WalletPage({ params }: Props) {
               </div>
             </div>
 
-            <div className="col-span-1 md:col-span-2">
+            <div className="col-span-1 md:col-span-2 fade-in fade-in-delay-3">
               <TokenList portfolio={portfolio} />
             </div>
           </div>

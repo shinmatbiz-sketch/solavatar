@@ -34,11 +34,11 @@ export default function Home() {
 
   return (
     <main className="flex-1 flex flex-col items-center px-6 py-16 gap-12">
-      <header className="text-center">
-        <p className="text-accent text-sm tracking-[0.4em] mb-3">
+      <header className="text-center fade-in">
+        <p className="text-accent text-[10px] sm:text-xs tracking-[0.3em] mb-4 font-arcade">
           ▚▚ WALLET AVATAR ▞▞
         </p>
-        <h1 className="text-5xl sm:text-6xl tracking-widest font-pixel">
+        <h1 className="text-3xl sm:text-5xl font-arcade leading-tight">
           SOLAVATAR<span className="blink text-accent">_</span>
         </h1>
         <p className="mt-5 text-muted max-w-md mx-auto text-sm leading-6">
@@ -58,7 +58,7 @@ export default function Home() {
             <Link
               key={d.address}
               href={`/w/${d.address}`}
-              className="pixel-glass-card p-4 flex flex-col items-center gap-3 hover:brightness-110 transition"
+              className="pixel-glass-card pixel-glass-card--link p-4 flex flex-col items-center gap-3"
             >
               <div
                 className="pet-screen w-24 h-24 p-2 flex items-center justify-center"

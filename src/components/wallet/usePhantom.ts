@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState, useSyncExternalStore } from 'react';
 
 /** Minimal surface of Phantom's injected provider that we rely on. */
 export interface PhantomProvider {
@@ -22,30 +22,68 @@ export function getPhantomProvider(): PhantomProvider | null {
   return p?.isPhantom ? p : null;
 }
 
-export function usePhantom() {
-  const [installed, setInstalled] = useState(false);
-  const [connectedAddress, setConnectedAddress] = useState<string | null>(null);
-  const [connecting, setConnecting] = useState(false);
+/**
+ * The injected provider is an external system, so its state lives outside React
+ * and is read through `useSyncExternalStore`.
+ */
+const listeners = new Set<() => void>();
+let subscribedProvider: PhantomProvider | null = null;
+let currentAddress: string | null = null;
 
-  useEffect(() => {
-    const provider = getPhantomProvider();
-    if (!provider) return;
-    setInstalled(true);
-    if (provider.publicKey) setConnectedAddress(provider.publicKey.toBase58());
+function notify() {
+  for (const listener of listeners) listener();
+}
 
-    const onAccountChanged = (arg?: unknown) => {
-      const pk = arg as { toBase58(): string } | null | undefined;
-      setConnectedAddress(pk ? pk.toBase58() : null);
-    };
-    const onDisconnect = () => setConnectedAddress(null);
+function setCurrentAddress(next: string | null) {
+  if (currentAddress === next) return;
+  currentAddress = next;
+  notify();
+}
+
+const onAccountChanged = (arg?: unknown) => {
+  const pk = arg as { toBase58(): string } | null | undefined;
+  setCurrentAddress(pk ? pk.toBase58() : null);
+};
+const onDisconnect = () => setCurrentAddress(null);
+
+function subscribePhantom(listener: () => void): () => void {
+  listeners.add(listener);
+  const provider = getPhantomProvider();
+  if (provider && subscribedProvider === null) {
+    subscribedProvider = provider;
+    currentAddress = provider.publicKey ? provider.publicKey.toBase58() : null;
     provider.on('accountChanged', onAccountChanged);
     provider.on('disconnect', onDisconnect);
-    return () => {
-      const off = provider.off ?? provider.removeListener;
-      off?.call(provider, 'accountChanged', onAccountChanged);
-      off?.call(provider, 'disconnect', onDisconnect);
-    };
-  }, []);
+  }
+  return () => {
+    listeners.delete(listener);
+    if (listeners.size === 0 && subscribedProvider) {
+      const off = subscribedProvider.off ?? subscribedProvider.removeListener;
+      off?.call(subscribedProvider, 'accountChanged', onAccountChanged);
+      off?.call(subscribedProvider, 'disconnect', onDisconnect);
+      subscribedProvider = null;
+    }
+  };
+}
+
+const getInstalledSnapshot = () => getPhantomProvider() !== null;
+const getAddressSnapshot = () => currentAddress;
+// The provider only exists in the browser, so the server never sees a wallet.
+const getInstalledServerSnapshot = () => false;
+const getAddressServerSnapshot = (): string | null => null;
+
+export function usePhantom() {
+  const installed = useSyncExternalStore(
+    subscribePhantom,
+    getInstalledSnapshot,
+    getInstalledServerSnapshot,
+  );
+  const connectedAddress = useSyncExternalStore(
+    subscribePhantom,
+    getAddressSnapshot,
+    getAddressServerSnapshot,
+  );
+  const [connecting, setConnecting] = useState(false);
 
   const connect = useCallback(async () => {
     const provider = getPhantomProvider();
@@ -53,7 +91,7 @@ export function usePhantom() {
     setConnecting(true);
     try {
       const res = await provider.connect();
-      setConnectedAddress(res.publicKey.toBase58());
+      setCurrentAddress(res.publicKey.toBase58());
     } finally {
       setConnecting(false);
     }
@@ -61,7 +99,7 @@ export function usePhantom() {
 
   const disconnect = useCallback(async () => {
     await getPhantomProvider()?.disconnect();
-    setConnectedAddress(null);
+    setCurrentAddress(null);
   }, []);
 
   return { installed, connectedAddress, connecting, connect, disconnect };

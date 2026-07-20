@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import { Navbar } from '@/components/Navbar';
+import { BottomNav } from '@/components/BottomNav';
+import { WalletProvider } from '@/components/wallet/WalletProvider';
 
 export const metadata: Metadata = {
   title: 'Solavatar — ウォレットで育つピクセルアバター',
@@ -23,13 +25,18 @@ export default function RootLayout({
           crossOrigin="anonymous"
         />
         <link
-          href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap"
+          href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Press+Start+2P&display=swap"
           rel="stylesheet"
         />
       </head>
       <body className="min-h-full flex flex-col">
-        <Navbar />
-        {children}
+        <WalletProvider>
+          <Navbar />
+          <div className="flex-1 flex flex-col pb-[calc(var(--bottom-nav-h)+env(safe-area-inset-bottom))] md:pb-0">
+            {children}
+          </div>
+          <BottomNav />
+        </WalletProvider>
       </body>
     </html>
   );

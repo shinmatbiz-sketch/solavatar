@@ -185,7 +185,7 @@ export function AvatarGenerator() {
                       CHRONICLE CARD
                     </span>
                     <h2
-                      className="text-2xl font-bold tracking-wider"
+                      className="text-2xl tracking-[0.15em]"
                       style={{ color: charData.colors.secondary }}
                     >
                       {charData.name}
@@ -193,7 +193,7 @@ export function AvatarGenerator() {
                   </div>
                   <div className="flex gap-2">
                     <span
-                      className="rarity-badge font-bold px-2 py-0.5 text-xs rounded border"
+                      className="rarity-badge px-2 py-0.5 text-xs rounded border"
                       style={{
                         borderColor: charData.colors.accent,
                         color: charData.colors.accent,
@@ -246,7 +246,7 @@ export function AvatarGenerator() {
                     SPECIAL SKILL
                   </span>
                   <p
-                    className="text-sm font-bold tracking-wider"
+                    className="text-sm tracking-[0.2em]"
                     style={{ color: charData.colors.accent }}
                   >
                     🔥 {charData.skill}
