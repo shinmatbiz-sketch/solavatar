@@ -11,7 +11,7 @@ import { createSignerFromWalletAdapter } from '@metaplex-foundation/umi-signer-w
 import type { WalletAdapter } from '@solana/wallet-adapter-base';
 import type { PhantomProvider } from '@/components/wallet/usePhantom';
 import type { NftMetadata } from './metadata';
-import { appBaseUrl, SOLANA_RPC_URL } from './config';
+import { appBaseUrl, SOLANA_RPC_URL, SOLANA_CLUSTER } from './config';
 
 export interface UpdateResult {
   signature: string;
@@ -43,6 +43,16 @@ export async function updateAvatarNft(
       createSignerFromWalletAdapter(provider as unknown as WalletAdapter),
     ),
   );
+
+  // Preflight balance check: Ensure the wallet has enough SOL to pay for update fees (approx 0.001 SOL)
+  const MIN_LAMPORTS = BigInt(1000000); // 0.001 SOL
+  const balance = await umi.rpc.getBalance(umi.identity.publicKey);
+  if (balance.basisPoints < MIN_LAMPORTS) {
+    throw new Error(
+      `ウォレットのSOL残高が不足しています（クラスタ: ${SOLANA_CLUSTER}）。` +
+      `NFTの更新には約0.001 SOL必要です。入金してから再試行してください。`
+    );
+  }
 
   const asset = await fetchAsset(umi, publicKey(assetAddress));
 

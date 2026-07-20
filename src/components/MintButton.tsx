@@ -64,7 +64,7 @@ export function MintButton({ address, demoMode }: Props) {
       }
       setMessage(`✅ ミント完了！`);
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(formatError(e));
     } finally {
       setBusy('idle');
     }
@@ -80,17 +80,38 @@ export function MintButton({ address, demoMode }: Props) {
       const r = await updateAvatarNft(provider, address, owned.assetAddress);
       setMessage(`✅ 更新完了！（${r.newName}）`);
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(formatError(e));
     } finally {
       setBusy('idle');
     }
   };
 
+  const formatError = (error: unknown): string => {
+    const msg = error instanceof Error ? error.message : String(error);
+    if (msg.includes('no record of a prior credit')) {
+      return `SOL残高がありません（クラスタ: ${SOLANA_CLUSTER}）。ウォレットに入金してください。`;
+    }
+    if (msg.includes('User rejected')) {
+      return 'Phantomで承認がキャンセルされました。';
+    }
+    if (msg.includes('blockhash')) {
+      return '時間切れです。もう一度お試しください。';
+    }
+    return msg;
+  };
+
   return (
     <div className="pixel-glass-card p-5 flex flex-col gap-3">
-      <span className="text-[10px] text-muted uppercase tracking-widest font-arcade">
-        MINT AS NFT — Metaplex Core / {SOLANA_CLUSTER}
-      </span>
+      <div className="flex flex-col gap-1.5">
+        <span className="text-[10px] text-muted uppercase tracking-widest font-arcade">
+          MINT AS NFT — Metaplex Core / {SOLANA_CLUSTER}
+        </span>
+        {SOLANA_CLUSTER === 'mainnet-beta' && (
+          <p className="text-[10px] text-amber border border-amber/20 bg-amber/5 px-2 py-1 leading-4">
+            ⚠ メインネットです。ミントには実費（約0.004 SOL + 手数料）がかかります。
+          </p>
+        )}
+      </div>
 
       {connectedAddress === null && (
         <p className="text-xs text-muted leading-5">
