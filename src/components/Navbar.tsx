@@ -27,12 +27,12 @@ export function Navbar() {
   return (
     <nav className="sticky top-0 z-50 h-[72px] flex items-center justify-between px-6 bg-[rgba(11,14,29,0.7)] backdrop-blur-md border-b-2 border-line/80 shadow-lg">
       <div className="flex items-center gap-9">
-        <Link href="/" className="text-xl font-extrabold tracking-widest text-ink hover:text-accent flex items-center gap-2">
+        <Link href={connectedAddress ? `/w/${connectedAddress}` : '/'} className="text-xl font-extrabold tracking-widest text-ink hover:text-accent flex items-center gap-2">
           <span className="text-accent font-retro">▚▚</span> SOLAVATAR<span className="blink text-accent">_</span>
         </Link>
         <ul className="flex list-none gap-6">
           <li className={`nav-item ${pathname === '/' || pathname.startsWith('/w/') ? 'text-accent' : 'text-muted'}`}>
-            <Link href="/" className="text-sm font-semibold tracking-wider font-pixel px-3 py-2 rounded transition hover:text-accent hover:bg-white/5">
+            <Link href={connectedAddress ? `/w/${connectedAddress}` : '/'} className="text-sm font-semibold tracking-wider font-pixel px-3 py-2 rounded transition hover:text-accent hover:bg-white/5">
               ステータスシート
             </Link>
           </li>
