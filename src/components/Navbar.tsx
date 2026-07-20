@@ -1,13 +1,24 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
+import { useEffect } from 'react';
 import { usePhantom } from './wallet/usePhantom';
 import { shortAddress } from '@/lib/labels';
 
 export function Navbar() {
   const pathname = usePathname();
+  const router = useRouter();
   const { installed, connectedAddress, connecting, connect, disconnect } = usePhantom();
+
+  useEffect(() => {
+    if (connectedAddress) {
+      const targetPath = `/w/${connectedAddress}`;
+      if (pathname !== targetPath) {
+        router.push(targetPath);
+      }
+    }
+  }, [connectedAddress, pathname, router]);
 
   return (
     <nav className="sticky top-0 z-50 h-[72px] flex items-center justify-between px-6 bg-[rgba(11,14,29,0.7)] backdrop-blur-md border-b-2 border-line/80 shadow-lg">
