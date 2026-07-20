@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Solavatar — レトロモダン UI デモ & モックアップ</title>
+  <!-- Import Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+  
+  <style>
+    /* Design Tokens & CSS Variables */
+    :root {
+      --bg: #07080e;
+      --card-bg: rgba(16, 20, 32, 0.65);
+      --border-color: rgba(255, 255, 255, 0.12);
+      
+      /* Neon Accents */
+      --primary: #39ff14;   /* Neon Green */
+      --secondary: #00ffff; /* Neon Cyan */
+      --accent: #ff007f;    /* Neon Pink */
+      --amber: #ffaa00;     /* Gold / Warning */
+      --muted: #8a92b2;
+      --text: #f0f3ff;
+      --shadow: rgba(0, 255, 255, 0.15);
+      
+      --font-retro: 'DotGothic16', sans-serif;
+      --font-modern: 'Outfit', sans-serif;
+    }
+
+    /* Reset & Base Styles */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-modern);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      /* Background Grid Pattern */
+      background-image: 
+        linear-gradient(rgba(255, 255, 255, 0.015) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
+      background-size: 32px 32px;
+      background-position: center;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--secondary);
+    }
+
+    /* Utilities */
+    .font-retro { font-family: var(--font-retro); }
+    .text-accent { color: var(--accent); }
+    .text-secondary { color: var(--secondary); }
+    .text-primary { color: var(--primary); }
+    .text-muted { color: var(--muted); }
+    .text-amber { color: var(--amber); }
+
+    /* Glassmorphism Panel with Pixel Borders */
+    .pixel-glass-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 2px solid var(--border-color);
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+      position: relative;
+      transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+    
+    /* Hover effects for cards */
+    .pixel-glass-card:hover {
+      border-color: rgba(0, 255, 255, 0.3);
+      box-shadow: 0 12px 40px 0 rgba(0, 255, 255, 0.1);
+      transform: translateY(-2px);
+    }
+
+    /* Double retro borders */
+    .pixel-glass-card::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      right: 3px;
+      bottom: 3px;
+      border: 1px dashed rgba(255, 255, 255, 0.05);
+      pointer-events: none;
+    }
+
+    /* PancakeSwap Style Sticky Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(7, 8, 14, 0.7);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 2px solid var(--border-color);
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    }
+
+    .navbar-left {
+      display: flex;
+      align-items: center;
+      gap: 36px;
+    }
+
+    .logo {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 0.15em;
+      text-decoration: none;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .logo-prefix {
+      color: var(--primary);
+    }
+    .logo-blink {
+      animation: blink 1s step-end infinite;
+      color: var(--secondary);
+    }
+
+    @keyframes blink {
+      from, to { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    .nav-menu {
+      display: flex;
+      list-style: none;
+      gap: 24px;
+    }
+    .nav-item a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      transition: color 0.2s;
+      padding: 8px 12px;
+      border-radius: 4px;
+    }
+    .nav-item a:hover, .nav-item.active a {
+      color: var(--secondary);
+      background: rgba(0, 255, 255, 0.05);
+    }
+
+    .navbar-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    /* Retro Pixel Buttons */
+    .pixel-btn {
+      background: transparent;
+      border: 2px solid var(--secondary);
+      color: var(--secondary);
+      font-family: var(--font-retro);
+      font-size: 12px;
+      padding: 10px 20px;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      position: relative;
+      transition: all 0.2s;
+      outline: none;
+      box-shadow: 0 0 10px rgba(0, 255, 255, 0.15);
+    }
+    .pixel-btn:hover {
+      background: var(--secondary);
+      color: var(--bg);
+      box-shadow: 0 0 20px rgba(0, 255, 255, 0.4);
+      transform: scale(1.02);
+    }
+    .pixel-btn:active {
+      transform: scale(0.98);
+    }
+
+    .pixel-btn--accent {
+      border-color: var(--accent);
+      color: var(--accent);
+      box-shadow: 0 0 10px rgba(255, 0, 127, 0.15);
+    }
+    .pixel-btn--accent:hover {
+      background: var(--accent);
+      color: var(--bg);
+      box-shadow: 0 0 20px rgba(255, 0, 127, 0.4);
+    }
+
+    .pixel-btn--ghost {
+      border-color: var(--border-color);
+      color: var(--muted);
+      box-shadow: none;
+    }
+    .pixel-btn--ghost:hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      box-shadow: none;
+    }
+
+    .wallet-status {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      padding: 6px 14px;
+      border: 1px solid var(--border-color);
+      font-size: 12px;
+    }
+
+    /* Bento Grid Dashboard Layout */
+    .dashboard-container {
+      max-width: 1200px;
+      width: 100%;
+      margin: 32px auto;
+      padding: 0 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .hero-banner {
+      text-align: center;
+      padding: 40px 20px;
+      position: relative;
+      overflow: hidden;
+      border: 2px solid var(--border-color);
+      background: radial-gradient(circle at center, rgba(0, 255, 255, 0.03) 0%, transparent 70%);
+    }
+    .hero-banner h1 {
+      font-family: var(--font-retro);
+      font-size: 42px;
+      letter-spacing: 0.2em;
+      margin-bottom: 12px;
+      text-shadow: 0 0 10px rgba(255,255,255,0.1);
+    }
+    
+    .bento-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+
+    @media (min-width: 800px) {
+      .bento-grid {
+        grid-template-columns: 340px 1fr;
+      }
+      .col-span-2 {
+        grid-column: span 2;
+      }
+    }
+
+    /* Dashboard Widgets */
+    .widget-header {
+      border-bottom: 1px solid var(--border-color);
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    
+    .widget-title {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .widget-body {
+      padding: 24px;
+    }
+
+    /* Avatar Display Widget */
+    .avatar-widget {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      min-height: 400px;
+    }
+    .avatar-screen {
+      width: 200px;
+      height: 200px;
+      border: 4px solid var(--border-color);
+      background: #000;
+      position: relative;
+      box-shadow: inset 0 0 20px rgba(0, 255, 255, 0.2);
+      margin-bottom: 24px;
+      overflow: hidden;
+    }
+    .avatar-canvas {
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+    }
+
+    /* Stats Grid */
+    .stats-container {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+    @media (min-width: 1000px) {
+      .stats-container {
+        grid-template-columns: 1fr 240px;
+      }
+    }
+
+    /* Stat Bar styling */
+    .stat-row {
+      margin-bottom: 16px;
+    }
+    .stat-label-wrap {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+    .stat-name {
+      font-weight: 600;
+    }
+    .stat-name-ja {
+      color: var(--muted);
+      margin-left: 8px;
+    }
+    .stat-value {
+      font-family: var(--font-retro);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .stat-stars {
+      color: var(--amber);
+      font-size: 10px;
+      letter-spacing: -2px;
+    }
+
+    .stat-bar-track {
+      height: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      position: relative;
+      overflow: hidden;
+    }
+    .stat-bar-fill {
+      height: 100%;
+      width: 0%;
+      transition: width 1s cubic-bezier(0.1, 0.8, 0.2, 1);
+    }
+
+    /* Radar Chart Container */
+    .radar-chart-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 220px;
+      border: 1px solid var(--border-color);
+      background: rgba(255, 255, 255, 0.01);
+    }
+    
+    /* Bio & Destiniy box */
+    .biography-box {
+      margin-top: 24px;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--border-color);
+      padding: 16px;
+    }
+    .biography-title {
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .biography-content {
+      font-size: 12px;
+      line-height: 1.8;
+      color: var(--text);
+    }
+
+    /* Activity Chart Widget */
+    .activity-bar-chart {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      height: 140px;
+      padding-top: 10px;
+      border-bottom: 2px solid var(--border-color);
+    }
+    .chart-bar-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex: 1;
+      gap: 8px;
+    }
+    .chart-bar {
+      width: 60%;
+      max-width: 24px;
+      background: linear-gradient(180deg, var(--secondary) 0%, rgba(0, 255, 255, 0.2) 100%);
+      height: 0%;
+      transition: height 1s ease-out;
+      box-shadow: 0 0 10px rgba(0, 255, 255, 0.2);
+    }
+    .chart-bar-label {
+      font-size: 9px;
+      color: var(--muted);
+    }
+
+    /* Token Holdings Widget */
+    .token-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .token-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border: 1px solid var(--border-color);
+      background: rgba(255, 255, 255, 0.01);
+      transition: all 0.2s;
+    }
+    .token-item:hover {
+      background: rgba(255, 255, 255, 0.03);
+      border-color: rgba(255,255,255,0.2);
+    }
+    .token-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .token-icon {
+      width: 28px;
+      height: 28px;
+      border: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 11px;
+      background: rgba(0, 255, 255, 0.05);
+      color: var(--secondary);
+    }
+    .token-name {
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .token-symbol {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .token-price-info {
+      text-align: right;
+    }
+    .token-balance {
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .token-change {
+      font-size: 11px;
+      margin-top: 4px;
+    }
+    .change-positive { color: var(--primary); text-shadow: 0 0 5px rgba(57, 255, 20, 0.2); }
+    .change-negative { color: var(--accent); text-shadow: 0 0 5px rgba(255, 0, 127, 0.2); }
+
+    /* Footer Info */
+    .dashboard-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 24px 0;
+      border-top: 1px solid var(--border-color);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Modal / Alert Notification */
+    .notification-toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 1000;
+      background: #000;
+      border: 2px solid var(--primary);
+      box-shadow: 0 0 20px rgba(57, 255, 20, 0.4);
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transform: translateY(150%);
+      transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .notification-toast.show {
+      transform: translateY(0);
+    }
+
+    /* Badge styles */
+    .badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border: 1px solid var(--border-color);
+      text-transform: uppercase;
+    }
+    .badge-primary {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: rgba(57, 255, 20, 0.05);
+    }
+    .badge-accent {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(255, 0, 127, 0.05);
+    }
+    .badge-amber {
+      border-color: var(--amber);
+      color: var(--amber);
+      background: rgba(255, 170, 0, 0.05);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sticky Navbar (PancakeSwap Style) -->
+  <nav class="navbar">
+    <div class="navbar-left">
+      <a href="#" class="logo">
+        <span class="logo-prefix">▚▚</span> SOLAVATAR<span class="logo-blink">_</span>
+      </a>
+      <ul class="nav-menu">
+        <li class="nav-item active"><a href="#" class="font-retro">診断レポート</a></li>
+        <li class="nav-item"><a href="#" class="font-retro" onclick="alert('プレイグラウンドは本番の実装を参照してください。')">プレイグラウンド</a></li>
+      </ul>
+    </div>
+    
+    <div class="navbar-right">
+      <!-- Demo Selector with Production labels -->
+      <select id="demo-select" style="background: var(--bg); color: var(--text); border: 1px solid var(--border-color); padding: 6px 12px; font-family: var(--font-retro); font-size: 11px; outline: none; cursor: pointer;">
+        <option value="og">デモ: 2021年からの古参ホルダー (demo:og)</option>
+        <option value="ancient">デモ: いにしえより在りし超クジラ (demo:ancient)</option>
+      </select>
+      
+      <button class="pixel-btn" id="connect-btn">👻 Phantomを接続</button>
+    </div>
+  </nav>
+
+  <!-- Main Content (Bento Grid Dashboard) -->
+  <div class="dashboard-container">
+    
+    <div class="pixel-glass-card hero-banner" style="display: none;">
+      <!-- Hidden layout wrapper header -->
+    </div>
+
+    <div class="bento-grid">
+      
+      <!-- Left Column: Avatar Display & NFT Actions -->
+      <div style="display: flex; flex-direction: column; gap: 24px;">
+        
+        <!-- Avatar Screen Box -->
+        <div class="pixel-glass-card widget-box">
+          <div class="widget-header">
+            <span class="widget-title font-retro">アバター</span>
+            <span class="badge badge-primary">128x128 RENDER</span>
+          </div>
+          <div class="widget-body avatar-widget">
+            <div class="avatar-screen">
+              <canvas class="avatar-canvas" id="preview-canvas" width="128" height="128"></canvas>
+            </div>
+            <h3 class="font-retro" id="avatar-name" style="font-size: 20px; color: var(--secondary); margin-bottom: 12px;">SolCyborg-dem:og</h3>
+            
+            <div style="display: flex; gap: 12px; width: 100%;">
+              <button class="pixel-btn pixel-btn--ghost" style="flex: 1; font-size: 11px;" onclick="toast('💾 アバター画像のダウンロードを開始しました（モック）')">💾 画像保存</button>
+              <button class="pixel-btn pixel-btn--ghost" style="flex: 1; font-size: 11px;" onclick="toast('🧥 Minecraftスキンのダウンロードを開始しました（モック）')">🧥 スキン保存</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- NFT Actions (Phantom mint / update simulation) -->
+        <div class="pixel-glass-card widget-box" id="nft-action-box" style="display: none;">
+          <div class="widget-header">
+            <span class="widget-title font-retro" id="nft-box-title">MINT AS NFT — Metaplex Core / devnet</span>
+          </div>
+          <div class="widget-body" style="padding: 20px; display: flex; flex-direction: column; gap: 14px;">
+            <p class="text-muted" style="font-size: 12px; line-height: 1.6;" id="nft-status-text">
+              <!-- text populated dynamically based on usePhantom mock state -->
+            </p>
+            <button class="pixel-btn pixel-btn--accent" id="nft-action-btn" style="width: 100%;">⚡ このアバターをNFTにミント</button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right Column: Stats & Biography & Activity -->
+      <div style="display: flex; flex-direction: column; gap: 24px;">
+        
+        <!-- Chronicle Card Widget -->
+        <div class="pixel-glass-card widget-box">
+          <div class="widget-header">
+            <span class="widget-title font-retro" id="chronicle-card-title">CHRONICLE CARD — Lv.12</span>
+            <div style="display: flex; gap: 8px;">
+              <span class="badge badge-primary" id="avatar-element">Void</span>
+              <span class="badge badge-accent" id="avatar-rarity">コモン</span>
+            </div>
+          </div>
+          
+          <div class="widget-body">
+            
+            <div class="stats-container">
+              <!-- Parameters list (StatBar style) -->
+              <div>
+                <!-- HP -->
+                <div class="stat-row">
+                  <div class="stat-label-wrap">
+                    <span class="stat-name">HP <span class="stat-name-ja">たいりょく (vitality)</span></span>
+                    <span class="stat-value" id="val-hp">
+                      <span class="stat-stars"></span>88
+                    </span>
+                  </div>
+                  <div class="stat-bar-track">
+                    <div class="stat-bar-fill" id="bar-hp" style="background: var(--secondary);"></div>
+                  </div>
+                </div>
+
+                <!-- STR -->
+                <div class="stat-row">
+                  <div class="stat-label-wrap">
+                    <span class="stat-name">ATK <span class="stat-name-ja">きんりょく (strength)</span></span>
+                    <span class="stat-value" id="val-str">
+                      <span class="stat-stars"></span>50
+                    </span>
+                  </div>
+                  <div class="stat-bar-track">
+                    <div class="stat-bar-fill" id="bar-str" style="background: var(--accent);"></div>
+                  </div>
+                </div>
+
+                <!-- CHA -->
+                <div class="stat-row">
+                  <div class="stat-label-wrap">
+                    <span class="stat-name">CHA <span class="stat-name-ja">みりょく (charm)</span></span>
+                    <span class="stat-value" id="val-cha">
+                      <span class="stat-stars"></span>38
+                    </span>
+                  </div>
+                  <div class="stat-bar-track">
+                    <div class="stat-bar-fill" id="bar-cha" style="background: var(--accent);"></div>
+                  </div>
+                </div>
+
+                <!-- DEF -->
+                <div class="stat-row">
+                  <div class="stat-label-wrap">
+                    <span class="stat-name">DEF <span class="stat-name-ja">かしこさ (wisdom)</span></span>
+                    <span class="stat-value" id="val-def">
+                      <span class="stat-stars"></span>97
+                    </span>
+                  </div>
+                  <div class="stat-bar-track">
+                    <div class="stat-bar-fill" id="bar-def" style="background: #eef1ff;"></div>
+                  </div>
+                </div>
+
+                <!-- SPD -->
+                <div class="stat-row">
+                  <div class="stat-label-wrap">
+                    <span class="stat-name">SPD <span class="stat-name-ja">こうきしん (curiosity)</span></span>
+                    <span class="stat-value" id="val-spd">
+                      <span class="stat-stars"></span>36
+                    </span>
+                  </div>
+                  <div class="stat-bar-track">
+                    <div class="stat-bar-fill" id="bar-spd" style="background: var(--secondary);"></div>
+                  </div>
+                </div>
+
+              </div>
+
+              <!-- Radar Chart SVG -->
+              <div class="radar-chart-container">
+                <svg width="200" height="200" viewBox="0 0 200 200" style="overflow: visible;">
+                  <polygon points="100,20 176,64 176,152 100,196 24,152 24,64" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+                  <polygon points="100,55 146,81 146,133 100,159 54,133 54,81" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+                  
+                  <line x1="100" y1="108" x2="100" y2="20" stroke="rgba(255,255,255,0.12)" stroke-dasharray="2"/>
+                  <line x1="100" y1="108" x2="176" y2="64" stroke="rgba(255,255,255,0.12)" stroke-dasharray="2"/>
+                  <line x1="100" y1="108" x2="176" y2="152" stroke="rgba(255,255,255,0.12)" stroke-dasharray="2"/>
+                  <line x1="100" y1="108" x2="100" y2="196" stroke="rgba(255,255,255,0.12)" stroke-dasharray="2"/>
+                  <line x1="100" y1="108" x2="24" y2="152" stroke="rgba(255,255,255,0.12)" stroke-dasharray="2"/>
+                  <line x1="100" y1="108" x2="24" y2="64" stroke="rgba(255,255,255,0.12)" stroke-dasharray="2"/>
+                  
+                  <text x="100" y="14" fill="var(--muted)" font-size="9" text-anchor="middle" font-weight="bold">HP</text>
+                  <text x="184" y="62" fill="var(--muted)" font-size="9" text-anchor="start" font-weight="bold">ATK</text>
+                  <text x="184" y="156" fill="var(--muted)" font-size="9" text-anchor="start" font-weight="bold">CHA</text>
+                  <text x="100" y="208" fill="var(--muted)" font-size="9" text-anchor="middle" font-weight="bold">DEF</text>
+                  <text x="16" y="156" fill="var(--muted)" font-size="9" text-anchor="end" font-weight="bold">SPD</text>
+
+                  <polygon id="radar-poly" points="100,50 148,82 149,144 100,165 42,126" fill="rgba(0, 255, 255, 0.15)" stroke="var(--secondary)" stroke-width="2"/>
+                </svg>
+              </div>
+
+            </div>
+
+            <!-- SPECIAL SKILL & Biography -->
+            <div class="biography-box">
+              <div class="biography-title font-retro">SPECIAL SKILL</div>
+              <p class="biography-content" id="avatar-skill" style="font-weight: bold; font-size: 14px; color: var(--accent); margin-bottom: 12px;">
+                🔥 ダークマター・シンギュラリティ
+              </p>
+              
+              <div class="biography-title font-retro">BIOGRAPHY & DESTINY</div>
+              <p class="biography-content" id="avatar-story">
+                ダークマター・リアクターを心臓部に搭載した、感情なき破壊兵器。
+              </p>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Activity History & Tokens (Split row) -->
+        <div style="display: grid; grid-template-columns: 1fr; gap: 24px; width: 100%;" class="col-span-2-inner">
+          
+          <!-- Monthly Chart -->
+          <div class="pixel-glass-card widget-box">
+            <div class="widget-header">
+              <span class="widget-title font-retro">かつどうきろく（12ヶ月）</span>
+              <span class="text-muted font-retro" style="font-size: 11px;" id="total-tx-label">そうトランザクション 160</span>
+            </div>
+            <div class="widget-body">
+              <div class="activity-bar-chart" id="bar-chart-container">
+                <!-- Bar chart dynamic creation -->
+              </div>
+              <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: 14px;">
+                <span id="active-days-label">かつどう日数 46日</span>
+                <span id="wallet-age-label">ウォレットねんれい 1700日</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tokens List -->
+          <div class="pixel-glass-card widget-box">
+            <div class="widget-header">
+              <span class="widget-title font-retro">もちもの（トークン）</span>
+              <span class="text-accent" style="font-size: 11px; font-weight: 600;" id="token-total-val">ごうけい ¥2,865,558</span>
+            </div>
+            <div class="widget-body">
+              <p class="text-xs text-muted" style="margin-bottom: 14px;" id="usd-jpy-label">
+                変動は4時間前比 ／ 1 USD = ¥155.2
+              </p>
+              <div class="token-list" id="token-list-container">
+                <!-- Token list dynamic creation -->
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Footer -->
+    <div class="dashboard-footer">
+      <span id="footer-class-label">CLASS: CYBORG</span>
+      <span id="footer-seed-label">SEED HASH: #demo:og...</span>
+    </div>
+
+  </div>
+
+  <!-- Alert Toast Notification -->
+  <div class="notification-toast" id="toast">
+    <span class="text-primary font-retro">▶</span>
+    <span id="toast-message" style="font-size: 12px; font-weight: 600;">お知らせメッセージ</span>
+  </div>
+
+  <!-- JavaScript For Animations & Dapp Interactions -->
+  <script>
+    // Demo Mock Data Definition (Aligned with Production fixtures & reports)
+    const DEMO_DATA = {
+      og: {
+        name: 'SolCyborg-dem:og',
+        element: 'Void',
+        rarity: 'common',
+        rarityLabel: 'コモン',
+        stage: 2,
+        class: 'CYBORG',
+        story: 'ダークマター・リアクターを心臓部に搭載した、感情なき破壊兵器。',
+        skill: '🔥 ダークマター・シンギュラリティ',
+        stats: { hp: 88, str: 50, cha: 38, def: 97, spd: 36 },
+        stars: { hp: 0, str: 0, cha: 0, def: 0, spd: 0 },
+        colors: { primary: '#1e1b4b', secondary: '#8b5cf6', accent: '#ec4899' },
+        txCount: 160,
+        activeDays: 46,
+        walletAge: 1700,
+        uniquePrograms: 5,
+        totalVal: '¥2,865,558',
+        tokens: [
+          { name: 'Solana', symbol: 'SOL', balance: '84.2 SOL', jpy: '¥1,990,238', change: '▲1.2%', pos: true, priceUsd: '＠¥23,636' },
+          { name: 'Marinade staked SOL', symbol: 'mSOL', balance: '22.1 mSOL', jpy: '¥639,330', change: '▲1.1%', pos: true, priceUsd: '＠¥28,929' },
+          { name: 'USD Coin', symbol: 'USDC', balance: '1,520.55 USDC', jpy: '¥235,989', change: '－0.0%', pos: true, priceUsd: '＠¥155' }
+        ],
+        chartData: [10, 15, 20, 8, 25, 30, 42, 12, 5, 28, 35, 48],
+        radarPoints: "100,50 148,82 149,144 100,165 42,126"
+      },
+      ancient: {
+        name: 'ArkAngel-dement',
+        element: 'Angel (古代神話)',
+        rarity: 'legend',
+        rarityLabel: 'レジェンド',
+        stage: 6,
+        class: 'RANGER',
+        story: 'オンチェーンの究極進化。神聖なる光の加護を受け、全ネットワークを照らす超越守護者。',
+        skill: '🔥 ジャスティス・ゴールド・ヘイロー',
+        stats: { hp: 353, str: 261, cha: 284, def: 99, spd: 134 },
+        stars: { hp: 3, str: 2, cha: 2, def: 0, spd: 1 },
+        colors: { primary: '#ffffff', secondary: '#fbbf24', accent: '#fef08a' },
+        txCount: 250000000,
+        activeDays: 1980,
+        walletAge: 2000,
+        uniquePrograms: 800,
+        totalVal: '¥37,311,787,200',
+        tokens: [
+          { name: 'Solana', symbol: 'SOL', balance: '1,250,000 SOL', jpy: '¥29,546,500,000', change: '▲1.2%', pos: true, priceUsd: '＠¥23,636' },
+          { name: 'USD Coin', symbol: 'USDC', balance: '42,000,000 USDC', jpy: '¥6,518,400,000', change: '－0.0%', pos: true, priceUsd: '＠¥155' },
+          { name: 'Jupiter', symbol: 'JUP', balance: '9,800,000 JUP', jpy: '¥1,250,912,000', change: '▼3.4%', pos: false, priceUsd: '＠¥127' }
+        ],
+        chartData: [45, 60, 80, 55, 90, 75, 110, 95, 130, 120, 140, 158],
+        radarPoints: "100,24 165,42 162,168 100,185 30,118"
+      }
+    };
+
+    // State Variables
+    let currentWallet = null; // null = disconnected, 'demo:og' or 'demo:ancient'
+    let currentDemoKey = 'og';
+    let nftMinted = false;
+
+    // Element Selectors
+    const connectBtn = document.getElementById('connect-btn');
+    const demoSelect = document.getElementById('demo-select');
+    const nftActionBox = document.getElementById('nft-action-box');
+    const nftActionBtn = document.getElementById('nft-action-btn');
+    const nftStatusText = document.getElementById('nft-status-text');
+
+    // Canvas variables for avatar animation
+    const canvas = document.getElementById('preview-canvas');
+    const ctx = canvas.getContext('2d');
+    let bounceY = 0;
+    let frame = 0;
+    const particles = [];
+
+    // Notification Handler
+    function toast(msg) {
+      const toastEl = document.getElementById('toast');
+      document.getElementById('toast-message').innerText = msg;
+      toastEl.classList.add('show');
+      setTimeout(() => {
+        toastEl.classList.remove('show');
+      }, 3000);
+    }
+
+    // Toggle Connect Status (usePhantom simulation)
+    connectBtn.addEventListener('click', () => {
+      if (currentWallet === null) {
+        // Connect
+        currentWallet = `demo:${currentDemoKey}`;
+        const shortAddr = currentDemoKey === 'og' ? 'demo:og' : 'demo:anc…';
+        connectBtn.innerText = `接続中: ${shortAddr}`;
+        connectBtn.classList.add('pixel-btn--ghost');
+        nftActionBox.style.display = 'block';
+        toast('👻 Phantomを接続しました');
+        updateNftStatusText();
+      } else {
+        // Disconnect
+        currentWallet = null;
+        connectBtn.innerText = '👻 Phantomを接続';
+        connectBtn.classList.remove('pixel-btn--ghost');
+        nftActionBox.style.display = 'none';
+        nftMinted = false;
+        toast('切断しました。');
+      }
+    });
+
+    // Selector Change
+    demoSelect.addEventListener('change', (e) => {
+      currentDemoKey = e.target.value;
+      if (currentWallet !== null) {
+        currentWallet = `demo:${currentDemoKey}`;
+        const shortAddr = currentDemoKey === 'og' ? 'demo:og' : 'demo:anc…';
+        connectBtn.innerText = `接続中: ${shortAddr}`;
+      }
+      loadWalletData(currentDemoKey);
+      updateNftStatusText();
+    });
+
+    // Helper to format short address
+    function getShortAddress(key) {
+      return key === 'og' ? 'demo:og' : 'demo:ancient';
+    }
+
+    // Update NFT Mint/Update status text based on wallet state
+    function updateNftStatusText() {
+      if (currentWallet === null) return;
+      
+      const short = getShortAddress(currentDemoKey);
+      if (!nftMinted) {
+        nftStatusText.innerHTML = `このアバターはまだNFT化されていません。ウォレットの署名を行い、オンチェーンにミントできます。`;
+        nftActionBtn.innerText = '⚡ このアバターをNFTにミント';
+        nftActionBtn.className = 'pixel-btn pixel-btn--accent';
+      } else {
+        nftStatusText.innerHTML = `🎖 このアバターはミント済み <a href="#" onclick="alert('Explorer接続デモです')" style="color: var(--secondary); text-decoration: underline;">Explorerで見る</a>`;
+        nftActionBtn.innerText = '🔄 NFTを最新ステータスに更新';
+        nftActionBtn.className = 'pixel-btn';
+      }
+    }
+
+    // Load Wallet Data and Animate Parameters
+    function loadWalletData(key) {
+      const data = DEMO_DATA[key];
+      
+      // Update Texts (aligned with production text variables)
+      document.getElementById('avatar-name').innerText = data.name;
+      document.getElementById('avatar-element').innerText = data.element;
+      document.getElementById('avatar-rarity').innerText = data.rarityLabel;
+      document.getElementById('avatar-story').innerText = data.story;
+      document.getElementById('avatar-skill').innerText = data.skill;
+      document.getElementById('chronicle-card-title').innerText = `CHRONICLE CARD — Lv.${data.stats.level}`;
+      document.getElementById('footer-class-label').innerText = `CLASS: ${data.class}`;
+      document.getElementById('footer-seed-label').innerText = `SEED HASH: #demo:${key}...`;
+      document.getElementById('total-tx-label').innerText = `そうトランザクション ${data.txCount.toLocaleString('ja-JP')}`;
+      document.getElementById('active-days-label').innerText = `かつどう日数 ${data.activeDays}日`;
+      document.getElementById('wallet-age-label').innerText = `ウォレットねんれい ${data.walletAge}日`;
+      document.getElementById('token-total-val').innerText = `ごうけい ${data.totalVal}`;
+
+      // Color Theme Updates (Custom properties)
+      document.documentElement.style.setProperty('--primary', data.colors.primary);
+      document.documentElement.style.setProperty('--secondary', data.colors.secondary);
+      document.documentElement.style.setProperty('--accent', data.colors.accent);
+
+      // Reset NFT Action button state
+      nftMinted = false;
+      updateNftStatusText();
+
+      // Load parameters
+      const stats = ['hp', 'str', 'cha', 'def', 'spd'];
+      stats.forEach(s => {
+        const valEl = document.getElementById(`val-${s}`);
+        const barEl = document.getElementById(`bar-${s}`);
+        
+        // Stars rendering
+        const starsText = '★'.repeat(data.stars[s]);
+        valEl.innerHTML = `<span class="stat-stars">${starsText}</span>${data.stats[s]}`;
+        
+        // Bar Width transition
+        barEl.style.width = '0%';
+        setTimeout(() => {
+          barEl.style.width = `${Math.min(100, data.stats[s])}%`;
+        }, 100);
+      });
+
+      // SVG Radar polygon
+      document.getElementById('radar-poly').setAttribute('points', data.radarPoints);
+
+      // Create Custom Activity Charts
+      const chartContainer = document.getElementById('bar-chart-container');
+      chartContainer.innerHTML = '';
+      const maxVal = Math.max(...data.chartData);
+      data.chartData.forEach((val, idx) => {
+        const barWrap = document.createElement('div');
+        barWrap.className = 'chart-bar-wrap';
+        
+        const bar = document.createElement('div');
+        bar.className = 'chart-bar';
+        bar.style.height = '0%';
+        
+        const label = document.createElement('span');
+        label.className = 'chart-bar-label';
+        label.innerText = `${idx + 1}月`;
+
+        barWrap.appendChild(bar);
+        barWrap.appendChild(label);
+        chartContainer.appendChild(barWrap);
+
+        // Height animation
+        setTimeout(() => {
+          bar.style.height = `${(val / maxVal) * 100}%`;
+        }, 150 + (idx * 30));
+      });
+
+      // Create Custom Token List
+      const tokenContainer = document.getElementById('token-list-container');
+      tokenContainer.innerHTML = '';
+      data.tokens.forEach(tok => {
+        const item = document.createElement('div');
+        item.className = 'token-item';
+        
+        // Format of holdings matching TokenList.tsx
+        item.innerHTML = `
+          <div class="token-info">
+            <div class="token-icon">${tok.symbol.slice(0,1)}</div>
+            <div>
+              <div class="token-name">${tok.name}</div>
+              <div class="token-symbol" style="color: var(--muted); font-size: 11px;">
+                ${tok.balance} <span style="margin-left: 8px;">＠${tok.priceUsd}</span>
+              </div>
+            </div>
+          </div>
+          <div class="token-price-info">
+            <div class="token-balance">${tok.jpy}</div>
+            <div class="token-change ${tok.change.startsWith('▲') ? 'change-positive' : tok.change.startsWith('▼') ? 'change-negative' : 'text-muted'}">${tok.change}</div>
+          </div>
+        `;
+        tokenContainer.appendChild(item);
+      });
+    }
+
+    // NFT Mint & Update simulator (matches MintButton.tsx logic)
+    nftActionBtn.addEventListener('click', () => {
+      if (!nftMinted) {
+        nftActionBtn.innerText = '⏳ ミント中…（Phantomで承認してください）';
+        nftActionBtn.disabled = true;
+        setTimeout(() => {
+          nftMinted = true;
+          nftActionBtn.disabled = false;
+          updateNftStatusText();
+          toast('✅ ミント完了！');
+        }, 1500);
+      } else {
+        nftActionBtn.innerText = '⏳ 更新中…（Phantomで承認してください）';
+        nftActionBtn.disabled = true;
+        setTimeout(() => {
+          nftActionBtn.disabled = false;
+          updateNftStatusText();
+          toast(`✅ 更新完了！（${DEMO_DATA[currentDemoKey].name}）`);
+        }, 1500);
+      }
+    });
+
+    // --- Avatar Canvas Drawer (Simulated Pure JS Rendering) ---
+    function drawAvatar() {
+      if (!ctx) return;
+      frame++;
+      ctx.clearRect(0, 0, 128, 128);
+
+      // Bounce Logic
+      bounceY = Math.sin(frame * 0.1) * 3;
+
+      // Theme Colors
+      const primaryColor = getComputedStyle(document.documentElement).getPropertyValue('--primary').trim();
+      const secondaryColor = getComputedStyle(document.documentElement).getPropertyValue('--secondary').trim();
+      const accentColor = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+
+      // Draw Grid Background
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
+      for (let i = 0; i < 16; i++) {
+        for (let j = 0; j < 16; j++) {
+          if ((i + j) % 2 === 0) {
+            ctx.fillRect(i * 8, j * 8, 8, 8);
+          }
+        }
+      }
+
+      // Draw Wings if Stage is 6 (Ancient)
+      if (currentDemoKey === 'ancient') {
+        ctx.fillStyle = 'rgba(255, 215, 0, 0.7)'; // Golden wings
+        // Left wing
+        ctx.fillRect(16, 40 + bounceY, 24, 8);
+        ctx.fillRect(8, 48 + bounceY, 24, 8);
+        ctx.fillRect(16, 56 + bounceY, 16, 8);
+        // Right wing
+        ctx.fillRect(88, 40 + bounceY, 24, 8);
+        ctx.fillRect(96, 48 + bounceY, 24, 8);
+        ctx.fillRect(96, 56 + bounceY, 16, 8);
+      }
+
+      // Draw Character Sprite (Retro-style humanoid shape)
+      // Head
+      ctx.fillStyle = secondaryColor;
+      ctx.fillRect(48, 24 + bounceY, 32, 24);
+      // Eyes
+      ctx.fillStyle = '#000';
+      ctx.fillRect(52, 32 + bounceY, 6, 6);
+      ctx.fillRect(70, 32 + bounceY, 6, 6);
+      // Body
+      ctx.fillStyle = primaryColor;
+      ctx.fillRect(44, 48 + bounceY, 40, 40);
+      // Details on Body
+      ctx.fillStyle = accentColor;
+      ctx.fillRect(52, 56 + bounceY, 8, 8);
+      ctx.fillRect(68, 56 + bounceY, 8, 8);
+      ctx.fillRect(60, 68 + bounceY, 8, 12);
+      // Limbs
+      ctx.fillStyle = secondaryColor;
+      ctx.fillRect(36, 48 + bounceY, 8, 24);
+      ctx.fillRect(84, 48 + bounceY, 8, 24);
+      ctx.fillRect(48, 88 + bounceY, 10, 16);
+      ctx.fillRect(70, 88 + bounceY, 10, 16);
+
+      // Particle generator
+      if (Math.random() < 0.2) {
+        particles.push({
+          x: 48 + Math.random() * 32,
+          y: 90,
+          vy: -0.5 - Math.random() * 1,
+          life: 40,
+          color: accentColor
+        });
+      }
+
+      // Draw particles
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.y += p.vy;
+        p.life--;
+        ctx.fillStyle = p.color;
+        ctx.globalAlpha = p.life / 40;
+        ctx.fillRect(p.x, p.y + bounceY, 4, 4);
+        ctx.globalAlpha = 1.0;
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+
+      requestAnimationFrame(drawAvatar);
+    }
+
+    // Initial Loading
+    window.onload = () => {
+      loadWalletData('og');
+      drawAvatar();
+    };
+
+  </script>
+</body>
+</html>

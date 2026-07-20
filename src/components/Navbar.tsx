@@ -1,0 +1,59 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { usePhantom } from './wallet/usePhantom';
+import { shortAddress } from '@/lib/labels';
+
+export function Navbar() {
+  const pathname = usePathname();
+  const { installed, connectedAddress, connecting, connect, disconnect } = usePhantom();
+
+  return (
+    <nav className="sticky top-0 z-50 h-[72px] flex items-center justify-between px-6 bg-[rgba(11,14,29,0.7)] backdrop-blur-md border-b-2 border-line/80 shadow-lg">
+      <div className="flex items-center gap-9">
+        <Link href="/" className="text-xl font-extrabold tracking-widest text-ink hover:text-accent flex items-center gap-2">
+          <span className="text-accent font-retro">▚▚</span> SOLAVATAR<span className="blink text-accent">_</span>
+        </Link>
+        <ul className="flex list-none gap-6">
+          <li className={`nav-item ${pathname === '/' || pathname.startsWith('/w/') ? 'text-accent' : 'text-muted'}`}>
+            <Link href="/" className="text-sm font-semibold tracking-wider font-pixel px-3 py-2 rounded transition hover:text-accent hover:bg-white/5">
+              診断レポート
+            </Link>
+          </li>
+          <li className={`nav-item ${pathname === '/avatar' ? 'text-accent' : 'text-muted'}`}>
+            <Link href="/avatar" className="text-sm font-semibold tracking-wider font-pixel px-3 py-2 rounded transition hover:text-accent hover:bg-white/5">
+              プレイグラウンド
+            </Link>
+          </li>
+        </ul>
+      </div>
+
+      <div className="flex items-center gap-4">
+        {installed && connectedAddress !== null ? (
+          <div className="flex items-center gap-3">
+            <span className="text-xs text-muted border border-line bg-white/3 px-3.5 py-1.5 font-pixel">
+              接続中: {shortAddress(connectedAddress)}
+            </span>
+            <button
+              type="button"
+              onClick={() => disconnect()}
+              className="pixel-btn pixel-btn--ghost px-4 py-1.5 text-xs"
+            >
+              切断
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => connect()}
+            disabled={connecting}
+            className="pixel-btn px-4 py-1.5 text-xs"
+          >
+            {connecting ? '接続中…' : '👻 Phantomを接続'}
+          </button>
+        )}
+      </div>
+    </nav>
+  );
+}

@@ -68,7 +68,7 @@ export function AvatarGenerator() {
 
   return (
     <div className="w-full max-w-4xl flex flex-col gap-8 fade-in">
-      <div className="flex flex-col md:flex-row gap-6 items-center justify-between bg-surface p-6 pixel-frame">
+      <div className="flex flex-col md:flex-row gap-6 items-center justify-between p-6 pixel-glass-card">
         <div className="flex-1 w-full">
           <label className="text-xs text-muted tracking-widest block mb-2">
             SOLANA ADDRESS FOR GENERATION
@@ -118,7 +118,7 @@ export function AvatarGenerator() {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-stretch">
           {/* LEFT COLUMN: Avatar View & Actions */}
           <div className="md:col-span-5 flex flex-col gap-6">
-            <div className="pixel-frame p-6 flex flex-col items-center justify-center bg-surface-2 relative">
+            <div className="p-6 flex flex-col items-center justify-center relative pixel-glass-card">
               <div className="absolute top-3 left-3 flex gap-2">
                 <span className="text-[10px] bg-bg px-2 py-0.5 border border-line text-muted">
                   64x64 MC SKIN BASE
@@ -165,7 +165,7 @@ export function AvatarGenerator() {
           {/* RIGHT COLUMN: Story Card (Glassmorphism & Neon) */}
           <div className="md:col-span-7 flex">
             <div
-              className="pixel-frame p-6 flex-1 flex flex-col justify-between gap-6 relative overflow-hidden"
+              className="p-6 flex-1 flex flex-col justify-between gap-6 relative overflow-hidden pixel-glass-card"
               style={{
                 borderColor: charData.colors.secondary,
                 boxShadow: `0 0 20px ${charData.colors.secondary}1a`,

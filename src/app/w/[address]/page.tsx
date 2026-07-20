@@ -70,209 +70,214 @@ export default async function WalletPage({ params }: Props) {
   const maxTypeCount = Math.max(1, ...topTypes.map(([, c]) => c));
 
   return (
-    <main className="flex-1 w-full max-w-4xl mx-auto px-5 py-10 flex flex-col gap-8">
-      <header className="flex items-center justify-between">
-        <Link href="/" className="text-xl tracking-widest hover:text-accent">
-          SOLAVATAR<span className="blink text-accent">_</span>
-        </Link>
-        {demoLabel && (
-          <span className="text-xs text-amber border-2 border-amber px-2 py-1">
+    <main className="flex-1 w-full max-w-6xl mx-auto px-5 py-8 flex flex-col gap-6">
+      {demoLabel && (
+        <header className="flex justify-end">
+          <span className="text-xs text-amber border-2 border-amber px-2 py-1 font-pixel">
             デモ: {demoLabel}
           </span>
-        )}
-      </header>
+        </header>
+      )}
 
-      {/* Character + stats */}
-      <section className="grid grid-cols-1 md:grid-cols-[280px_1fr] gap-8 fade-in">
-        <AvatarDisplay
-          name={charData.name}
-          element={charData.element}
-          colors={charData.colors}
-          skinPixels={charData.skinPixels}
-          stage={stats.stage}
-          rarity={stats.rarity}
-          primaryStat={stats.primaryStat}
-        />
-
-        <div
-          className="pixel-frame p-6 flex flex-col justify-between gap-6 relative overflow-hidden"
-          style={{
-            borderColor: charData.colors.secondary,
-            boxShadow: `0 0 20px ${charData.colors.secondary}1a`,
-          }}
-        >
-          {/* Backglow */}
-          <div
-            className="absolute -right-24 -bottom-24 w-64 h-64 rounded-full filter blur-[80px] pointer-events-none opacity-20"
-            style={{ background: charData.colors.accent }}
+      {/* Bento Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-[340px_1fr] gap-6 items-start fade-in">
+        
+        {/* Left Column: Avatar & NFT Actions */}
+        <div className="flex flex-col gap-6 w-full">
+          <AvatarDisplay
+            name={charData.name}
+            element={charData.element}
+            colors={charData.colors}
+            skinPixels={charData.skinPixels}
+            stage={stats.stage}
+            rarity={stats.rarity}
+            primaryStat={stats.primaryStat}
           />
+          <MintButton address={decoded} demoMode={demoLabel !== null} />
+        </div>
 
-          <div>
-            {/* Header */}
-            <div className="flex items-center justify-between border-b border-line pb-4 mb-4">
+        {/* Right Column: Stats & Chronicles */}
+        <div className="flex flex-col gap-6 w-full">
+          
+          {/* Chronicle Card */}
+          <div
+            className="pixel-glass-card p-6 flex flex-col justify-between gap-6 relative overflow-hidden"
+            style={{
+              borderColor: charData.colors.secondary,
+              boxShadow: `0 0 20px ${charData.colors.secondary}1a`,
+            }}
+          >
+            {/* Backglow */}
+            <div
+              className="absolute -right-24 -bottom-24 w-64 h-64 rounded-full filter blur-[80px] pointer-events-none opacity-20"
+              style={{ background: charData.colors.accent }}
+            />
+
+            <div>
+              {/* Header */}
+              <div className="flex items-center justify-between border-b border-line pb-4 mb-4">
+                <div>
+                  <span className="text-[10px] text-muted block uppercase tracking-widest">
+                    CHRONICLE CARD — Lv.{stats.level}
+                  </span>
+                  <h2
+                    className="text-2xl font-bold tracking-wider font-pixel"
+                    style={{ color: charData.colors.secondary }}
+                  >
+                    {charData.name}
+                  </h2>
+                </div>
+                <div className="flex gap-2">
+                  <span
+                    className="rarity-badge font-bold px-2 py-0.5 text-xs rounded border"
+                    style={{
+                      borderColor: charData.colors.accent,
+                      color: charData.colors.accent,
+                      backgroundColor: `${charData.colors.accent}12`,
+                    }}
+                  >
+                    {charData.element}
+                  </span>
+                  <span className={`rarity-badge rarity-badge--${stats.rarity}`}>
+                    {stats.rarityLabel}
+                  </span>
+                </div>
+              </div>
+
+              {/* Stats Grid with Radar Chart */}
+              <div className="grid grid-cols-1 lg:grid-cols-[1fr_220px] gap-6 items-center">
+                <div className="flex flex-col gap-4">
+                  {STAT_BARS.map((bar) => {
+                    const val = stats[bar.key];
+                    const stars = Math.floor(val / 100);
+                    const barColor = bar.color === 'ink'
+                      ? '#eef1ff'
+                      : bar.color === 'accent'
+                      ? charData.colors.accent
+                      : charData.colors.secondary;
+
+                    const textEl = bar.color === 'ink'
+                      ? <span className="text-ink">{val}</span>
+                      : <span style={{ color: bar.color === 'accent' ? charData.colors.accent : charData.colors.secondary }}>{val}</span>;
+
+                    return (
+                      <StatBar
+                        key={bar.key}
+                        label={<>{bar.en} <span className="text-muted ml-2">{bar.ja}</span></>}
+                        value={
+                          <span className="flex items-center gap-1.5">
+                            {stars > 0 && (
+                              <span
+                                className="text-[10px] tracking-tight"
+                                style={{ color: charData.colors.accent }}
+                                title={`${stars}★ (100ポイント毎)`}
+                              >
+                                {'★'.repeat(stars)}
+                              </span>
+                            )}
+                            {textEl}
+                          </span>
+                        }
+                        barColor={barColor}
+                        baseColor={charData.colors.primary}
+                        widthPct={Math.min(100, val)}
+                      />
+                    );
+                  })}
+                </div>
+
+                {/* Radar Chart */}
+                <RadarChart stats={stats} />
+              </div>
+
+              {/* Special Skill */}
+              <div className="mt-6 bg-bg/50 p-4 border border-line">
+                <span className="text-[10px] text-muted block uppercase tracking-widest mb-1">
+                  SPECIAL SKILL
+                </span>
+                <p
+                  className="text-sm font-bold tracking-wider"
+                  style={{ color: charData.colors.accent }}
+                >
+                  🔥 {charData.skill}
+                </p>
+              </div>
+
+              {/* Story */}
+              <div className="mt-4">
+                <span className="text-[10px] text-muted block uppercase tracking-widest mb-2">
+                  BIOGRAPHY & DESTINY
+                </span>
+                <p className="text-xs text-muted leading-6 bg-bg/30 p-4 border border-line/50 rounded-none">
+                  {charData.story}
+                </p>
+              </div>
+            </div>
+
+            {/* Footer */}
+            <div className="border-t border-line/50 pt-4 flex justify-between items-center text-[10px] text-muted">
+              <span>CLASS: {charData.className.toUpperCase()}</span>
+              <span>SEED HASH: #{decoded.slice(0, 8)}...</span>
+            </div>
+          </div>
+
+          {/* Activity and Tokens Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full">
+            <div className="pixel-glass-card p-6 flex flex-col justify-between">
               <div>
-                <span className="text-[10px] text-muted block uppercase tracking-widest">
-                  CHRONICLE CARD — Lv.{stats.level}
-                </span>
-                <h2
-                  className="text-2xl font-bold tracking-wider font-pixel"
-                  style={{ color: charData.colors.secondary }}
-                >
-                  {charData.name}
+                <h2 className="text-sm text-muted tracking-[0.25em] mb-4">
+                  かつどうきろく（12ヶ月）
                 </h2>
+                <MonthlyChart series={monthlySeries} />
               </div>
-              <div className="flex gap-2">
-                <span
-                  className="rarity-badge font-bold px-2 py-0.5 text-xs rounded border"
-                  style={{
-                    borderColor: charData.colors.accent,
-                    color: charData.colors.accent,
-                    backgroundColor: `${charData.colors.accent}12`,
-                  }}
-                >
-                  {charData.element}
+              <div className="flex justify-between text-xs text-muted mt-3">
+                <span>
+                  そうトランザクション {metrics.txCount.toLocaleString('ja-JP')}
+                  {report.txCountIsLowerBound && '+'}
                 </span>
-                <span className={`rarity-badge rarity-badge--${stats.rarity}`}>
-                  {stats.rarityLabel}
-                </span>
+                <span>かつどう日数 {metrics.activeDays}日</span>
               </div>
             </div>
 
-            {/* Stats Grid with Radar Chart */}
-            <div className="grid grid-cols-1 lg:grid-cols-[1fr_220px] gap-6 items-center">
-              <div className="flex flex-col gap-4">
-                {STAT_BARS.map((bar) => {
-                  const val = stats[bar.key];
-                  const stars = Math.floor(val / 100);
-                  const barColor = bar.color === 'ink'
-                    ? '#eef1ff'
-                    : bar.color === 'accent'
-                    ? charData.colors.accent
-                    : charData.colors.secondary;
-
-                  const textEl = bar.color === 'ink'
-                    ? <span className="text-ink">{val}</span>
-                    : <span style={{ color: bar.color === 'accent' ? charData.colors.accent : charData.colors.secondary }}>{val}</span>;
-
-                  return (
-                    <StatBar
-                      key={bar.key}
-                      label={<>{bar.en} <span className="text-muted ml-2">{bar.ja}</span></>}
-                      value={
-                        <span className="flex items-center gap-1.5">
-                          {stars > 0 && (
-                            <span
-                              className="text-[10px] tracking-tight"
-                              style={{ color: charData.colors.accent }}
-                              title={`${stars}★ (100ポイント毎)`}
-                            >
-                              {'★'.repeat(stars)}
-                            </span>
-                          )}
-                          {textEl}
-                        </span>
-                      }
-                      barColor={barColor}
-                      baseColor={charData.colors.primary}
-                      widthPct={Math.min(100, val)}
-                    />
-                  );
-                })}
+            <div className="pixel-glass-card p-6">
+              <h2 className="text-sm text-muted tracking-[0.25em] mb-4">
+                かつどうのなかみ
+              </h2>
+              <div className="flex flex-col gap-3">
+                {topTypes.length === 0 && (
+                  <p className="text-muted text-xs">まだかつどうがありません</p>
+                )}
+                {topTypes.map(([type, count]) => (
+                  <div key={type}>
+                    <div className="flex justify-between text-xs mb-1">
+                      <span>{TYPE_LABELS[type] ?? type}</span>
+                      <span className="text-muted">{count}件</span>
+                    </div>
+                    <div className="stat-bar-track" style={{ height: 10 }}>
+                      <div
+                        className="stat-bar-fill"
+                        style={{ width: `${(count / maxTypeCount) * 100}%` }}
+                      />
+                    </div>
+                  </div>
+                ))}
               </div>
-
-              {/* Radar Chart */}
-              <RadarChart stats={stats} />
-            </div>
-
-            {/* Special Skill */}
-            <div className="mt-6 bg-bg/50 p-4 border border-line">
-              <span className="text-[10px] text-muted block uppercase tracking-widest mb-1">
-                SPECIAL SKILL
-              </span>
-              <p
-                className="text-sm font-bold tracking-wider"
-                style={{ color: charData.colors.accent }}
-              >
-                🔥 {charData.skill}
-              </p>
-            </div>
-
-            {/* Story */}
-            <div className="mt-4">
-              <span className="text-[10px] text-muted block uppercase tracking-widest mb-2">
-                BIOGRAPHY & DESTINY
-              </span>
-              <p className="text-xs text-muted leading-6 bg-bg/30 p-4 border border-line/50 rounded-none">
-                {charData.story}
-              </p>
-            </div>
-          </div>
-
-          {/* Footer */}
-          <div className="border-t border-line/50 pt-4 flex justify-between items-center text-[10px] text-muted">
-            <span>CLASS: {charData.className.toUpperCase()}</span>
-            <span>SEED HASH: #{decoded.slice(0, 8)}...</span>
-          </div>
-        </div>
-      </section>
-
-      {/* Activity */}
-      <section className="grid grid-cols-1 md:grid-cols-2 gap-8 fade-in fade-in-delay-2">
-        <div className="pixel-frame p-6">
-          <h2 className="text-sm text-muted tracking-[0.25em] mb-4">
-            かつどうきろく（12ヶ月）
-          </h2>
-          <MonthlyChart series={monthlySeries} />
-          <div className="flex justify-between text-xs text-muted mt-3">
-            <span>
-              そうトランザクション {metrics.txCount.toLocaleString('ja-JP')}
-              {report.txCountIsLowerBound && '+'}
-            </span>
-            <span>かつどう日数 {metrics.activeDays}日</span>
-          </div>
-        </div>
-
-        <div className="pixel-frame p-6">
-          <h2 className="text-sm text-muted tracking-[0.25em] mb-4">
-            かつどうのなかみ
-          </h2>
-          <div className="flex flex-col gap-3">
-            {topTypes.length === 0 && (
-              <p className="text-muted text-xs">まだかつどうがありません</p>
-            )}
-            {topTypes.map(([type, count]) => (
-              <div key={type}>
-                <div className="flex justify-between text-xs mb-1">
-                  <span>{TYPE_LABELS[type] ?? type}</span>
-                  <span className="text-muted">{count}件</span>
-                </div>
-                <div className="stat-bar-track" style={{ height: 10 }}>
-                  <div
-                    className="stat-bar-fill"
-                    style={{ width: `${(count / maxTypeCount) * 100}%` }}
-                  />
-                </div>
+              <div className="grid grid-cols-2 gap-2 text-xs text-muted mt-5">
+                <span>ウォレットねんれい {metrics.walletAgeDays}日</span>
+                <span>プログラム {metrics.uniquePrograms}種</span>
               </div>
-            ))}
-          </div>
-          <div className="grid grid-cols-2 gap-2 text-xs text-muted mt-5">
-            <span>ウォレットねんれい {metrics.walletAgeDays}日</span>
-            <span>プログラム {metrics.uniquePrograms}種</span>
-          </div>
-        </div>
-      </section>
+            </div>
 
-      {/* NFT mint */}
-      <div className="fade-in fade-in-delay-3">
-        <MintButton address={decoded} demoMode={demoLabel !== null} />
+            <div className="col-span-1 md:col-span-2">
+              <TokenList portfolio={portfolio} />
+            </div>
+          </div>
+
+        </div>
+
       </div>
 
-      {/* Token holdings */}
-      <div className="fade-in fade-in-delay-3">
-        <TokenList portfolio={portfolio} />
-      </div>
-
-      <footer className="flex items-center justify-between">
+      <footer className="flex items-center justify-between mt-4">
         <ShareActions
           text={`ぼくのSolanaウォレットは Lv.${stats.level} [${stats.rarityLabel}] ${STAGE_LABELS[stats.stageName]} だった！ #Solavatar`}
         />

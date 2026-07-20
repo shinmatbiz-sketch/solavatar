@@ -86,7 +86,7 @@ export function MintButton({ address, demoMode }: Props) {
   };
 
   return (
-    <div className="pixel-frame p-5 flex flex-col gap-3">
+    <div className="pixel-glass-card p-5 flex flex-col gap-3">
       <span className="text-[10px] text-muted uppercase tracking-widest">
         MINT AS NFT — Metaplex Core / {SOLANA_CLUSTER}
       </span>

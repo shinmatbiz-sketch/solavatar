@@ -38,7 +38,7 @@ export default function Home() {
         <p className="text-accent text-sm tracking-[0.4em] mb-3">
           ▚▚ WALLET AVATAR ▞▞
         </p>
-        <h1 className="text-5xl sm:text-6xl tracking-widest">
+        <h1 className="text-5xl sm:text-6xl tracking-widest font-pixel">
           SOLAVATAR<span className="blink text-accent">_</span>
         </h1>
         <p className="mt-5 text-muted max-w-md mx-auto text-sm leading-6">
@@ -58,7 +58,7 @@ export default function Home() {
             <Link
               key={d.address}
               href={`/w/${d.address}`}
-              className="pixel-frame p-4 flex flex-col items-center gap-3 hover:brightness-110 transition"
+              className="pixel-glass-card p-4 flex flex-col items-center gap-3 hover:brightness-110 transition"
             >
               <div
                 className="pet-screen w-24 h-24 p-2 flex items-center justify-center"

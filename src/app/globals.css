@@ -449,3 +449,56 @@ input.pixel-input:focus {
     box-shadow: 0 0 16px rgba(0,0,0,0.15) inset, -8px 8px 24px var(--glow-color);
   }
 }
+
+/* ─── Retro-Modern Glassmorphism & Neon System ─── */
+
+.pixel-glass-card {
+  background: rgba(20, 24, 48, 0.6);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 2px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 
+    0 0 0 3px var(--bg),
+    0 0 0 5px rgba(255, 255, 255, 0.05),
+    0 10px 30px rgba(0, 0, 0, 0.5);
+  position: relative;
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.pixel-glass-card:hover {
+  border-color: rgba(98, 230, 168, 0.35);
+  box-shadow: 
+    0 0 0 3px var(--bg),
+    0 0 0 5px rgba(98, 230, 168, 0.15),
+    0 12px 40px rgba(98, 230, 168, 0.1);
+  transform: translateY(-2px);
+}
+
+.pixel-glass-card::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  right: 3px;
+  bottom: 3px;
+  border: 1px dashed rgba(255, 255, 255, 0.06);
+  pointer-events: none;
+}
+
+/* Neon glow helpers */
+.neon-glow-accent {
+  box-shadow: 
+    0 0 0 3px var(--bg),
+    0 0 0 5px var(--accent-dim),
+    0 0 20px rgba(98, 230, 168, 0.25);
+  border-color: var(--accent);
+}
+
+.neon-glow-secondary {
+  box-shadow: 
+    0 0 0 3px var(--bg),
+    0 0 0 5px rgba(98, 230, 168, 0.2),
+    0 0 20px rgba(98, 230, 168, 0.15);
+  border-color: var(--accent-dim);
+}
+

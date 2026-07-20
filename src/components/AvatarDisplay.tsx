@@ -49,7 +49,7 @@ export function AvatarDisplay({
     : '';
 
   return (
-    <div className="w-full flex flex-col items-center justify-center bg-surface-2 p-5 pixel-frame relative">
+    <div className="w-full flex flex-col items-center justify-center p-5 pixel-glass-card relative">
       <div className="absolute top-3 left-3 flex gap-2">
         <span className="text-[10px] bg-bg px-2 py-0.5 border border-line text-muted">
           64x64 MC SKIN BASE
