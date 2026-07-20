@@ -6,7 +6,7 @@
 
 ## 日本語
 
-Solanaアドレスを入力すると、オンチェーン活動（トランザクション数、DeFi操作、NFT売買、ステーキングなど）から決定論的にピクセルアバターが生成され、育成されるWebアプリケーション。
+Solanaアドレスを入力すると、オンチェーン活動（トランザクション数、DeFi操作、NFT売買、ステーキングなど）から決定論的にピクセルアバターが生成され、育成されるWebアプリケーション。Bento GridレイアウトとCRT走査線エフェクトを備えた「NEO-CRT ARCADE」デザインシステムにより、レトロモダンなゲーム風UIを提供します。
 
 ### しくみ
 
@@ -31,6 +31,8 @@ Solanaアドレスを入力すると、オンチェーン活動（トランザ�
   - Phantomウォレットを接続することで、自身のアバターを **Metaplex Core NFT** としてミント可能です。
   - ミント済みの場合、ウォレットのオンチェーン活動が成長した際に「🔄 NFTを最新ステータスに更新」ボタンを使って、オンチェーンの名前およびAttributes（属性値）を現在のステータスに追従して更新できます（署名は保有者のPhantomを使用し、サーバー側には秘密鍵を持ちません）。
   - NFTのメタデータ（JSON）および画像は `/api/nft/[address]` から動的生成されます。
+- **プレイグラウンド（開発中）**:
+  - 現在は開発中のため、ナビゲーションメニュー（PC版ヘッダー、モバイル版ボトムナビゲーション）上のリンクは無効化（マスク処理）され、クリック不可で「SOON」バッジが表示されるようになっています。
 
 ### セットアップ
 
@@ -107,7 +109,8 @@ src/
 - `avatarCanvas.ts` — アバター描画および画像ダウンロード用の共通キャンバス制御ロジック。
 - `StatBar.tsx` — 診断結果とアバター生成画面で共用されるステータスバー描画部品。
 - `ErrorScreen.tsx` — ピクセルフレームデザインの共通エラー/404表示画面。
-- `wallet/usePhantom.ts` — Phantomウォレットの接続状態やプロバイダ操作用のカスタムフック。
+- `wallet/WalletProvider.tsx` / `usePhantom.ts` — アプリ全体で一貫したPhantomウォレットの接続状態を管理するContext Providerとカスタムフック。
+- `Navbar.tsx` / `BottomNav.tsx` — アプリ共通のヘッダーおよびモバイル向けボトムナビゲーションバー（プレイグラウンドへのリンク無効化マスク処理を含む）。
 
 ### 開発・検証
 
@@ -129,7 +132,7 @@ powershell -ExecutionPolicy Bypass -Command "npm run build"
 
 ## English
 
-Solavatar is a Web application where a deterministic pixel avatar is generated and grown based on the on-chain activities (transaction counts, DeFi transactions, NFT trades, staking, etc.) of a Solana wallet address.
+Solavatar is a Web application where a deterministic pixel avatar is generated and grown based on the on-chain activities (transaction counts, DeFi transactions, NFT trades, staking, etc.) of a Solana wallet address. It offers a retro-modern arcade-style UI through the "NEO-CRT ARCADE" design system, featuring Bento Grid layouts and a CRT scanline simulation.
 
 ### How it Works
 
@@ -154,6 +157,8 @@ Solavatar is a Web application where a deterministic pixel avatar is generated a
   - Connect your Phantom wallet to mint your current avatar as a **Metaplex Core NFT**.
   - Once minted, if your wallet stats grow, you can click "🔄 Update NFT" to update the on-chain Name and Attributes to follow your current stats (signed via the holder's Phantom, the server holds no private keys).
   - Metadata (JSON) and image are dynamically generated at `/api/nft/[address]`.
+- **Playground (Under Development)**:
+  - Currently under development; the links in the navigation menus (PC header and mobile bottom navigation bar) are masked (disabled) and display a "SOON" badge.
 
 ### Setup
 
@@ -230,7 +235,8 @@ src/
 - `avatarCanvas.ts` — Shared canvas drawing loop and PNG downloader utility.
 - `StatBar.tsx` — Renders progress bars with limit-break star icons.
 - `ErrorScreen.tsx` — Shared pixel-frame styled panel for errors and 404 views.
-- `wallet/usePhantom.ts` — Custom hook for managing the Phantom wallet provider state.
+- `wallet/WalletProvider.tsx` / `usePhantom.ts` — Context Provider and custom hook to manage app-wide Phantom wallet connection state.
+- `Navbar.tsx` / `BottomNav.tsx` — App-wide header and mobile bottom navigation bar (includes link masking for the playground).
 
 ### Development & Tests
 
