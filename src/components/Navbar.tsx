@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { usePhantom } from './wallet/usePhantom';
 import { shortAddress } from '@/lib/labels';
 
@@ -11,13 +11,17 @@ export function Navbar() {
   const router = useRouter();
   const { installed, connectedAddress, connecting, connect, disconnect } = usePhantom();
 
+  const prevAddressRef = useRef<string | null>(null);
+
   useEffect(() => {
-    if (connectedAddress) {
+    const prevAddress = prevAddressRef.current;
+    if (prevAddress === null && connectedAddress !== null) {
       const targetPath = `/w/${connectedAddress}`;
       if (pathname !== targetPath) {
         router.push(targetPath);
       }
     }
+    prevAddressRef.current = connectedAddress;
   }, [connectedAddress, pathname, router]);
 
   return (
@@ -29,12 +33,12 @@ export function Navbar() {
         <ul className="flex list-none gap-6">
           <li className={`nav-item ${pathname === '/' || pathname.startsWith('/w/') ? 'text-accent' : 'text-muted'}`}>
             <Link href="/" className="text-sm font-semibold tracking-wider font-pixel px-3 py-2 rounded transition hover:text-accent hover:bg-white/5">
-              診断レポート
+              ステータスシート
             </Link>
           </li>
           <li className={`nav-item ${pathname === '/avatar' ? 'text-accent' : 'text-muted'}`}>
             <Link href="/avatar" className="text-sm font-semibold tracking-wider font-pixel px-3 py-2 rounded transition hover:text-accent hover:bg-white/5">
-              プレイグラウンド
+              (メンテ中)プレイグラウンド
             </Link>
           </li>
         </ul>

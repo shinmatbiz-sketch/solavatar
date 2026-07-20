@@ -3,7 +3,7 @@ import { AvatarGenerator } from '@/components/AvatarGenerator';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Solavatar アバタージェネレーター — Solanaスキン生成ツール',
+  title: 'Solavatar アバタージェネレーター — via Solana adress',
   description:
     'Solanaアドレスから決定論的にMinecraft互換スキンと128x128ピクセルアバター画像を生成するツールです。同じアドレスなら常に同じアバターが生まれます。',
 };
@@ -31,8 +31,8 @@ export default function AvatarPage() {
       <AvatarGenerator />
 
       <footer className="text-muted text-xs mt-12 max-w-lg text-center leading-5">
-        生成されたスキン画像 (64x64) は、そのままMinecraftのスキンインポート画面に適用可能です。
-        アバター画像 (128x128) は、SNSのプロフィール等にご自由にお使いください。
+        スキン画像 (64x64) は、Minecraftのスキンインポート画面に適用可能かも？
+        アバター画像 (128x128) は、ご自由に～。
       </footer>
     </main>
   );
