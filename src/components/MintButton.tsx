@@ -1,8 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { usePhantom, getPhantomProvider } from './wallet/usePhantom';
-import { mintAvatarNft, type MintResult } from '@/lib/nft/mint';
+import { mintAvatarNft } from '@/lib/nft/mint';
+import { updateAvatarNft } from '@/lib/nft/update';
+import { findAvatarAsset, type OwnedAvatarAsset } from '@/lib/nft/assets';
 import { explorerAddressUrl, SOLANA_CLUSTER } from '@/lib/nft/config';
 import { shortAddress } from '@/lib/labels';
 
@@ -13,27 +15,73 @@ interface Props {
   demoMode: boolean;
 }
 
+type Busy = 'idle' | 'checking' | 'minting' | 'updating';
+
 export function MintButton({ address, demoMode }: Props) {
   const { installed, connectedAddress, connecting, connect, disconnect } = usePhantom();
-  const [minting, setMinting] = useState(false);
-  const [result, setResult] = useState<MintResult | null>(null);
+  const [busy, setBusy] = useState<Busy>('idle');
+  // undefined = not checked yet, null = none minted, object = minted
+  const [owned, setOwned] = useState<OwnedAvatarAsset | null | undefined>(undefined);
+  const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  if (demoMode) return null;
-
   const isOwner = connectedAddress !== null && connectedAddress === address;
+
+  // When the owner connects, look up whether this avatar is already minted.
+  useEffect(() => {
+    if (!isOwner || connectedAddress === null) {
+      setOwned(undefined);
+      return;
+    }
+    let cancelled = false;
+    setBusy('checking');
+    findAvatarAsset(connectedAddress, address)
+      .then((a) => {
+        if (!cancelled) setOwned(a);
+      })
+      .catch(() => {
+        if (!cancelled) setOwned(null); // scan failure -> allow minting
+      })
+      .finally(() => {
+        if (!cancelled) setBusy('idle');
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isOwner, connectedAddress, address]);
+
+  if (demoMode) return null;
 
   const handleMint = async () => {
     const provider = getPhantomProvider();
     if (!provider) return;
-    setMinting(true);
+    setBusy('minting');
     setError(null);
+    setMessage(null);
     try {
-      setResult(await mintAvatarNft(provider, address));
+      const r = await mintAvatarNft(provider, address);
+      setOwned({ assetAddress: r.assetAddress, name: '', uri: '' });
+      setMessage(`✅ ミント完了！`);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
-      setMinting(false);
+      setBusy('idle');
+    }
+  };
+
+  const handleUpdate = async () => {
+    const provider = getPhantomProvider();
+    if (!provider || !owned) return;
+    setBusy('updating');
+    setError(null);
+    setMessage(null);
+    try {
+      const r = await updateAvatarNft(provider, address, owned.assetAddress);
+      setMessage(`✅ 更新完了！（${r.newName}）`);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy('idle');
     }
   };
 
@@ -73,21 +121,31 @@ export function MintButton({ address, demoMode }: Props) {
             </p>
           )}
 
-          {isOwner && result === null && (
-            <button type="button" onClick={handleMint} disabled={minting} className="pixel-btn px-5 py-2 text-xs self-start">
-              {minting ? '⏳ ミント中…（Phantomで承認してください）' : '⚡ このアバターをNFTにミント'}
+          {isOwner && busy === 'checking' && (
+            <p className="text-xs text-muted">ミント状況を確認中…</p>
+          )}
+
+          {isOwner && busy !== 'checking' && owned === null && (
+            <button type="button" onClick={handleMint} disabled={busy !== 'idle'} className="pixel-btn px-5 py-2 text-xs self-start">
+              {busy === 'minting' ? '⏳ ミント中…（Phantomで承認してください）' : '⚡ このアバターをNFTにミント'}
             </button>
           )}
 
-          {result && (
-            <p className="text-xs text-accent">
-              ✅ ミント完了！{' '}
-              <a href={explorerAddressUrl(result.assetAddress)} target="_blank" rel="noreferrer" className="underline">
-                Explorerで見る
-              </a>
-            </p>
+          {isOwner && busy !== 'checking' && owned != null && (
+            <div className="flex flex-col gap-2">
+              <p className="text-xs text-muted">
+                🎖 このアバターはミント済み{' '}
+                <a href={explorerAddressUrl(owned.assetAddress)} target="_blank" rel="noreferrer" className="text-accent underline">
+                  Explorerで見る
+                </a>
+              </p>
+              <button type="button" onClick={handleUpdate} disabled={busy !== 'idle'} className="pixel-btn px-5 py-2 text-xs self-start">
+                {busy === 'updating' ? '⏳ 更新中…（Phantomで承認してください）' : '🔄 NFTを最新ステータスに更新'}
+              </button>
+            </div>
           )}
 
+          {message && <p className="text-xs text-accent">{message}</p>}
           {error && <p className="text-xs text-danger break-all">✖ 失敗: {error}</p>}
         </div>
       )}
