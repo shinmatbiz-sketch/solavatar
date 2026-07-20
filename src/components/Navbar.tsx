@@ -92,15 +92,12 @@ export function Navbar() {
             </Link>
           </li>
           <li>
-            <Link
-              href="/avatar"
-              aria-current={playgroundActive ? 'page' : undefined}
-              className={`nav-link ${playgroundActive ? 'nav-link--active' : ''}`}
+            <span
+              className="nav-link cursor-default select-none"
             >
-              {playgroundActive && <span aria-hidden="true">▸ </span>}
               プレイグラウンド
               <span className="rarity-badge rarity-badge--common ml-2 text-[8px]">SOON</span>
-            </Link>
+            </span>
           </li>
         </ul>
       </div>

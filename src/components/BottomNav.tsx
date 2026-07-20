@@ -22,6 +22,7 @@ export function BottomNav() {
       icon: '▣',
       label: 'プレイグラウンド',
       active: pathname === '/avatar',
+      disabled: true,
     },
   ];
 
@@ -36,16 +37,25 @@ export function BottomNav() {
                 className="absolute top-0 inset-x-6 h-[2px] bg-accent"
               />
             )}
-            <Link
-              href={tab.href}
-              aria-current={tab.active ? 'page' : undefined}
-              className={`h-full flex flex-col items-center justify-center gap-1 ${
-                tab.active ? 'text-accent' : 'text-muted'
-              }`}
-            >
-              <span aria-hidden="true" className="text-base leading-none">{tab.icon}</span>
-              <span className="text-[10px] tracking-wider">{tab.label}</span>
-            </Link>
+            {tab.disabled ? (
+              <span
+                className="h-full flex flex-col items-center justify-center gap-1 select-none text-muted cursor-default"
+              >
+                <span aria-hidden="true" className="text-base leading-none">{tab.icon}</span>
+                <span className="text-[10px] tracking-wider">{tab.label}</span>
+              </span>
+            ) : (
+              <Link
+                href={tab.href}
+                aria-current={tab.active ? 'page' : undefined}
+                className={`h-full flex flex-col items-center justify-center gap-1 select-none ${
+                  tab.active ? 'text-accent' : 'text-muted hover:text-ink'
+                }`}
+              >
+                <span aria-hidden="true" className="text-base leading-none">{tab.icon}</span>
+                <span className="text-[10px] tracking-wider">{tab.label}</span>
+              </Link>
+            )}
           </li>
         ))}
       </ul>
