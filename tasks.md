@@ -346,3 +346,210 @@ export async function getBattlePayload(
 
 #### T11: 最終仕様・品質・規約監査（担当: `reviewer`）
 - **監査観点**: 決定論性、Three.js `dispose()`・SSR 安全・フォールバック、既存機能・保護対象ファイルの非破壊、スコープ外機能・秘密情報なし、Tester 実機検証・スクリーンショット・実コマンド出力の妥当性。
+
+---
+
+# Phase 2: オリジナルパーツ DB ＋ 決定論的 2〜3 種スキン合成基盤（SPEC_SKIN_V2.md 準拠）
+
+## P2-0. 厳密なファイル所有権（Phase 2 競合ゼロルール）
+
+- **backend-builder 所有**:
+  - `src/lib/skin/pngCodec.ts`
+  - `src/lib/skin/pngCodec.test.ts`
+  - `src/lib/skin/catalog/types.ts`
+  - `src/lib/skin/catalog/v1.generated.ts`
+  - `data/skins/v1/**`
+  - `scripts/generate-starter-skins.mjs`
+  - `scripts/ingest-skins.mjs`
+  - `package.json`（`scripts` に `skins:seed` / `skins:ingest` のみ追記。`dependencies` / `devDependencies` は変更禁止）
+  - `src/lib/skin/composer.ts`
+  - `src/lib/skin/composer.test.ts`
+  - `src/lib/skinGenerator.ts`
+  - `src/lib/skinGenerator.test.ts`（および該当スナップショットファイル：`generateAvatarSvg` スナップショットのみ更新、メタデータスナップショット無変更）
+  - `src/app/api/skin/[address]/route.ts`
+- **frontend-builder 所有**:
+  - `src/components/arena/VoxelAvatarBuilder.ts`
+  - `src/components/AvatarDisplay.tsx`
+  - `src/app/w/[address]/page.tsx`
+- **全員編集禁止（保護対象）**:
+  - `src/app/page.tsx`、`docs/solavatar_prd.md`、`docs/solavatar_vibecoding_prompts.md`
+  - 外部サイト（minecraftskins.com 等）へのスクレイピング・ダウンロードは一切禁止。追加 npm 依存パッケージもゼロ。
+
+---
+
+## P2-1. 共通 TypeScript 型契約（`src/lib/skin/catalog/types.ts` / `pngCodec.ts` / `composer.ts`）
+
+`src/lib/skin/catalog/types.ts` と `src/lib/skin/composer.ts` は **完全クライアントセーフ**（`node:zlib` 等の Node 標準モジュールは `pngCodec.ts` および `scripts/*.mjs` のみに限定）。
+
+```ts
+// === src/lib/skin/catalog/types.ts ===
+export type SkinLicense = 'original-solavatar' | 'cc0' | 'opt-in-commercial';
+export type ArmModel = 'classic' | 'slim';
+export type LuminanceBand = 'dark' | 'mid' | 'light';
+export type SaturationBand = 'muted' | 'vivid' | 'neon';
+export type SkinRarityTier = 'common' | 'rare' | 'epic' | 'legend';
+export type SkinElementTag = 'Cyber' | 'Void' | 'Inferno' | 'Solana' | 'Glitch' | 'Angel';
+export type SkinClassTag = 'Warrior' | 'Mage' | 'Hacker' | 'Ranger' | 'Cyborg';
+export type SkinSlotName =
+  | 'head' | 'torso' | 'arms' | 'legs'
+  | 'hat' | 'jacket' | 'sleeves' | 'pants';
+
+export interface SkinAssetMeta {
+  id: string;                 // 正規化 64x64 RGBA の sha256 先頭 16 文字
+  slug: string;               // 例: 'cyber-blade'
+  label: string;              // 例: 'Cyber Blade'
+  catalogVersion: number;
+  license: SkinLicense;
+  author: string;
+  sourceFile: string;
+  sha256: string;
+  originalArmModel: ArmModel;
+  normalizedArmModel: 'classic';
+  slotsAvailable: SkinSlotName[];
+  hasSkinMask: boolean;
+  baseSkinHex: string;
+  elements: SkinElementTag[];
+  classes: SkinClassTag[];
+  tags: string[];
+  dominantColors: [string, string, string];
+  luminanceBand: LuminanceBand;
+  saturationBand: SaturationBand;
+  minStage: number;
+  rarityTier: SkinRarityTier;
+  deprecatedAt?: string | null;
+}
+
+export interface PackedSkinAsset extends SkinAssetMeta {
+  palette: string[];          // '#RRGGBBAA' 配列 (index 0 = '#00000000')
+  indexBytesPerPixel: 1 | 2;
+  indicesBase64: string;
+  skinMaskBase64: string;     // 4096bit = 512 bytes
+}
+
+export interface SkinCatalogBundle {
+  catalogVersion: number;
+  releasedAt: string;
+  manifestSha256: string;
+  assets: PackedSkinAsset[];
+}
+
+export interface SkinRecipePart {
+  id: string;
+  slug: string;
+  label: string;
+}
+
+export interface SkinRecipe {
+  catalogVersion: number;
+  mode: '2-part' | '3-part';
+  head: SkinRecipePart;
+  body: SkinRecipePart;
+  legs: SkinRecipePart;
+  targetSkinHex: string;
+  stage: number;
+  accentHex: string;
+}
+
+// === src/lib/skin/pngCodec.ts (Node サーバー/スクリプト専用) ===
+export interface DecodedPng {
+  width: number;
+  height: number;
+  rgba: Uint8Array;
+}
+export function encodePngRgba(width: number, height: number, rgba: Uint8Array | number[]): Uint8Array;
+export function decodePngRgba(pngBytes: Uint8Array): DecodedPng;
+
+// === src/lib/skin/composer.ts (クライアントセーフ) ===
+export interface ComposeSkinInput {
+  address: string;
+  stage: number;
+  element: string;
+  className: string;
+  targetSkinHex: string;
+  palette: { primary: string; secondary: string; accent: string };
+  catalog?: SkinCatalogBundle; // 省略時は v1.generated.ts を使用（テストで差し替え可能）
+}
+
+export interface ComposeSkinOutput {
+  skinPixels: number[]; // length 64 * 64 * 4
+  recipe: SkinRecipe;
+}
+
+export function selectAssetByHrw<T extends { id: string }>(
+  address: string,
+  slot: string,
+  candidates: readonly T[],
+): T;
+export function composeSkinFromCatalog(input: ComposeSkinInput): ComposeSkinOutput;
+
+// === src/lib/skinGenerator.ts 拡張 ===
+// OVERLAY_UNLOCK = { hair: 1, limbs: 2, jacket: 4, hat: 5 } as const;
+// CharacterData に `skinRecipe?: SkinRecipe;` を追加（既存フィールドは 100% 維持）
+```
+
+---
+
+## P2-2. Phase 2 順序付きタスク（S1〜S7）
+
+### Track A: Backend（担当: `backend-builder`）
+
+#### S1: 純 TS 64×64 PNG コーデック＆テスト (`src/lib/skin/pngCodec.ts`, `src/lib/skin/pngCodec.test.ts`)
+- **内容**: `node:zlib`（`deflateSync` / `inflateSync`）＋ CRC32 テーブルのみで 8-bit RGBA PNG のエンコード／デコードを実装（PNG フィルタ 0〜4 のデコード対応、エンコードは標準 PNG シグネチャ・IHDR・IDAT・IEND 出力）。
+- **完了条件**: 任意の 64×64 / 64×32 RGBA 画像がバイト単位で完全ラウンドトリップ一致、不正ヘッダ／破損データで明確な例外を送出。
+- **検証コマンド**: `npx vitest run src/lib/skin/pngCodec.test.ts` / `npx tsc --noEmit`
+
+#### S2: オリジナルスターター 12 種 PNG 生成＆Ingest パイプライン (`src/lib/skin/catalog/types.ts`, `scripts/generate-starter-skins.mjs`, `scripts/ingest-skins.mjs`, `package.json`, `data/skins/v1/**`, `src/lib/skin/catalog/v1.generated.ts`)
+- **内容**:
+  - `package.json` の `scripts` に `"skins:seed"` と `"skins:ingest"` を追加。
+  - `scripts/generate-starter-skins.mjs` で `SPEC_SKIN_V2.md` §2.1 準拠のオリジナル 64×64 PNG 12 種（うち 2 種は Alex 3px 腕）を `data/skins/v1/*.png` へ生成。全 6 面色相シフト陰影＋頭頂ハイライト＋顎下/脇/内股 AO＋全 6 部位オーバーレイを描き込む。
+  - `scripts/ingest-skins.mjs` で 64×64 検証（64×32 自動展開）、Steve/Alex 判定＋4px 正規化、顔肌色＆Skin Mask 抽出、`dominantColors`/`luminanceBand`/`saturationBand`/不変 `id` 算出を行い、`data/skins/v1/manifest.json` と `src/lib/skin/catalog/v1.generated.ts` を生成。
+- **完了条件**: `npm run skins:seed && npm run skins:ingest` がエラー 0 で完了し、`npm run skins:ingest` の再実行で生成物が完全冪等（差分ゼロ）。
+- **検証コマンド**: `npm run skins:seed && npm run skins:ingest` / `npx tsc --noEmit`
+
+#### S3: 決定論的 2〜3 種スキン合成エンジン＆テスト (`src/lib/skin/composer.ts`, `src/lib/skin/composer.test.ts`)
+- **内容**:
+  - `SPEC_SKIN_V2.md` §3 の HRW 選択・2/3 種モード・互換フィルタ・5 段階合成（`ΔL` 保存肌色統一・属性アクセント 12〜18% 調和・Base 穴埋め `alpha=255`＋`source-over` オーバーレイ・顎下 AO＆腰ベルト馴染ませ・Stage 0〜6 段階解放）をクライアントセーフ純関数として実装。
+  - `composer.test.ts` で以下を網羅テスト：HRW 決定論性、カタログから 1 件削除しても非該当アドレスの結果が 100% 不変、2 種／3 種レシピ生成、肌色統一、Stage 0〜6 で Base レシピ同一性維持＋オーバーレイ段階解放、Base 領域の透過ピクセルゼロ、Alex 3px→4px 正規化反映。
+- **完了条件**: `composer.test.ts` 全ケース PASS、Node API・`Math.random()`・`Date.now()` 不使用。
+- **検証コマンド**: `npx vitest run src/lib/skin/composer.test.ts` / `npx tsc --noEmit`
+
+#### S4: `skinGenerator.ts` 統合・`/api/skin/[address]` API・スナップショット整合 (`src/lib/skinGenerator.ts`, `src/app/api/skin/[address]/route.ts`, `src/lib/skinGenerator.test.ts`)
+- **内容**:
+  - `skinGenerator.ts`: 既存メタデータ算出＆RNG 順序を 100% 維持したまま `skinPixels` を `composeSkinFromCatalog` に切替、`skinRecipe` を付与、`OVERLAY_UNLOCK = { hair: 1, limbs: 2, jacket: 4, hat: 5 }` に更新し `computeFrontView` を整合させる。
+  - `src/app/api/skin/[address]/route.ts`: `GET /api/skin/[address]?stage=<0..6>` を実装（明示 `stage` 時 `max-age=31536000, immutable`、省略時 `getWalletReport` 経由＋`max-age=300`、不正アドレス／不正 stage 400）。
+  - `skinGenerator.test.ts`: メタデータスナップショットは無変更で通過させ、`generateAvatarSvg` スナップショットのみ更新。
+- **完了条件**: `npx vitest run`（`nft/metadata.test.ts`・`battle.test.ts`・`skinGenerator.test.ts` 含む全テスト）通過、`tsc`・担当 `eslint` エラー 0。完了後 `@frontend-builder` へ引き継ぎ投稿。
+- **検証コマンド**: `npx vitest run` / `npx tsc --noEmit` / `npx eslint src/lib/skin src/lib/skinGenerator.ts src/lib/skinGenerator.test.ts src/app/api/skin`
+
+---
+
+### Track B: Frontend（担当: `frontend-builder` — S4 完了後に着手）
+
+#### S5: 3D 四肢オーバーレイ＆Z-fighting 防止＋合成レシピ表示 (`src/components/arena/VoxelAvatarBuilder.ts`, `src/components/AvatarDisplay.tsx`, `src/app/w/[address]/page.tsx`)
+- **内容**:
+  - `VoxelAvatarBuilder.ts`:
+    - 四肢オーバーレイ 4 部位（Right Sleeve `(40,32)`、Left Sleeve `(48,48)`、Right Pants `(0,32)`、Left Pants `(0,48)`、`padding = 0.035`）を追加し、`stage >= OVERLAY_UNLOCK.limbs` で表示。
+    - 頭オーバーレイ表示条件を `stage >= OVERLAY_UNLOCK.hair`（Stage 1+）へ更新（ジャケットは Stage 4+、Stage 5+ のフル Hat は `skinPixels` 側で反映）。
+    - `overlayMaterial` に `polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1` を適用して Z-fighting 防止。全追加ジオメトリを `geometries[]` へ登録し `dispose()` 漏れゼロを維持。
+  - `AvatarDisplay.tsx` & `src/app/w/[address]/page.tsx`:
+    - `skinRecipe?: SkinRecipe` を受け取り、カード内にコンパクトな NEO-CRT 調レシピ表示（例: `SYNTH v1 (3-PART): <Head> × <Body> × <Legs>`）を追加。既存 2D/3D 切替・ダウンロードボタンは非破壊。
+- **完了条件**: `npx vitest run` / `npx tsc --noEmit` / `npx eslint src` / `npm run build` がすべてエラー 0。完了後 `@tester` へ検証依頼を投稿。
+- **検証コマンド**: `npx vitest run && npx tsc --noEmit && npx eslint src && npm run build`
+
+---
+
+### Track C: 統合検証 & 最終監査（担当: `tester` / `reviewer`）
+
+#### S6: Phase 2 自動検証＆実機 E2E（担当: `tester`）
+- **検証項目**:
+  1. `npm run skins:ingest` の冪等性確認（再実行して `git diff` 増分ゼロ）
+  2. `npx vitest run`、`npx tsc --noEmit`、`npx eslint src`、`npm run build` の全通過
+  3. 実機ブラウザ確認：
+     - `/w/demo:newbie`, `/w/demo:degen`, `/w/demo:og`, `/w/demo:ancient` の 2D＋3D 表示、3D ドラッグでの側面／背面回転（6 面陰影＆四肢オーバーレイ視認）、合成レシピ表示、ダウンロード無エラー
+     - `/playground/demo:degen/demo:og` および `/playground/demo:og/demo:ancient` の 3D バトル描画＆決定論リロード一致
+     - `GET /api/skin/demo:degen?stage=4`（200 `image/png`、64×64 PNG、`Cache-Control` 確認）および不正アドレス 400
+     - コンソールエラー・WebGL エラー・意図しない 4xx/5xx ゼロ
+  4. 前後比較が分かるフルウィンドウ `Screenshot: <絶対パス> | <説明>` を撮影して `@reviewer` へ報告。
+
+#### S7: Phase 2 最終監査（担当: `reviewer`）
+- **監査観点**: 100% 自社オリジナル＆外部スクレイピングなし、追加 npm 依存ゼロ、HRW 不変性、既存メタデータ非破壊、3D 四肢オーバーレイ＆`polygonOffset`＆`dispose()`、保護対象ファイル非破壊、Tester 実機スクショ目視 → `@coordinator [done] APPROVE ...` を投稿。

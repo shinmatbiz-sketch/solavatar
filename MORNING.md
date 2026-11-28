@@ -38,20 +38,26 @@ cd d:\Dev\solavatar && npm run dev
   - `AvatarDisplay` 上部に `role="group"` / `aria-pressed` 対応の `2D` / `3D` 切替トグルとモード連動バッジ（`2D 128x128` / `3D VOXEL`）を追加（既定 `2D`）。
   - `3D` 選択時は `AvatarViewer3D` により Three.js 3D ボクセルアバター（ネオン円形台座・属性リムライト・微細パーティクル・Stage 6 黄金翼＆ヘイロー・レア度オーラリング）を表示し、マウス／タッチドラッグによる 360° 水平回転＆チルトに対応（`prefers-reduced-motion` 時は自動回転停止、WebGL 非対応時は安全フォールバック）。
   - 3D 表示中でも `downloadAvatarPng` によりオフスクリーン 128×128 Canvas から `💾 Avatar (128x128)` の PNG ダウンロードが可能。
+- **Phase 2: オリジナルパーツ DB ＋ 決定論的 2〜3 種スキン合成基盤 (`SPEC_SKIN_V2.md`)**
+  - **オリジナル 64×64 PNG カタログ 12 種 (`data/skins/v1/`, `scripts/generate-starter-skins.mjs`, `scripts/ingest-skins.mjs`)**: `npm run skins:seed` / `npm run skins:ingest` により全 6 面色相シフト陰影＋頭頂ハイライト＋顎下/脇/内股 AO＋全 6 部位オーバーレイを描き込んだ 100% 自社オリジナル 12 種（うち Alex 3px 腕 2 種を含む）を生成・4px 正規化・パレット圧縮し、100% 冪等に `manifest.json` と `src/lib/skin/catalog/v1.generated.ts` を構築（追加 npm 依存パッケージゼロ）。
+  - **HRW 決定論的 2〜3 種合成エンジン (`src/lib/skin/composer.ts`, `src/lib/skinGenerator.ts`)**: 不変カタログ v1＋Rendezvous Hashing（HRW）で 2 種（約 30%）／3 種（約 70%）パーツを決定論選択。`ΔL` 保存の肌色統一リカラー、属性アクセント 15% パレット調和、Base 層穴埋め（`alpha=255`）、顎下 AO＆腰境界馴染ませ、Stage 0〜6 段階解放（Base レシピは全ステージで不変、Stage 1+ 頭オーバーレイ・Stage 2+ 四肢オーバーレイ・Stage 4+ ジャケット・Stage 5+ フル Hat・Stage 6 白金 Angel パレット＋胸部金十字）を実装。既存メタデータ＆RNG 消費順序を 100% 維持。
+  - **64×64 PNG 配信 API (`GET /api/skin/[address]`)**: Node 標準 `node:zlib`＋純 TS CRC32（`src/lib/skin/pngCodec.ts`）で合成済み 64×64 PNG を配信（`?stage=<0..6>` 明示時は `Cache-Control: public, max-age=31536000, immutable`、省略時は `getWalletReport` 経由＋`max-age=300`、不正アドレス／不正 stage は 400）。例: `http://localhost:3000/api/skin/demo:degen?stage=4`。
+  - **3D 四肢オーバーレイ＆ステータスシートレシピ表示 (`VoxelAvatarBuilder.ts`, `AvatarDisplay.tsx`, `src/app/w/[address]/page.tsx`)**: 3D アバターに四肢オーバーレイ 4 部位（Right/Left Sleeve & Right/Left Pants, `padding=0.035`）と `polygonOffset` による Z-fighting 防止を追加し、ステータスシートに NEO-CRT 調の `SYNTH v1` 合成レシピ表示を統合。
 
 ### 検証・テスト通過実測値
 | 検証項目 | 実測結果 |
 | --- | --- |
-| `npx vitest run` | **14 files / 110 tests PASS**（新規 `src/lib/battle.test.ts` 全ケース含む） |
+| `npm run skins:ingest` | **12 skins 正常生成・再実行差分ゼロ（100% 冪等）** |
+| `npx vitest run` | **16 files / 127 tests PASS**（`pngCodec.test.ts`・`composer.test.ts`・`battle.test.ts`・`nft/metadata.test.ts`・`skinGenerator.test.ts` 全通過） |
 | `npx tsc --noEmit` | **エラー 0 件** |
 | `npx eslint src` | **エラー 0 件**（既存 `src/app/layout.tsx` 由来の font 警告 2 件のみ） |
-| `npm run build` | **PASS**（全 12 ルート静的／動的ビルド成功） |
-| ブラウザ実機 E2E（計 13 画面＋API） | **全項目 PASS**（コンソールエラー 0 / WebGL エラー 0 / 意図的 400 以外の 4xx・5xx 0） |
+| `npm run build` | **PASS**（全 13 ルート静的／動的ビルド成功、`/api/skin/[address]` 含む） |
+| ブラウザ実機 E2E（計 18 画面＋API） | **全項目 PASS**（コンソールエラー 0 / WebGL エラー 0 / 意図的 400 以外の 4xx・5xx 0） |
 | リロード決定論性テスト | **100% 一致**（`demo:degen vs demo:og` は `TURN 5/20` で `SolCyborg-dem:og` が K.O. 勝利） |
 
 ---
 
-## 2. 全画面スクリーンショット（Tester 実機撮影・全 13 枚）
+## 2. 全画面スクリーンショット（Tester 実機撮影・全 18 枚）
 
 1. **ロビー画面 (`/playground`)**: デモ選択・おすすめカード 3 選・SWAP・RANDOM
    - `C:\Users\crypt\.gemini\antigravity\brain\f3472ab9-3070-4b09-aa35-e1780c3ab75b\shot-01-playground-lobby.png`
@@ -79,6 +85,16 @@ cd d:\Dev\solavatar && npm run dev
     - `C:\Users\crypt\.gemini\antigravity\brain\f3472ab9-3070-4b09-aa35-e1780c3ab75b\shot-12-w-mobile-390px.png`
 13. **3D アリーナ回帰確認 (`/playground/demo:degen/demo:og`)**: 2D/3D 切替追加後の既存 3D アリーナ非破壊確認
     - `C:\Users\crypt\.gemini\antigravity\brain\f3472ab9-3070-4b09-aa35-e1780c3ab75b\shot-13-playground-regression.png`
+14. **Phase 2: 合成スキン＋レシピ表示 (`/w/demo:newbie`)**: `SYNTH v1` 合成レシピ＆3D 表示
+    - `C:\Users\crypt\.gemini\antigravity\brain\f3472ab9-3070-4b09-aa35-e1780c3ab75b\shot-14-w-newbie-synth.png`
+15. **Phase 2: 3D 四肢オーバーレイ＆側面/背面回転 (`/w/demo:degen`)**: 袖・ズボン 4 部位オーバーレイ＆6 面陰影
+    - `C:\Users\crypt\.gemini\antigravity\brain\f3472ab9-3070-4b09-aa35-e1780c3ab75b\shot-15-w-degen-3d-limbs.png`
+16. **Phase 2: カタログ合成 3D アバター (`/w/demo:og`)**: 2〜3 種合成＆レシピ表示
+    - `C:\Users\crypt\.gemini\antigravity\brain\f3472ab9-3070-4b09-aa35-e1780c3ab75b\shot-16-w-og-synth.png`
+17. **Phase 2: Stage 6 古代神話＋四肢オーバーレイ (`/w/demo:ancient`)**: 白金 Angel パレット＋金十字＋黄金翼＆ヘイロー
+    - `C:\Users\crypt\.gemini\antigravity\brain\f3472ab9-3070-4b09-aa35-e1780c3ab75b\shot-17-w-ancient-wings-limbs.png`
+18. **Phase 2: 3D アリーナ合成スキン対戦 (`/playground/demo:degen/demo:og`)**: V2 合成スキンでの決着リザルト非破壊確認
+    - `C:\Users\crypt\.gemini\antigravity\brain\f3472ab9-3070-4b09-aa35-e1780c3ab75b\shot-18-playground-p2-battle.png`
 
 ---
 

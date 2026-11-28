@@ -163,6 +163,9 @@ export function buildVoxelAvatarFromSpec(params: VoxelAvatarSpec): AvatarInstanc
     transparent: true,
     alphaTest: 0.35,
     side: THREE.DoubleSide,
+    polygonOffset: true,
+    polygonOffsetFactor: -1,
+    polygonOffsetUnits: -1,
   });
   if (isShadow) {
     overlayMaterial.color.setHex(0xbbaacc);
@@ -205,8 +208,8 @@ export function buildVoxelAvatarFromSpec(params: VoxelAvatarSpec): AvatarInstanc
   headMesh.receiveShadow = true;
   headPivot.add(headMesh);
 
-  // Hat overlay (stage >= 6)
-  if (stage >= OVERLAY_UNLOCK.hat) {
+  // Hat/Hair overlay (stage >= 1)
+  if (stage >= OVERLAY_UNLOCK.hair) {
     const hatGeo = createBoxUVGeometry(32, 0, 8, 8, 8, 0.1, 0.06);
     geometries.push(hatGeo);
     const hatMesh = new THREE.Mesh(hatGeo, overlayMaterial);
@@ -247,6 +250,17 @@ export function buildVoxelAvatarFromSpec(params: VoxelAvatarSpec): AvatarInstanc
   rightArmMesh.receiveShadow = true;
   rightArmPivot.add(rightArmMesh);
 
+  // Right Sleeve overlay (stage >= 2)
+  if (stage >= OVERLAY_UNLOCK.limbs) {
+    const rightSleeveGeo = createBoxUVGeometry(40, 32, 4, 12, 4, 0.1, 0.035);
+    geometries.push(rightSleeveGeo);
+    const rightSleeveMesh = new THREE.Mesh(rightSleeveGeo, overlayMaterial);
+    rightSleeveMesh.position.set(0, -0.5, 0);
+    rightSleeveMesh.castShadow = true;
+    rightSleeveMesh.receiveShadow = true;
+    rightArmPivot.add(rightSleeveMesh);
+  }
+
   // 4. Left Arm (Character's left: x = +0.6, pivot at shoulder y = 2.4)
   const leftArmPivot = new THREE.Group();
   leftArmPivot.position.set(0.6, 2.3, 0);
@@ -259,6 +273,17 @@ export function buildVoxelAvatarFromSpec(params: VoxelAvatarSpec): AvatarInstanc
   leftArmMesh.castShadow = true;
   leftArmMesh.receiveShadow = true;
   leftArmPivot.add(leftArmMesh);
+
+  // Left Sleeve overlay (stage >= 2)
+  if (stage >= OVERLAY_UNLOCK.limbs) {
+    const leftSleeveGeo = createBoxUVGeometry(48, 48, 4, 12, 4, 0.1, 0.035);
+    geometries.push(leftSleeveGeo);
+    const leftSleeveMesh = new THREE.Mesh(leftSleeveGeo, overlayMaterial);
+    leftSleeveMesh.position.set(0, -0.5, 0);
+    leftSleeveMesh.castShadow = true;
+    leftSleeveMesh.receiveShadow = true;
+    leftArmPivot.add(leftSleeveMesh);
+  }
 
   // 5. Right Leg (Character's right: x = -0.2, pivot at hip y = 1.2)
   const rightLegPivot = new THREE.Group();
@@ -273,6 +298,17 @@ export function buildVoxelAvatarFromSpec(params: VoxelAvatarSpec): AvatarInstanc
   rightLegMesh.receiveShadow = true;
   rightLegPivot.add(rightLegMesh);
 
+  // Right Pants overlay (stage >= 2)
+  if (stage >= OVERLAY_UNLOCK.limbs) {
+    const rightPantsGeo = createBoxUVGeometry(0, 32, 4, 12, 4, 0.1, 0.035);
+    geometries.push(rightPantsGeo);
+    const rightPantsMesh = new THREE.Mesh(rightPantsGeo, overlayMaterial);
+    rightPantsMesh.position.set(0, -0.6, 0);
+    rightPantsMesh.castShadow = true;
+    rightPantsMesh.receiveShadow = true;
+    rightLegPivot.add(rightPantsMesh);
+  }
+
   // 6. Left Leg (Character's left: x = +0.2, pivot at hip y = 1.2)
   const leftLegPivot = new THREE.Group();
   leftLegPivot.position.set(0.2, 1.2, 0);
@@ -285,6 +321,17 @@ export function buildVoxelAvatarFromSpec(params: VoxelAvatarSpec): AvatarInstanc
   leftLegMesh.castShadow = true;
   leftLegMesh.receiveShadow = true;
   leftLegPivot.add(leftLegMesh);
+
+  // Left Pants overlay (stage >= 2)
+  if (stage >= OVERLAY_UNLOCK.limbs) {
+    const leftPantsGeo = createBoxUVGeometry(0, 48, 4, 12, 4, 0.1, 0.035);
+    geometries.push(leftPantsGeo);
+    const leftPantsMesh = new THREE.Mesh(leftPantsGeo, overlayMaterial);
+    leftPantsMesh.position.set(0, -0.6, 0);
+    leftPantsMesh.castShadow = true;
+    leftPantsMesh.receiveShadow = true;
+    leftLegPivot.add(leftPantsMesh);
+  }
 
   // Stage 6 (ANCIENT): Golden Wings on back of torso
   let leftWingPivot: THREE.Group | undefined;

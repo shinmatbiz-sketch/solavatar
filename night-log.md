@@ -14,3 +14,8 @@
   - done: ステータスシート（`/w/[address]` の `AvatarDisplay`）へ 2D / 3D 表示切替トグル・Three.js 単体ビューアー（`AvatarViewer3D.tsx`・ドラッグ 360° 回転・Stage 6 黄金翼＆ヘイロー・WebGL フォールバック）・3D 時 128×128 PNG ダウンロード（`downloadAvatarPng`）を実装し、自動検証（vitest 110 tests / tsc / eslint / build）・ブラウザ実機 E2E 5 画面検証・Reviewer APPROVE を完了した。
   - broken: 致命的な不具合なし（保護対象の `src/app/page.tsx`・`docs/**`、および既存 `src/app/layout.tsx` の ESLint font 警告 2 件は未変更保持）。
   - next: `MORNING.md` を参照し、`/playground` および `/w/demo:degen`・`/w/demo:ancient` の 2D / 3D 切替を確認する。
+
+- [Phase 2: Skin DB v1 & 2/3-Part Deterministic Synthesis]
+  - done: 自社オリジナル 64×64 PNG カタログ 12 種（`scripts/generate-starter-skins.mjs`・`scripts/ingest-skins.mjs`・Alex 3px→4px 正規化・冪等ビルド）、追加 npm 依存ゼロの純 TS PNG コーデック、HRW 決定論的 2〜3 種合成エンジン（`src/lib/skin/composer.ts`・Stage 0〜6 段階解放・Base レシピ不変性・既存メタデータ 100% 維持）、`GET /api/skin/[address]` PNG API、3D 四肢オーバーレイ 4 部位（`polygonOffset` 付き）、およびステータスシート `SYNTH v1` レシピ表示を実装し、自動検証（vitest 16 files / 127 tests / tsc / eslint / build / ingest 冪等性）・実機 E2E 5 画面検証・Reviewer APPROVE を完了した。
+  - broken: 致命的な不具合なし（保護対象の `src/app/page.tsx`・`docs/**`、および既存 `src/app/layout.tsx` の ESLint font 警告 2 件は未変更保持）。
+  - next: `npm run dev` で `/w/demo:{newbie,degen,og,ancient}`（3D 回転・四肢オーバーレイ・レシピ表示）や `GET /api/skin/demo:degen?stage=4` を確認し、今後は `data/skins/v2/` としてオリジナル／CC0 パーツ素材を追加投入してカタログを拡張する。

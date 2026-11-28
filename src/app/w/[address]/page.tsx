@@ -92,6 +92,7 @@ export default async function WalletPage({ params }: Props) {
             stage={stats.stage}
             rarity={stats.rarity}
             primaryStat={stats.primaryStat}
+            skinRecipe={charData.skinRecipe}
           />
           <MintButton address={decoded} demoMode={demoLabel !== null} />
           <Link

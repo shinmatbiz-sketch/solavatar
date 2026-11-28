@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { ANCIENT_STAGE } from '@/lib/skinGenerator';
+import type { SkinRecipe } from '@/lib/skin/catalog/types';
 import {
   startAvatarAnimation,
   downloadSkinPng,
@@ -22,6 +23,7 @@ interface Props {
   stage: number;
   rarity: string;
   primaryStat: string;
+  skinRecipe?: SkinRecipe;
 }
 
 export function AvatarDisplay({
@@ -32,6 +34,7 @@ export function AvatarDisplay({
   stage,
   rarity,
   primaryStat,
+  skinRecipe,
 }: Props) {
   const [mode, setMode] = useState<'2D' | '3D'>('2D');
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -136,6 +139,22 @@ export function AvatarDisplay({
         <span className="text-[9px] text-muted font-pixel mt-1.5 flex items-center gap-1">
           <span>🔄</span> ドラッグで回転できます
         </span>
+      )}
+
+      {skinRecipe && (
+        <div className="w-full mt-3 p-2 bg-bg/80 border border-line text-center font-arcade">
+          <div className="text-[8px] text-muted tracking-wider flex items-center justify-center gap-1.5 flex-wrap">
+            <span className="text-accent font-bold">
+              SYNTH v{skinRecipe.catalogVersion} ({skinRecipe.mode.toUpperCase()})
+            </span>
+            <span className="text-line">|</span>
+            <span className="text-text">{skinRecipe.head.label}</span>
+            <span className="text-muted">×</span>
+            <span className="text-text">{skinRecipe.body.label}</span>
+            <span className="text-muted">×</span>
+            <span className="text-text">{skinRecipe.legs.label}</span>
+          </div>
+        </div>
       )}
 
       <div className="w-full flex gap-3 mt-6">
