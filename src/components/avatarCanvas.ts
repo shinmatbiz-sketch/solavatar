@@ -288,6 +288,44 @@ export function downloadCanvasPng(canvas: HTMLCanvasElement, filename: string): 
 }
 
 /**
+ * Downloads a 128x128 avatar PNG rendered on an offscreen canvas.
+ * Works even when 3D mode is active.
+ */
+export function downloadAvatarPng(
+  opts: {
+    skinPixels: number[];
+    element: string;
+    colors: { primary: string; secondary: string; accent: string };
+    stage: number;
+  },
+  filename: string,
+): void {
+  const canvas = document.createElement('canvas');
+  canvas.width = 128;
+  canvas.height = 128;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  const view = computeFrontView(opts.skinPixels, opts.stage);
+
+  // 1. Draw element background & grid
+  drawBackground(ctx, opts.element);
+
+  // 2. Draw Stage 6 Angel Wings if ancient
+  if (opts.stage === ANCIENT_STAGE) {
+    drawAngelWings(ctx, 0, 0);
+  }
+
+  // 3. Draw character front view (16x32) at scale 4, centered
+  const scale = 4;
+  const offsetX = 32;
+  const offsetY = 0;
+  drawFrontView(ctx, view, offsetX, offsetY, scale);
+
+  downloadCanvasPng(canvas, filename);
+}
+
+/**
  * Start the shared avatar render loop on a canvas.
  * Returns a cleanup function that cancels the animation frame.
  */

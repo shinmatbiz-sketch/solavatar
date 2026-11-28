@@ -118,17 +118,27 @@ const RARITY_AURA_COLORS: Record<string, number> = {
   legend: 0xeab308,
 };
 
+export interface VoxelAvatarSpec {
+  id: string;
+  skinPixels: number[];
+  stage: number;
+  rarity: string;
+  isShadow?: boolean;
+}
+
 /**
- * Builds a 3D articulated voxel avatar with Minecraft UV mapping and stage evolutions.
+ * Builds a 3D articulated voxel avatar with Minecraft UV mapping and stage evolutions from minimal spec.
  */
-export function buildVoxelAvatar(fighter: FighterSnapshot, side: FighterSide): AvatarInstance {
+export function buildVoxelAvatarFromSpec(params: VoxelAvatarSpec): AvatarInstance {
+  const { id, skinPixels, stage, rarity, isShadow = false } = params;
+
   const root = new THREE.Group();
-  root.name = `avatar-${side}-${fighter.address}`;
+  root.name = `avatar-${id}`;
 
   const materials: THREE.Material[] = [];
   const geometries: THREE.BufferGeometry[] = [];
 
-  const texture = createSkinTexture(fighter.skinPixels);
+  const texture = createSkinTexture(skinPixels);
 
   // Base avatar material
   const baseMaterial = new THREE.MeshStandardMaterial({
@@ -138,7 +148,7 @@ export function buildVoxelAvatar(fighter: FighterSnapshot, side: FighterSide): A
     transparent: true,
     alphaTest: 0.1,
   });
-  if (fighter.isShadow) {
+  if (isShadow) {
     baseMaterial.color.setHex(0xbbaacc);
     baseMaterial.emissive.setHex(0x38104a);
     baseMaterial.emissiveIntensity = 0.4;
@@ -154,14 +164,12 @@ export function buildVoxelAvatar(fighter: FighterSnapshot, side: FighterSide): A
     alphaTest: 0.35,
     side: THREE.DoubleSide,
   });
-  if (fighter.isShadow) {
+  if (isShadow) {
     overlayMaterial.color.setHex(0xbbaacc);
     overlayMaterial.emissive.setHex(0x38104a);
     overlayMaterial.emissiveIntensity = 0.4;
   }
   materials.push(overlayMaterial);
-
-  const stage = fighter.stats.stage ?? 0;
 
   // 1. Torso
   const torsoGroup = new THREE.Group();
@@ -322,9 +330,9 @@ export function buildVoxelAvatar(fighter: FighterSnapshot, side: FighterSide): A
   }
 
   // Foot Aura Ring
-  const auraColorHex = fighter.isShadow
+  const auraColorHex = isShadow
     ? 0x9333ea
-    : RARITY_AURA_COLORS[fighter.stats.rarity] ?? 0x8a8e9b;
+    : RARITY_AURA_COLORS[rarity] ?? 0x8a8e9b;
 
   const auraGeo = new THREE.RingGeometry(0.75, 0.9, 32);
   geometries.push(auraGeo);
@@ -339,9 +347,6 @@ export function buildVoxelAvatar(fighter: FighterSnapshot, side: FighterSide): A
   auraRing.rotation.x = -Math.PI / 2;
   auraRing.position.set(0, 0.02, 0);
   root.add(auraRing);
-
-  // Initial orientation: face opponent (+X for P1, -X for P2)
-  root.rotation.y = side === 'p1' ? Math.PI / 2 : -Math.PI / 2;
 
   const pivots: AvatarPivots = {
     head: headPivot,
@@ -528,4 +533,22 @@ export function buildVoxelAvatar(fighter: FighterSnapshot, side: FighterSide): A
     flashDamage,
     dispose,
   };
+}
+
+/**
+ * Builds a 3D articulated voxel avatar for the VS arena.
+ * Wraps buildVoxelAvatarFromSpec and sets initial facing orientation.
+ */
+export function buildVoxelAvatar(fighter: FighterSnapshot, side: FighterSide): AvatarInstance {
+  const avatar = buildVoxelAvatarFromSpec({
+    id: `${side}-${fighter.address}`,
+    skinPixels: fighter.skinPixels,
+    stage: fighter.stats.stage ?? 0,
+    rarity: fighter.stats.rarity,
+    isShadow: fighter.isShadow,
+  });
+
+  // Initial orientation: face opponent (+X for P1, -X for P2)
+  avatar.root.rotation.y = side === 'p1' ? Math.PI / 2 : -Math.PI / 2;
+  return avatar;
 }

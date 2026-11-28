@@ -34,6 +34,10 @@ cd d:\Dev\solavatar && npm run dev
 - **リザルト＆既存アプリ導線統合**
   - 勝敗バナー、5 ステータス中央 VS 軸直接比較表（★リミットブレイク数・属性相性倍率）、ハイライト、折りたたみ式全ターンログ、X シェア（`#Solavatar`）／URL コピー／リマッチ導線。
   - `Navbar`・`BottomNav` の「プレイグラウンド」有効化、`/w/[address]` への「⚔️ このアバターで対戦する」ボタン追加。
+- **ステータスシート (`/w/[address]`) の 2D / 3D 表示切替 (`AvatarDisplay.tsx`, `AvatarViewer3D.tsx`, `avatarCanvas.ts`, `VoxelAvatarBuilder.ts`)**
+  - `AvatarDisplay` 上部に `role="group"` / `aria-pressed` 対応の `2D` / `3D` 切替トグルとモード連動バッジ（`2D 128x128` / `3D VOXEL`）を追加（既定 `2D`）。
+  - `3D` 選択時は `AvatarViewer3D` により Three.js 3D ボクセルアバター（ネオン円形台座・属性リムライト・微細パーティクル・Stage 6 黄金翼＆ヘイロー・レア度オーラリング）を表示し、マウス／タッチドラッグによる 360° 水平回転＆チルトに対応（`prefers-reduced-motion` 時は自動回転停止、WebGL 非対応時は安全フォールバック）。
+  - 3D 表示中でも `downloadAvatarPng` によりオフスクリーン 128×128 Canvas から `💾 Avatar (128x128)` の PNG ダウンロードが可能。
 
 ### 検証・テスト通過実測値
 | 検証項目 | 実測結果 |
@@ -42,12 +46,12 @@ cd d:\Dev\solavatar && npm run dev
 | `npx tsc --noEmit` | **エラー 0 件** |
 | `npx eslint src` | **エラー 0 件**（既存 `src/app/layout.tsx` 由来の font 警告 2 件のみ） |
 | `npm run build` | **PASS**（全 12 ルート静的／動的ビルド成功） |
-| ブラウザ実機 E2E（8 画面＋API） | **全項目 PASS**（コンソールエラー 0 / WebGL エラー 0 / 意図的 400 以外の 4xx・5xx 0） |
+| ブラウザ実機 E2E（計 13 画面＋API） | **全項目 PASS**（コンソールエラー 0 / WebGL エラー 0 / 意図的 400 以外の 4xx・5xx 0） |
 | リロード決定論性テスト | **100% 一致**（`demo:degen vs demo:og` は `TURN 5/20` で `SolCyborg-dem:og` が K.O. 勝利） |
 
 ---
 
-## 2. 全画面スクリーンショット（Tester 実機撮影・全 8 枚）
+## 2. 全画面スクリーンショット（Tester 実機撮影・全 13 枚）
 
 1. **ロビー画面 (`/playground`)**: デモ選択・おすすめカード 3 選・SWAP・RANDOM
    - `C:\Users\crypt\.gemini\antigravity\brain\f3472ab9-3070-4b09-aa35-e1780c3ab75b\shot-01-playground-lobby.png`
@@ -65,6 +69,16 @@ cd d:\Dev\solavatar && npm run dev
    - `C:\Users\crypt\.gemini\antigravity\brain\f3472ab9-3070-4b09-aa35-e1780c3ab75b\shot-07-wallet-battle-cta.png`
 8. **モバイル表示（390px 幅）**: レスポンシブ表示と BottomNav「プレイグラウンド」リンク
    - `C:\Users\crypt\.gemini\antigravity\brain\f3472ab9-3070-4b09-aa35-e1780c3ab75b\shot-08-mobile-390px.png`
+9. **ステータスシート 初期 2D 表示 (`/w/demo:degen`)**: 2D アニメーション＆`2D / 3D` 切替トグル
+   - `C:\Users\crypt\.gemini\antigravity\brain\f3472ab9-3070-4b09-aa35-e1780c3ab75b\shot-09-w-degen-2d.png`
+10. **ステータスシート 3D 切替＆ドラッグ回転 (`/w/demo:degen`)**: Three.js 3D ボクセルアバター単体ビューアー
+    - `C:\Users\crypt\.gemini\antigravity\brain\f3472ab9-3070-4b09-aa35-e1780c3ab75b\shot-10-w-degen-3d.png`
+11. **ステータスシート Stage 6 古代神話 3D 表示 (`/w/demo:ancient`)**: 黄金翼＋頭上ヘイロー＆外枠グロウ
+    - `C:\Users\crypt\.gemini\antigravity\brain\f3472ab9-3070-4b09-aa35-e1780c3ab75b\shot-11-w-ancient-3d.png`
+12. **ステータスシート 3D モバイル表示（390px 幅）**: 2D/3D トグル・3D アバター・ダウンロードボタンのレスポンシブ確認
+    - `C:\Users\crypt\.gemini\antigravity\brain\f3472ab9-3070-4b09-aa35-e1780c3ab75b\shot-12-w-mobile-390px.png`
+13. **3D アリーナ回帰確認 (`/playground/demo:degen/demo:og`)**: 2D/3D 切替追加後の既存 3D アリーナ非破壊確認
+    - `C:\Users\crypt\.gemini\antigravity\brain\f3472ab9-3070-4b09-aa35-e1780c3ab75b\shot-13-playground-regression.png`
 
 ---
 

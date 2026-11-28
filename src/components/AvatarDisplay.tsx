@@ -1,8 +1,14 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ANCIENT_STAGE } from '@/lib/skinGenerator';
-import { startAvatarAnimation, downloadSkinPng, downloadCanvasPng } from './avatarCanvas';
+import {
+  startAvatarAnimation,
+  downloadSkinPng,
+  downloadCanvasPng,
+  downloadAvatarPng,
+} from './avatarCanvas';
+import { AvatarViewer3D } from './AvatarViewer3D';
 
 interface Props {
   name: string;
@@ -27,20 +33,24 @@ export function AvatarDisplay({
   rarity,
   primaryStat,
 }: Props) {
+  const [mode, setMode] = useState<'2D' | '3D'>('2D');
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    if (!canvasRef.current) return;
+    if (mode !== '2D' || !canvasRef.current) return;
     return startAvatarAnimation(canvasRef.current, { skinPixels, element, colors, stage });
-  }, [element, skinPixels, colors, stage]);
+  }, [mode, element, skinPixels, colors, stage]);
 
   const downloadSkin = () => {
     downloadSkinPng(skinPixels, `${name}_minecraft_skin.png`);
   };
 
   const downloadAvatar = () => {
-    if (!canvasRef.current) return;
-    downloadCanvasPng(canvasRef.current, `${name}_avatar.png`);
+    if (mode === '2D' && canvasRef.current) {
+      downloadCanvasPng(canvasRef.current, `${name}_avatar.png`);
+    } else {
+      downloadAvatarPng({ skinPixels, element, colors, stage }, `${name}_avatar.png`);
+    }
   };
 
   const speed = stage >= ANCIENT_STAGE ? 'fast' : stage >= 5 ? 'medium' : 'slow';
@@ -50,28 +60,83 @@ export function AvatarDisplay({
 
   return (
     <div className="w-full flex flex-col items-center justify-center p-5 pixel-glass-card relative">
-      <div className="absolute top-3 left-3 flex gap-2 font-arcade">
-        <span className="text-[8px] bg-bg px-2 py-1 border border-line text-muted">
-          64x64 MC SKIN BASE
-        </span>
-        <span className="text-[8px] bg-accent-dim/40 px-2 py-1 border border-accent text-accent">
-          128x128 RENDER
-        </span>
+      {/* Header bar: Badges & 2D/3D Toggle */}
+      <div className="w-full flex items-center justify-between mb-2 font-arcade">
+        <div className="flex gap-2">
+          <span className="text-[8px] bg-bg px-2 py-1 border border-line text-muted">
+            64x64 MC SKIN BASE
+          </span>
+          <span className="text-[8px] bg-accent-dim/40 px-2 py-1 border border-accent text-accent">
+            {mode === '2D' ? '2D 128x128' : '3D VOXEL'}
+          </span>
+        </div>
+
+        {/* 2D / 3D Toggle */}
+        <div
+          role="group"
+          aria-label="表示モード切替"
+          className="flex items-center border border-line bg-bg p-0.5"
+        >
+          <button
+            type="button"
+            onClick={() => setMode('2D')}
+            aria-pressed={mode === '2D'}
+            className={`px-2.5 py-0.5 text-[9px] font-pixel transition-colors ${
+              mode === '2D'
+                ? 'bg-accent text-bg font-bold shadow-sm'
+                : 'text-muted hover:text-text'
+            }`}
+          >
+            2D
+          </button>
+          <button
+            type="button"
+            onClick={() => setMode('3D')}
+            aria-pressed={mode === '3D'}
+            className={`px-2.5 py-0.5 text-[9px] font-pixel transition-colors ${
+              mode === '3D'
+                ? 'bg-accent text-bg font-bold shadow-sm'
+                : 'text-muted hover:text-text'
+            }`}
+          >
+            3D
+          </button>
+        </div>
       </div>
 
-      {/* Render Canvas */}
-      <div className={`w-56 h-56 sm:w-64 sm:h-64 border-4 border-line relative mt-4 overflow-hidden pet-screen shadow-2xl flex items-center justify-center ${glowClasses}`}>
-        <canvas
-          ref={canvasRef}
-          width={128}
-          height={128}
-          style={{
-            width: '100%',
-            height: '100%',
-            imageRendering: 'pixelated',
-          }}
-        />
+      {/* Render Canvas or 3D Viewer */}
+      <div
+        className={`w-56 h-56 sm:w-64 sm:h-64 border-4 border-line relative overflow-hidden pet-screen shadow-2xl flex items-center justify-center ${glowClasses}`}
+      >
+        {mode === '2D' ? (
+          <canvas
+            ref={canvasRef}
+            width={128}
+            height={128}
+            style={{
+              width: '100%',
+              height: '100%',
+              imageRendering: 'pixelated',
+            }}
+          />
+        ) : (
+          <AvatarViewer3D
+            name={name}
+            element={element}
+            colors={colors}
+            skinPixels={skinPixels}
+            stage={stage}
+            rarity={rarity}
+            onWebGLUnavailable={() => setMode('2D')}
+          />
+        )}
       </div>
+
+      {mode === '3D' && (
+        <span className="text-[9px] text-muted font-pixel mt-1.5 flex items-center gap-1">
+          <span>🔄</span> ドラッグで回転できます
+        </span>
+      )}
 
       <div className="w-full flex gap-3 mt-6">
         <button
@@ -93,3 +158,4 @@ export function AvatarDisplay({
     </div>
   );
 }
+
