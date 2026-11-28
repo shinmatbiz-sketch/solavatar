@@ -19,3 +19,8 @@
   - done: 自社オリジナル 64×64 PNG カタログ 12 種（`scripts/generate-starter-skins.mjs`・`scripts/ingest-skins.mjs`・Alex 3px→4px 正規化・冪等ビルド）、追加 npm 依存ゼロの純 TS PNG コーデック、HRW 決定論的 2〜3 種合成エンジン（`src/lib/skin/composer.ts`・Stage 0〜6 段階解放・Base レシピ不変性・既存メタデータ 100% 維持）、`GET /api/skin/[address]` PNG API、3D 四肢オーバーレイ 4 部位（`polygonOffset` 付き）、およびステータスシート `SYNTH v1` レシピ表示を実装し、自動検証（vitest 16 files / 127 tests / tsc / eslint / build / ingest 冪等性）・実機 E2E 5 画面検証・Reviewer APPROVE を完了した。
   - broken: 致命的な不具合なし（保護対象の `src/app/page.tsx`・`docs/**`、および既存 `src/app/layout.tsx` の ESLint font 警告 2 件は未変更保持）。
   - next: `npm run dev` で `/w/demo:{newbie,degen,og,ancient}`（3D 回転・四肢オーバーレイ・レシピ表示）や `GET /api/skin/demo:degen?stage=4` を確認し、今後は `data/skins/v2/` としてオリジナル／CC0 パーツ素材を追加投入してカタログを拡張する。
+
+- [Phase 3: Daylight Cyber-Pop Arcade (2D/3D Brightening)]
+  - done: 案 1（アバター＆ステージ集中ブライト化）として、スターター 12 種の明朗パレット＆アニメ調キラキラ瞳・笑顔/ウインク・ストリート衣装刷新（平均輝度 62.8→181.9・黒潰れ 0%）、`composer.ts` の最低明度フロア（L>=68）＆彩度リフト＆Stage 6 シャンパンゴールド光輝化、3D 昼光 `HemisphereLight`＋パステル空グラデ背景＋サイバーホワイト台座＋クリックジャンプ演出、2D キャンディポップ配色＋水玉＋まばたき＆星パーティクル、および CRT 走査線/ビネット軽減を実装し、自動検証（vitest 16 files / 128 tests / tsc / eslint / build / ingest 冪等性）・実機 E2E 5 画面検証・Reviewer APPROVE を完了した。
+  - broken: 致命的な不具合なし（保護対象の `src/app/page.tsx`・`docs/**`・`src/lib/skin/data.ts`、および既存 `src/app/layout.tsx` の ESLint font 警告 2 件は未変更保持）。
+  - next: `cd d:\Dev\solavatar && npm run dev` で `/w/demo:{newbie,degen,ancient}` の 2D キャンディポップ＆3D クリックジャンプ、および `/playground/demo:degen/demo:og` の昼光 3D アリーナを確認する。

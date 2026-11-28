@@ -90,7 +90,7 @@ function decodePng(buf) {
 const STARTER_METAS = {
   'cyber-blade': {
     label: 'Cyber Blade',
-    baseSkinHex: '#f1c27d',
+    baseSkinHex: '#fed7aa',
     elements: ['Cyber'],
     classes: ['Warrior'],
     tags: ['cyber', 'neon', 'katana', 'armor', 'blade'],
@@ -99,7 +99,7 @@ const STARTER_METAS = {
   },
   'neon-netrunner': {
     label: 'Neon Netrunner',
-    baseSkinHex: '#ffdbac',
+    baseSkinHex: '#ffedd5',
     elements: ['Cyber'],
     classes: ['Hacker'],
     tags: ['hacker', 'neon', 'netrunner', 'visor', 'slim'],
@@ -108,7 +108,7 @@ const STARTER_METAS = {
   },
   'void-archmage': {
     label: 'Void Archmage',
-    baseSkinHex: '#e0ac69',
+    baseSkinHex: '#fed7aa',
     elements: ['Void'],
     classes: ['Mage'],
     tags: ['void', 'mage', 'robes', 'dark', 'arcane'],
@@ -117,7 +117,7 @@ const STARTER_METAS = {
   },
   'shadow-stalker': {
     label: 'Shadow Stalker',
-    baseSkinHex: '#c68642',
+    baseSkinHex: '#fcd34d',
     elements: ['Void'],
     classes: ['Ranger'],
     tags: ['void', 'ranger', 'cloak', 'stealth', 'hood'],
@@ -126,7 +126,7 @@ const STARTER_METAS = {
   },
   'inferno-vanguard': {
     label: 'Inferno Vanguard',
-    baseSkinHex: '#f1c27d',
+    baseSkinHex: '#fed7aa',
     elements: ['Inferno'],
     classes: ['Warrior'],
     tags: ['inferno', 'warrior', 'molten', 'heavy-armor'],
@@ -135,7 +135,7 @@ const STARTER_METAS = {
   },
   'solar-pyromancer': {
     label: 'Solar Pyromancer',
-    baseSkinHex: '#ffdbac',
+    baseSkinHex: '#ffedd5',
     elements: ['Inferno'],
     classes: ['Mage'],
     tags: ['inferno', 'mage', 'solar', 'flame', 'slim'],
@@ -144,7 +144,7 @@ const STARTER_METAS = {
   },
   'solana-paladin': {
     label: 'Solana Paladin',
-    baseSkinHex: '#f1c27d',
+    baseSkinHex: '#fed7aa',
     elements: ['Solana'],
     classes: ['Warrior'],
     tags: ['solana', 'paladin', 'crypto', 'emerald', 'plate'],
@@ -153,7 +153,7 @@ const STARTER_METAS = {
   },
   'emerald-strider': {
     label: 'Emerald Strider',
-    baseSkinHex: '#ffdbac',
+    baseSkinHex: '#fed7aa',
     elements: ['Solana'],
     classes: ['Ranger'],
     tags: ['solana', 'ranger', 'strider', 'forest', 'agile'],
@@ -162,7 +162,7 @@ const STARTER_METAS = {
   },
   'glitch-phantom': {
     label: 'Glitch Phantom',
-    baseSkinHex: '#cbd5e1',
+    baseSkinHex: '#e2e8f0',
     elements: ['Glitch'],
     classes: ['Hacker'],
     tags: ['glitch', 'hacker', 'phantom', 'corrupted', 'cyber'],
@@ -171,7 +171,7 @@ const STARTER_METAS = {
   },
   'overclock-mech': {
     label: 'Overclock Mech',
-    baseSkinHex: '#cbd5e1',
+    baseSkinHex: '#fed7aa',
     elements: ['Glitch'],
     classes: ['Cyborg'],
     tags: ['glitch', 'cyborg', 'mech', 'overclock', 'robot'],
@@ -180,7 +180,7 @@ const STARTER_METAS = {
   },
   'chrome-sentinel': {
     label: 'Chrome Sentinel',
-    baseSkinHex: '#94a3b8',
+    baseSkinHex: '#cbd5e1',
     elements: ['Cyber'],
     classes: ['Cyborg'],
     tags: ['cyber', 'cyborg', 'chrome', 'android', 'sentinel'],
@@ -189,7 +189,7 @@ const STARTER_METAS = {
   },
   'seraph-guardian': {
     label: 'Seraph Guardian',
-    baseSkinHex: '#ffdbac',
+    baseSkinHex: '#ffedd5',
     elements: ['Angel'],
     classes: ['Warrior'],
     tags: ['angel', 'divine', 'seraph', 'gold', 'ancient', 'halo'],

@@ -43,21 +43,25 @@ cd d:\Dev\solavatar && npm run dev
   - **HRW 決定論的 2〜3 種合成エンジン (`src/lib/skin/composer.ts`, `src/lib/skinGenerator.ts`)**: 不変カタログ v1＋Rendezvous Hashing（HRW）で 2 種（約 30%）／3 種（約 70%）パーツを決定論選択。`ΔL` 保存の肌色統一リカラー、属性アクセント 15% パレット調和、Base 層穴埋め（`alpha=255`）、顎下 AO＆腰境界馴染ませ、Stage 0〜6 段階解放（Base レシピは全ステージで不変、Stage 1+ 頭オーバーレイ・Stage 2+ 四肢オーバーレイ・Stage 4+ ジャケット・Stage 5+ フル Hat・Stage 6 白金 Angel パレット＋胸部金十字）を実装。既存メタデータ＆RNG 消費順序を 100% 維持。
   - **64×64 PNG 配信 API (`GET /api/skin/[address]`)**: Node 標準 `node:zlib`＋純 TS CRC32（`src/lib/skin/pngCodec.ts`）で合成済み 64×64 PNG を配信（`?stage=<0..6>` 明示時は `Cache-Control: public, max-age=31536000, immutable`、省略時は `getWalletReport` 経由＋`max-age=300`、不正アドレス／不正 stage は 400）。例: `http://localhost:3000/api/skin/demo:degen?stage=4`。
   - **3D 四肢オーバーレイ＆ステータスシートレシピ表示 (`VoxelAvatarBuilder.ts`, `AvatarDisplay.tsx`, `src/app/w/[address]/page.tsx`)**: 3D アバターに四肢オーバーレイ 4 部位（Right/Left Sleeve & Right/Left Pants, `padding=0.035`）と `polygonOffset` による Z-fighting 防止を追加し、ステータスシートに NEO-CRT 調の `SYNTH v1` 合成レシピ表示を統合。
+- **Phase 3: Daylight Cyber-Pop Arcade — 2D / 3D アバター＆ステージ集中ブライト化（案 1）**
+  - **スターター 12 種の明朗パレット＆表情刷新 (`scripts/generate-starter-skins.mjs`, `data/skins/v1/`, `src/lib/skin/composer.ts`)**: 黒ベタを追放し、全 12 種の総合平均輝度を **62.8 → 181.9**（黒潰れ $L<35$ 比率 **0.0%**）へ刷新。アニメ調キラキラ瞳・笑顔／ウインク／頬チーク・ポップなストリート衣装や小物を描き込み、`composer.ts` に最低明度フロア（$L \ge 68$）・彩度 +12% リフト・Stage 6 シャンパンゴールド（`#fde68a`）光輝化を追加（既存メタデータ・バトル決定論スナップショット完全非破壊）。
+  - **3D 昼光ライティング＆ポップステージ＆クリックジャンプ (`AvatarViewer3D.tsx`, `ArenaScene3D.tsx`, `VoxelAvatarBuilder.ts`)**: 昼光 `HemisphereLight`＋暖色キー＋スカイフィル＋`toneMappingExposure = 1.35`・パステル空グラデーション背景（`bgTexture.dispose()` 含む全リソース解放完備）・艶やかなサイバーホワイト台座／明るいアリーナ床・クリック／タップで跳ねて星スパークルが弾けるジャンプリアクション（`prefers-reduced-motion` 配慮）を実装。
+  - **2D キャンディポップ演出＆CRT 暗幕軽減 (`avatarCanvas.ts`, `ArenaFallback2D.tsx`, `AvatarDisplay.tsx`, `ArenaSelectClient.tsx`, `globals.css`)**: 明るいキャンディ属性グラデ＋水玉ドット＋まばたき＆弾むバウンス＆星パーティクル（`downloadAvatarPng` は開眼固定）、CRT 走査線（`0.14→0.06`）＆ビネット暗幕（`0.55→0.10`）の大幅軽減、および `text-ink` 視認性修正を実施。
 
 ### 検証・テスト通過実測値
 | 検証項目 | 実測結果 |
 | --- | --- |
 | `npm run skins:ingest` | **12 skins 正常生成・再実行差分ゼロ（100% 冪等）** |
-| `npx vitest run` | **16 files / 127 tests PASS**（`pngCodec.test.ts`・`composer.test.ts`・`battle.test.ts`・`nft/metadata.test.ts`・`skinGenerator.test.ts` 全通過） |
+| `npx vitest run` | **16 files / 128 tests PASS**（`pngCodec.test.ts`・`composer.test.ts`・`battle.test.ts`・`nft/metadata.test.ts`・`skinGenerator.test.ts` 全通過） |
 | `npx tsc --noEmit` | **エラー 0 件** |
 | `npx eslint src` | **エラー 0 件**（既存 `src/app/layout.tsx` 由来の font 警告 2 件のみ） |
 | `npm run build` | **PASS**（全 13 ルート静的／動的ビルド成功、`/api/skin/[address]` 含む） |
-| ブラウザ実機 E2E（計 18 画面＋API） | **全項目 PASS**（コンソールエラー 0 / WebGL エラー 0 / 意図的 400 以外の 4xx・5xx 0） |
+| ブラウザ実機 E2E（計 23 画面＋API） | **全項目 PASS**（コンソールエラー 0 / WebGL エラー 0 / 意図的 400 以外の 4xx・5xx 0） |
 | リロード決定論性テスト | **100% 一致**（`demo:degen vs demo:og` は `TURN 5/20` で `SolCyborg-dem:og` が K.O. 勝利） |
 
 ---
 
-## 2. 全画面スクリーンショット（Tester 実機撮影・全 18 枚）
+## 2. 全画面スクリーンショット（Tester 実機撮影・全 23 枚）
 
 1. **ロビー画面 (`/playground`)**: デモ選択・おすすめカード 3 選・SWAP・RANDOM
    - `C:\Users\crypt\.gemini\antigravity\brain\f3472ab9-3070-4b09-aa35-e1780c3ab75b\shot-01-playground-lobby.png`
@@ -95,6 +99,16 @@ cd d:\Dev\solavatar && npm run dev
     - `C:\Users\crypt\.gemini\antigravity\brain\f3472ab9-3070-4b09-aa35-e1780c3ab75b\shot-17-w-ancient-wings-limbs.png`
 18. **Phase 2: 3D アリーナ合成スキン対戦 (`/playground/demo:degen/demo:og`)**: V2 合成スキンでの決着リザルト非破壊確認
     - `C:\Users\crypt\.gemini\antigravity\brain\f3472ab9-3070-4b09-aa35-e1780c3ab75b\shot-18-playground-p2-battle.png`
+19. **Phase 3: 2D キャンディポップ＆まばたき (`/w/demo:newbie`)**: 明るい属性グラデ・水玉・リズムバウンス＆まばたき
+    - `C:\Users\crypt\.gemini\antigravity\brain\f3472ab9-3070-4b09-aa35-e1780c3ab75b\shot-19-w-newbie-daylight-2d.png`
+20. **Phase 3: 3D 昼光＆パステル空・白台座 (`/w/demo:newbie`)**: 昼光 `HemisphereLight`＋パステル空グラデ背景＋サイバーホワイト台座
+    - `C:\Users\crypt\.gemini\antigravity\brain\f3472ab9-3070-4b09-aa35-e1780c3ab75b\shot-20-w-newbie-daylight-3d.png`
+21. **Phase 3: 3D クリックジャンプ＆星スパークル (`/w/demo:degen`)**: クリック/タップで跳ね上がるリアクション＆360° 回転
+    - `C:\Users\crypt\.gemini\antigravity\brain\f3472ab9-3070-4b09-aa35-e1780c3ab75b\shot-21-w-degen-click-jump.png`
+22. **Phase 3: Stage 6 昼光黄金翼＆ヘイロー (`/w/demo:ancient`)**: シャンパンゴールド光輝化＆明るい昼光演出
+    - `C:\Users\crypt\.gemini\antigravity\brain\f3472ab9-3070-4b09-aa35-e1780c3ab75b\shot-22-w-ancient-daylight-wings.png`
+23. **Phase 3: 昼光 3D バトルアリーナ (`/playground/demo:degen/demo:og`)**: 明るいサイバーライト床・ネオングリッド＆開放的 3D アリーナ
+    - `C:\Users\crypt\.gemini\antigravity\brain\f3472ab9-3070-4b09-aa35-e1780c3ab75b\shot-23-playground-daylight-arena.png`
 
 ---
 

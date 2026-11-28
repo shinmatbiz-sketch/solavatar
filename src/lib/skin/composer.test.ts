@@ -342,3 +342,40 @@ describe('skin composer — Stage 6 Angel transformation & boundary smoothing (R
   });
 });
 
+
+describe('skin composer — Bright & Fun Tone verification', () => {
+  it('guarantees average pixel luminance >= 110 and zero crushed blacks across demo avatars', () => {
+    const demoAddresses = [
+      'demo:newbie',
+      'demo:degen',
+      'demo:og',
+      'demo:ancient',
+    ];
+
+    for (const addr of demoAddresses) {
+      const char = generateCharacterData(addr);
+      let totalLum = 0;
+      let count = 0;
+      let crushedBlackCount = 0;
+
+      for (let i = 0; i < 4096; i++) {
+        const a = char.skinPixels[i * 4 + 3];
+        if (a === 0) continue;
+        const r = char.skinPixels[i * 4];
+        const g = char.skinPixels[i * 4 + 1];
+        const b = char.skinPixels[i * 4 + 2];
+        const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+        totalLum += lum;
+        count++;
+
+        if (lum < 35) {
+          crushedBlackCount++;
+        }
+      }
+
+      const avgLum = count > 0 ? totalLum / count : 0;
+      expect(avgLum).toBeGreaterThanOrEqual(110);
+      expect(crushedBlackCount).toBe(0);
+    }
+  });
+});

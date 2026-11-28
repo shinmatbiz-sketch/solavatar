@@ -280,7 +280,7 @@ export function ArenaSelectClient({
           </div>
 
           {/* Fighter Preview */}
-          <div className="h-32 bg-bg border border-line flex items-center justify-center p-2">
+          <div className="h-32 pet-screen border border-line flex items-center justify-center p-2 shadow-inner">
             {p1Preview ? (
               <div className="flex items-center gap-3 w-full">
                 {renderSmallAvatar(p1Preview.view)}
@@ -380,7 +380,7 @@ export function ArenaSelectClient({
           </div>
 
           {/* Fighter Preview */}
-          <div className="h-32 bg-bg border border-line flex items-center justify-center p-2">
+          <div className="h-32 pet-screen border border-line flex items-center justify-center p-2 shadow-inner">
             {p2Preview ? (
               <div className="flex items-center gap-3 w-full">
                 <div style={{ transform: 'scaleX(-1)' }}>

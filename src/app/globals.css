@@ -56,7 +56,7 @@ body {
   min-height: 100vh;
 }
 
-/* CRT scanline + vignette atmosphere */
+/* CRT scanline + vignette atmosphere (lightened for bright & fun retro arcade feel) */
 body::before {
   content: "";
   position: fixed;
@@ -66,12 +66,12 @@ body::before {
   background:
     repeating-linear-gradient(
       0deg,
-      rgba(0, 0, 0, 0.14) 0px,
-      rgba(0, 0, 0, 0.14) 1px,
+      rgba(0, 0, 0, 0.06) 0px,
+      rgba(0, 0, 0, 0.06) 1px,
       transparent 1px,
       transparent 3px
     ),
-    radial-gradient(ellipse at center, transparent 55%, rgba(4, 6, 16, 0.55) 100%);
+    radial-gradient(ellipse at center, transparent 65%, rgba(10, 14, 34, 0.10) 100%);
 }
 
 /* Chunky pixel frame used for panels */
@@ -93,11 +93,11 @@ body::before {
     0 0 26px rgba(98, 230, 168, 0.18);
 }
 
-/* Character viewport: subtle green "LCD" glow */
+/* Character viewport: vibrant pastel indigo LCD glow */
 .pet-screen {
   background:
-    radial-gradient(ellipse at 50% 35%, rgba(98, 230, 168, 0.1), transparent 70%),
-    var(--surface-2);
+    radial-gradient(ellipse at 50% 35%, rgba(98, 230, 168, 0.22), transparent 75%),
+    #1e264f;
 }
 
 .pet-screen svg {

@@ -75,9 +75,23 @@ export function AvatarViewer3D({
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    // 2. Setup Three.js Scene, Camera, Renderer
+    // 2. Setup Three.js Scene, Camera, Renderer with Bright & Fun Tone
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0b0e1d);
+
+    // Vibrant pastel indigo sky background texture
+    const bgCanvas = document.createElement('canvas');
+    bgCanvas.width = 128;
+    bgCanvas.height = 128;
+    const bgCtx = bgCanvas.getContext('2d');
+    if (bgCtx) {
+      const grad = bgCtx.createLinearGradient(0, 0, 0, 128);
+      grad.addColorStop(0, '#1c244b');
+      grad.addColorStop(1, '#2c3b80');
+      bgCtx.fillStyle = grad;
+      bgCtx.fillRect(0, 0, 128, 128);
+    }
+    const bgTexture = new THREE.CanvasTexture(bgCanvas);
+    scene.background = bgTexture;
 
     const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 50);
     camera.position.set(0, 2.2, 5.8);
@@ -101,21 +115,26 @@ export function AvatarViewer3D({
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.35;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     container.appendChild(renderer.domElement);
 
     const sceneGeometries: THREE.BufferGeometry[] = [];
     const sceneMaterials: THREE.Material[] = [];
 
-    // 3. Lighting
-    const ambientLight = new THREE.AmbientLight(0x2b3157, 1.5);
-    scene.add(ambientLight);
+    // 3. Bright & Cheerful Lighting (Daylight Hemi + Warm Key + Sky Fill + Rim)
+    const hemiLight = new THREE.HemisphereLight(0xfff9ee, 0x7a8be0, 1.9);
+    scene.add(hemiLight);
 
-    const keyLight = new THREE.DirectionalLight(0xffffff, 1.4);
+    const keyLight = new THREE.DirectionalLight(0xfffaf0, 1.7);
     keyLight.position.set(3, 8, 5);
     scene.add(keyLight);
 
-    const secondaryColor = new THREE.Color(colors.secondary || '#3b82f6');
+    const fillLight = new THREE.DirectionalLight(0x9be7ff, 0.9);
+    fillLight.position.set(-4, 4, 3);
+    scene.add(fillLight);
+
+    const secondaryColor = new THREE.Color(colors.secondary || '#38bdf8');
     const rimLeft = new THREE.PointLight(secondaryColor, 2.2, 12);
     rimLeft.position.set(-4, 3, -2);
     scene.add(rimLeft);
@@ -129,13 +148,13 @@ export function AvatarViewer3D({
     const turntable = new THREE.Group();
     scene.add(turntable);
 
-    // Circular Neon Pedestal
+    // Circular Bright Cyber-White Pedestal
     const pedestalGeo = new THREE.CylinderGeometry(1.5, 1.6, 0.1, 32);
     sceneGeometries.push(pedestalGeo);
     const pedestalMat = new THREE.MeshStandardMaterial({
-      color: 0x121730,
-      roughness: 0.6,
-      metalness: 0.3,
+      color: 0xdce4ff,
+      roughness: 0.3,
+      metalness: 0.08,
     });
     sceneMaterials.push(pedestalMat);
     const pedestal = new THREE.Mesh(pedestalGeo, pedestalMat);
@@ -157,22 +176,22 @@ export function AvatarViewer3D({
     pedRing.position.y = 0.01;
     turntable.add(pedRing);
 
-    // Subtle Floating Dust Particles
-    const dustCount = 36;
+    // Colorful Confetti / Star Sparkle Particles
+    const dustCount = 48;
     const dustGeo = new THREE.BufferGeometry();
     const dustPositions = new Float32Array(dustCount * 3);
     for (let i = 0; i < dustCount * 3; i += 3) {
-      dustPositions[i] = (Math.random() - 0.5) * 3;
+      dustPositions[i] = (Math.random() - 0.5) * 3.5;
       dustPositions[i + 1] = Math.random() * 4;
-      dustPositions[i + 2] = (Math.random() - 0.5) * 3;
+      dustPositions[i + 2] = (Math.random() - 0.5) * 3.5;
     }
     dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPositions, 3));
     sceneGeometries.push(dustGeo);
     const dustMat = new THREE.PointsMaterial({
-      size: 0.08,
-      color: accentColor,
+      size: 0.1,
+      color: 0xfef08a,
       transparent: true,
-      opacity: 0.6,
+      opacity: 0.85,
     });
     sceneMaterials.push(dustMat);
     const dustPoints = new THREE.Points(dustGeo, dustMat);
@@ -187,7 +206,11 @@ export function AvatarViewer3D({
     });
     turntable.add(avatar.root);
 
-    // 6. Pointer Drag Interaction (Mouse + Touch)
+    // 6. Pointer Drag & Click Jump Interaction (Mouse + Touch)
+    let pointerDownTime = 0;
+    let jumpProgress = 0;
+    let isJumping = false;
+
     const onPointerDown = (e: PointerEvent) => {
       const state = dragRef.current;
       state.isDragging = true;
@@ -195,6 +218,7 @@ export function AvatarViewer3D({
       state.dragStartY = e.clientY;
       state.startYaw = state.yaw;
       state.startPitch = state.pitch;
+      pointerDownTime = performance.now();
     };
 
     const onPointerMove = (e: PointerEvent) => {
@@ -206,8 +230,17 @@ export function AvatarViewer3D({
       state.pitch = Math.max(-0.25, Math.min(0.35, state.startPitch + dy * 0.008));
     };
 
-    const onPointerUp = () => {
-      dragRef.current.isDragging = false;
+    const onPointerUp = (e: PointerEvent) => {
+      const state = dragRef.current;
+      state.isDragging = false;
+      const elapsed = performance.now() - pointerDownTime;
+      const dist = Math.hypot(e.clientX - state.dragStartX, e.clientY - state.dragStartY);
+
+      // Short tap/click triggers playful joy jump (unless reduced-motion requested)
+      if (dist < 6 && elapsed < 350 && !reducedMotion) {
+        isJumping = true;
+        jumpProgress = 0;
+      }
     };
 
     const domElement = renderer.domElement;
@@ -247,18 +280,31 @@ export function AvatarViewer3D({
       turntable.rotation.y = state.autoYaw + state.yaw;
       turntable.rotation.x = state.pitch;
 
+      // Tap-jump animation
+      if (isJumping) {
+        jumpProgress += delta * 4.2;
+        if (jumpProgress >= 1) {
+          isJumping = false;
+          jumpProgress = 0;
+          avatar.root.position.y = 0;
+        } else {
+          avatar.root.position.y = Math.sin(jumpProgress * Math.PI) * 0.45;
+        }
+      }
+
       // Floating dust particles
       const dustPos = dustGeo.attributes.position as THREE.BufferAttribute;
+      const dustSpeed = isJumping ? 1.6 : 0.35;
       for (let i = 0; i < dustPos.count; i++) {
         let y = dustPos.getY(i);
-        y += delta * 0.3;
+        y += delta * dustSpeed;
         if (y > 4) y = 0;
         dustPos.setY(i, y);
       }
       dustPos.needsUpdate = true;
 
       // Idle breathing animation
-      avatar.updateAnimation({ type: 'idle', time: elapsedTime });
+      avatar.updateAnimation({ type: isJumping ? 'victory' : 'idle', time: elapsedTime });
 
       renderer.render(scene, camera);
     };
@@ -274,6 +320,7 @@ export function AvatarViewer3D({
       window.removeEventListener('pointerup', onPointerUp);
 
       avatar.dispose();
+      bgTexture.dispose();
 
       sceneGeometries.forEach((g) => g.dispose());
       sceneMaterials.forEach((m) => m.dispose());

@@ -140,26 +140,30 @@ export function buildVoxelAvatarFromSpec(params: VoxelAvatarSpec): AvatarInstanc
 
   const texture = createSkinTexture(skinPixels);
 
-  // Base avatar material
+  // Base avatar material (lively pop gloss & anti-shadow-crush ambient emissive)
   const baseMaterial = new THREE.MeshStandardMaterial({
     map: texture,
-    roughness: 0.8,
-    metalness: 0.1,
+    roughness: 0.45,
+    metalness: 0.05,
+    emissive: new THREE.Color(0x1e243d),
+    emissiveIntensity: 0.16,
     transparent: true,
     alphaTest: 0.1,
   });
   if (isShadow) {
-    baseMaterial.color.setHex(0xbbaacc);
-    baseMaterial.emissive.setHex(0x38104a);
-    baseMaterial.emissiveIntensity = 0.4;
+    baseMaterial.color.setHex(0xd8b4fe);
+    baseMaterial.emissive.setHex(0x7e22ce);
+    baseMaterial.emissiveIntensity = 0.5;
   }
   materials.push(baseMaterial);
 
   // Overlay material (hat, jacket, limbs) with depth-safe transparency
   const overlayMaterial = new THREE.MeshStandardMaterial({
     map: texture,
-    roughness: 0.8,
-    metalness: 0.1,
+    roughness: 0.45,
+    metalness: 0.05,
+    emissive: new THREE.Color(0x1e243d),
+    emissiveIntensity: 0.16,
     transparent: true,
     alphaTest: 0.35,
     side: THREE.DoubleSide,
@@ -168,9 +172,9 @@ export function buildVoxelAvatarFromSpec(params: VoxelAvatarSpec): AvatarInstanc
     polygonOffsetUnits: -1,
   });
   if (isShadow) {
-    overlayMaterial.color.setHex(0xbbaacc);
-    overlayMaterial.emissive.setHex(0x38104a);
-    overlayMaterial.emissiveIntensity = 0.4;
+    overlayMaterial.color.setHex(0xd8b4fe);
+    overlayMaterial.emissive.setHex(0x7e22ce);
+    overlayMaterial.emissiveIntensity = 0.5;
   }
   materials.push(overlayMaterial);
 
@@ -459,27 +463,35 @@ export function buildVoxelAvatarFromSpec(params: VoxelAvatarSpec): AvatarInstanc
     switch (type) {
       case 'idle': {
         resetPose();
-        // Gentle breathing bounce
-        torsoGroup.position.y = 1.8 + Math.sin(time * 2.5) * 0.02;
-        headPivot.position.y = 2.4 + Math.sin(time * 2.5) * 0.02;
-        headPivot.rotation.y = Math.sin(time * 1.5) * 0.04;
-        headPivot.rotation.x = Math.sin(time * 2.5) * 0.02;
+        // Lively rhythm step & cheerful bounce
+        const bounce = Math.abs(Math.sin(time * 3.5)) * 0.05;
+        torsoGroup.position.y = 1.8 + bounce;
+        headPivot.position.y = 2.4 + bounce;
+        headPivot.rotation.y = Math.sin(time * 1.8) * 0.08;
+        headPivot.rotation.z = Math.sin(time * 3.5) * 0.03;
+        headPivot.rotation.x = Math.sin(time * 2.5) * 0.03;
 
-        // Gentle arm sway
-        rightArmPivot.rotation.x = Math.sin(time * 2) * 0.08;
-        leftArmPivot.rotation.x = -Math.sin(time * 2) * 0.08;
+        // Cheerful arm swing
+        rightArmPivot.rotation.x = Math.sin(time * 3.5) * 0.22;
+        rightArmPivot.rotation.z = -0.08 - Math.sin(time * 2) * 0.04;
+        leftArmPivot.rotation.x = -Math.sin(time * 3.5) * 0.22;
+        leftArmPivot.rotation.z = 0.08 + Math.sin(time * 2) * 0.04;
+
+        // Subtle cheerful leg step
+        rightLegPivot.rotation.x = -Math.sin(time * 3.5) * 0.12;
+        leftLegPivot.rotation.x = Math.sin(time * 3.5) * 0.12;
 
         // Wings flap
         if (leftWingPivot && rightWingPivot) {
-          const wingFlap = Math.sin(time * 3.5) * 0.18;
+          const wingFlap = Math.sin(time * 4) * 0.25;
           leftWingPivot.rotation.y = wingFlap;
           rightWingPivot.rotation.y = -wingFlap;
         }
 
         // Halo float
         if (haloMesh) {
-          haloMesh.position.y = 0.96 + Math.sin(time * 3) * 0.04;
-          haloMesh.rotation.z = time * 0.6;
+          haloMesh.position.y = 0.96 + Math.sin(time * 3) * 0.05;
+          haloMesh.rotation.z = time * 0.8;
         }
         break;
       }

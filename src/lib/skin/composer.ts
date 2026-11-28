@@ -309,6 +309,45 @@ export function composeSkinFromCatalog(
     }
   }
 
+  // 4b. Bright & Fun Tone Boost: Floor Luminance Clamp & Vibrancy Lift
+  for (let i = 0; i < 4096; i++) {
+    const b = Math.floor(i / 8);
+    const bit = i % 8;
+    if ((combinedMask[b] & (1 << bit)) === 0) {
+      const idx = i * 4;
+      const a = out[idx + 3];
+      if (a > 64) {
+        const r = out[idx];
+        const g = out[idx + 1];
+        const bVal = out[idx + 2];
+        const lum = 0.299 * r + 0.587 * g + 0.114 * bVal;
+
+        // Floor luminance clamp: lift dark shadow pixels to at least L=68
+        const minFloor = 68;
+        let nr = r;
+        let ng = g;
+        let nb = bVal;
+
+        if (lum < minFloor) {
+          const lift = minFloor - lum;
+          nr = Math.min(255, Math.round(r + lift * 1.05));
+          ng = Math.min(255, Math.round(g + lift * 1.05));
+          nb = Math.min(255, Math.round(bVal + lift * 1.05));
+        }
+
+        // Vibrancy boost: +12% saturation boost away from grayscale
+        const avg = (nr + ng + nb) / 3;
+        nr = Math.min(255, Math.max(0, Math.round(avg + (nr - avg) * 1.12)));
+        ng = Math.min(255, Math.max(0, Math.round(avg + (ng - avg) * 1.12)));
+        nb = Math.min(255, Math.max(0, Math.round(avg + (nb - avg) * 1.12)));
+
+        out[idx] = nr;
+        out[idx + 1] = ng;
+        out[idx + 2] = nb;
+      }
+    }
+  }
+
   // 5. STEP 3: Base Layer Hole Filling (Ensure alpha = 255 in Base rects)
   const baseRects = [
     [0, 0, 32, 16], // Head base
@@ -333,12 +372,12 @@ export function composeSkinFromCatalog(
   }
 
   // 6. STEP 4: Boundary Smoothing (AO on chin + Waist Belt)
-  // Under-chin AO on Torso top row (y = 20, x in 20..27)
+  // Under-chin AO on Torso top row (y = 20, x in 20..27) - gentle 4% ambient shade
   for (let x = 20; x < 28; x++) {
     const idx = (20 * 64 + x) * 4;
-    out[idx] = Math.round(out[idx] * 0.9);
-    out[idx + 1] = Math.round(out[idx + 1] * 0.9);
-    out[idx + 2] = Math.round(out[idx + 2] * 0.9);
+    out[idx] = Math.round(out[idx] * 0.96);
+    out[idx + 1] = Math.round(out[idx + 1] * 0.96);
+    out[idx + 2] = Math.round(out[idx + 2] * 0.96);
   }
 
   // Waist-belt boundary smoothing (Torso bottom y=31 and Leg top y=20/y=52)
@@ -347,10 +386,10 @@ export function composeSkinFromCatalog(
     const lIdx = (ly * 64 + lx) * 4;
     const tLum = 0.299 * out[tIdx] + 0.587 * out[tIdx + 1] + 0.114 * out[tIdx + 2];
     const lLum = 0.299 * out[lIdx] + 0.587 * out[lIdx + 1] + 0.114 * out[lIdx + 2];
-    if (Math.abs(tLum - lLum) > 30) {
-      out[lIdx] = Math.round(out[lIdx] * 0.7 + out[tIdx] * 0.3);
+    if (Math.abs(tLum - lLum) > 35) {
+      out[lIdx] = Math.round(out[lIdx] * 0.85 + out[tIdx] * 0.15);
       out[lIdx + 1] = Math.round(out[lIdx + 1] * 0.7 + out[tIdx] * 0.3);
-      out[lIdx + 2] = Math.round(out[lIdx + 2] * 0.7 + out[tIdx + 2] * 0.3);
+      out[lIdx + 2] = Math.round(out[lIdx + 2] * 0.85 + out[tIdx + 2] * 0.15);
     }
   }
   // Front waist: Torso front (20..27, 31) -> Right Leg front (4..7, 20) & Left Leg front (20..23, 52)
@@ -420,9 +459,9 @@ export function composeSkinFromCatalog(
               tG = 191;
               tB = 36; // #fbbf24 radiant gold
             } else {
-              tR = 120;
-              tG = 53;
-              tB = 15; // #78350f antique gold
+              tR = 253;
+              tG = 230;
+              tB = 138; // #fde68a luminous champagne shadow
             }
             out[idx] = Math.round(r * 0.35 + tR * 0.65);
             out[idx + 1] = Math.round(g * 0.35 + tG * 0.65);

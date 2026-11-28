@@ -87,7 +87,7 @@ export function AvatarDisplay({
             className={`px-2.5 py-0.5 text-[9px] font-pixel transition-colors ${
               mode === '2D'
                 ? 'bg-accent text-bg font-bold shadow-sm'
-                : 'text-muted hover:text-text'
+                : 'text-muted hover:text-ink'
             }`}
           >
             2D
@@ -99,7 +99,7 @@ export function AvatarDisplay({
             className={`px-2.5 py-0.5 text-[9px] font-pixel transition-colors ${
               mode === '3D'
                 ? 'bg-accent text-bg font-bold shadow-sm'
-                : 'text-muted hover:text-text'
+                : 'text-muted hover:text-ink'
             }`}
           >
             3D
@@ -137,7 +137,7 @@ export function AvatarDisplay({
 
       {mode === '3D' && (
         <span className="text-[9px] text-muted font-pixel mt-1.5 flex items-center gap-1">
-          <span>🔄</span> ドラッグで回転できます
+          <span>🔄</span> ドラッグで回転・クリックでジャンプ
         </span>
       )}
 
@@ -148,11 +148,11 @@ export function AvatarDisplay({
               SYNTH v{skinRecipe.catalogVersion} ({skinRecipe.mode.toUpperCase()})
             </span>
             <span className="text-line">|</span>
-            <span className="text-text">{skinRecipe.head.label}</span>
+            <span className="text-ink">{skinRecipe.head.label}</span>
             <span className="text-muted">×</span>
-            <span className="text-text">{skinRecipe.body.label}</span>
+            <span className="text-ink">{skinRecipe.body.label}</span>
             <span className="text-muted">×</span>
-            <span className="text-text">{skinRecipe.legs.label}</span>
+            <span className="text-ink">{skinRecipe.legs.label}</span>
           </div>
         </div>
       )}

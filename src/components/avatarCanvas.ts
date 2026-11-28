@@ -13,14 +13,14 @@ export interface Particle {
   radius: number;
 }
 
-/** element 名 → 背景グラデの [start, end]。Angel は白金。未知の element は Glitch 扱い */
+/** element 名 → 明るいキャンディポップ背景グラデの [start, end] */
 export function elementGradient(element: string): [string, string] {
-  if (element.startsWith('Angel')) return ['#ffffff', '#fbbf24'];
-  if (element === 'Cyber') return ['#0f172a', '#0891b2'];
-  if (element === 'Void') return ['#1e1b4b', '#6d28d9'];
-  if (element === 'Inferno') return ['#450a0a', '#c2410c'];
-  if (element === 'Solana') return ['#022c22', '#14f195'];
-  return ['#000000', '#4c0519']; // Glitch / fallback
+  if (element.startsWith('Angel')) return ['#fffef5', '#fde047'];
+  if (element === 'Cyber') return ['#38bdf8', '#818cf8'];
+  if (element === 'Void') return ['#7c3aed', '#f472b6'];
+  if (element === 'Inferno') return ['#fb923c', '#facc15'];
+  if (element === 'Solana') return ['#2dd4bf', '#a78bfa'];
+  return ['#f472b6', '#38bdf8']; // Glitch / fallback
 }
 
 export function drawBackground(ctx: CanvasRenderingContext2D, element: string): void {
@@ -31,19 +31,23 @@ export function drawBackground(ctx: CanvasRenderingContext2D, element: string): 
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 128, 128);
 
-  // Draw cyber grids for background vibe
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+  // Playful polka-dots pattern
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+  for (let x = 8; x < 128; x += 16) {
+    for (let y = 8; y < 128; y += 16) {
+      ctx.beginPath();
+      ctx.arc(x, y, 1.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // Subtle clean retro cyber grid
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
   ctx.lineWidth = 1;
-  for (let x = 0; x < 128; x += 16) {
+  for (let x = 0; x < 128; x += 32) {
     ctx.beginPath();
     ctx.moveTo(x, 0);
     ctx.lineTo(x, 128);
-    ctx.stroke();
-  }
-  for (let y = 0; y < 128; y += 16) {
-    ctx.beginPath();
-    ctx.moveTo(0, y);
-    ctx.lineTo(128, y);
     ctx.stroke();
   }
 }
@@ -196,8 +200,12 @@ export function updateAndDrawParticles(
       ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
       ctx.fill();
     } else {
-      // Default squares
-      ctx.fillRect(p.x, p.y, p.size, p.size);
+      // Cheerful sparkle / 4-point star for Cyber & other elements
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, Math.max(1, p.size * 0.6), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillRect(p.x - p.size, p.y - 0.5, p.size * 2, 1);
+      ctx.fillRect(p.x - 0.5, p.y - p.size, 1, p.size * 2);
     }
   }
   ctx.globalAlpha = 1.0;
@@ -359,8 +367,8 @@ export function startAvatarAnimation(
     // Update & Draw particles
     updateAndDrawParticles(ctx, particles, time, opts.stage, opts.element);
 
-    // 3. Draw character正面モデル (16x32)
-    const bounceY = Math.floor(time / 25) % 2 === 0 ? 0 : 1;
+    // 3. Draw character正面モデル (16x32) with lively bounce & natural blink
+    const bounceY = Math.sin(time * 0.08) > 0.3 ? 1 : 0;
 
     // 2.5 Draw Stage 6 Angel Wings (Behind character, before drawing it)
     if (opts.stage === ANCIENT_STAGE) {
@@ -372,6 +380,19 @@ export function startAvatarAnimation(
     const offsetY = 0 + bounceY * 2;
 
     drawFrontView(ctx, view, offsetX, offsetY, scale);
+
+    // Natural occasional blink (4 frames every 160 frames)
+    const isBlinking = time % 160 < 4;
+    if (isBlinking) {
+      // Cover eye pixels with eyelid skin tone derived from cheek
+      const cheekColor = view[6]?.[5] ?? view[6]?.[6];
+      if (cheekColor) {
+        ctx.fillStyle = colorToStyle(cheekColor);
+        // Left eye (x=5,6, y=5) & Right eye (x=9,10, y=5)
+        ctx.fillRect(offsetX + 5 * scale, offsetY + 5 * scale, 2 * scale, scale);
+        ctx.fillRect(offsetX + 9 * scale, offsetY + 5 * scale, 2 * scale, scale);
+      }
+    }
 
     if (opts.element === 'Glitch' && Math.random() < 0.08) {
       ctx.fillStyle = 'rgba(255, 255, 255, 0.15)';

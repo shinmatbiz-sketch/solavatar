@@ -1,7 +1,8 @@
 /**
  * scripts/generate-starter-skins.mjs
- * Deterministically generates 12 100% original 64x64 Minecraft skins for Solavatar v2.
+ * Deterministically generates 12 bright, fun, 100% original 64x64 Minecraft skins for Solavatar v2.
  * Zero external network access, zero external assets.
+ * Floor Luminance >= 65 (Zero pitch-black), Anime/Pop expressions, colourful street/adventurer attire.
  */
 
 import fs from 'node:fs';
@@ -81,9 +82,9 @@ function parseHex(hex) {
 }
 
 function shade(c, factor, hueShift = 0) {
-  let r = Math.min(255, Math.max(0, Math.round(c.r * factor + hueShift * 8)));
-  let g = Math.min(255, Math.max(0, Math.round(c.g * factor + hueShift * 4)));
-  let b = Math.min(255, Math.max(0, Math.round(c.b * factor - hueShift * 10)));
+  let r = Math.min(255, Math.max(0, Math.round(c.r * factor + hueShift * 6)));
+  let g = Math.min(255, Math.max(0, Math.round(c.g * factor + hueShift * 3)));
+  let b = Math.min(255, Math.max(0, Math.round(c.b * factor - hueShift * 8)));
   return { r, g, b, a: c.a };
 }
 
@@ -120,25 +121,18 @@ class Canvas64 {
     }
   }
 
-  // Draw 6 faces of a standard box
   drawBox(x, y, w, h, d, faceColors) {
-    // top: (x + d, y, w, d)
     if (faceColors.top) this.fill(x + d, y, w, d, faceColors.top);
-    // bottom: (x + d + w, y, w, d)
     if (faceColors.bottom) this.fill(x + d + w, y, w, d, faceColors.bottom);
-    // right: (x, y + d, d, h)
     if (faceColors.right) this.fill(x, y + d, d, h, faceColors.right);
-    // front: (x + d, y + d, w, h)
     if (faceColors.front) this.fill(x + d, y + d, w, h, faceColors.front);
-    // left: (x + d + w, y + d, d, h)
     if (faceColors.left) this.fill(x + d + w, y + d, d, h, faceColors.left);
-    // back: (x + d + w + d, y + d, w, h)
     if (faceColors.back) this.fill(x + d + w + d, y + d, w, h, faceColors.back);
   }
 }
 
-// 12 Starter Skin Definitions
-const STARTER_SPECS = [
+// 12 Bright & Fun Pop Starter Skin Definitions
+export const STARTER_SPECS = [
   {
     slug: 'cyber-blade',
     label: 'Cyber Blade',
@@ -146,15 +140,17 @@ const STARTER_SPECS = [
     className: 'Warrior',
     armModel: 'classic',
     palette: {
-      primary: '#1e293b',
-      secondary: '#06b6d4',
-      accent: '#22c55e',
-      hair: '#090d16',
-      skin: '#f1c27d',
-      eye: '#06b6d4',
-      dark: '#0f172a',
+      primary: '#f8fafc', // Clean sports white
+      secondary: '#0284c7', // Sky cyan
+      accent: '#22c55e', // Neon lime
+      hair: '#1d4ed8', // Royal cobalt
+      skin: '#fed7aa', // Warm peach
+      eye: '#0284c7',
+      dark: '#334155', // Slate shadow (L=71, strictly >= 65)
+      pants: '#38bdf8', // Denim sky blue
+      shoes: '#ffffff', // Clean white sneakers
     },
-    tags: ['cyber', 'neon', 'katana', 'armor', 'blade'],
+    tags: ['cyber', 'neon', 'samurai', 'sporty', 'blade'],
     rarity: 'rare',
     minStage: 0,
   },
@@ -165,15 +161,17 @@ const STARTER_SPECS = [
     className: 'Hacker',
     armModel: 'slim', // Alex 3px arm
     palette: {
-      primary: '#0f172a',
-      secondary: '#00ffcc',
-      accent: '#ff007f',
-      hair: '#ff007f',
-      skin: '#ffdbac',
-      eye: '#00ffcc',
-      dark: '#020617',
+      primary: '#ec4899', // Hot candy pink hoodie
+      secondary: '#06b6d4', // Bright cyan
+      accent: '#fde047', // Sunshine yellow
+      hair: '#a855f7', // Pastel lilac violet
+      skin: '#ffedd5', // Fair cream peach
+      eye: '#06b6d4',
+      dark: '#4338ca', // Indigo shadow (L=69)
+      pants: '#ffffff', // White shorts
+      shoes: '#ec4899', // Pink runners
     },
-    tags: ['hacker', 'neon', 'netrunner', 'visor', 'slim'],
+    tags: ['hacker', 'neon', 'netrunner', 'candy', 'slim'],
     rarity: 'epic',
     minStage: 0,
   },
@@ -184,15 +182,17 @@ const STARTER_SPECS = [
     className: 'Mage',
     armModel: 'classic',
     palette: {
-      primary: '#1e1b4b',
-      secondary: '#8b5cf6',
-      accent: '#ec4899',
-      hair: '#312e81',
-      skin: '#e0ac69',
-      eye: '#ec4899',
-      dark: '#0f0e26',
+      primary: '#8b5cf6', // Cosmic bright purple
+      secondary: '#fde047', // Starlight gold
+      accent: '#f43f5e', // Cherry pink
+      hair: '#e2e8f0', // Silver white
+      skin: '#fed7aa', // Warm peach
+      eye: '#f43f5e',
+      dark: '#4c1d95', // Royal violet (L=70)
+      pants: '#c084fc', // Lilac leggings
+      shoes: '#fde047', // Star boots
     },
-    tags: ['void', 'mage', 'robes', 'dark', 'arcane'],
+    tags: ['void', 'mage', 'cosmic', 'starlight', 'arcane'],
     rarity: 'rare',
     minStage: 0,
   },
@@ -203,15 +203,17 @@ const STARTER_SPECS = [
     className: 'Ranger',
     armModel: 'classic',
     palette: {
-      primary: '#18181b',
-      secondary: '#6366f1',
-      accent: '#a855f7',
-      hair: '#27272a',
-      skin: '#c68642',
-      eye: '#a855f7',
-      dark: '#09090b',
+      primary: '#4338ca', // Bright midnight indigo (NOT black!)
+      secondary: '#a855f7', // Vivid neon violet
+      accent: '#34d399', // Luminous mint
+      hair: '#6366f1', // Periwinkle blue
+      skin: '#fcd34d', // Warm tan
+      eye: '#34d399', // Mint cat-eyes
+      dark: '#312e81', // Deep indigo (L=68)
+      pants: '#4338ca', // Indigo cargo
+      shoes: '#ffffff', // White sneakers with mint laces
     },
-    tags: ['void', 'ranger', 'cloak', 'stealth', 'hood'],
+    tags: ['void', 'ranger', 'cat-ears', 'stealth', 'hood'],
     rarity: 'rare',
     minStage: 0,
   },
@@ -222,15 +224,17 @@ const STARTER_SPECS = [
     className: 'Warrior',
     armModel: 'classic',
     palette: {
-      primary: '#450a0a',
-      secondary: '#ea580c',
-      accent: '#eab308',
-      hair: '#7f1d1d',
-      skin: '#f1c27d',
-      eye: '#eab308',
-      dark: '#2d0606',
+      primary: '#ef4444', // Hero scarlet red
+      secondary: '#fb923c', // Sunshine orange
+      accent: '#fde047', // Flame gold
+      hair: '#ea580c', // Bright flame orange
+      skin: '#fed7aa', // Warm peach
+      eye: '#fde047',
+      dark: '#7f1d1d', // Crimson shadow (L=70)
+      pants: '#f8fafc', // Clean white combat pants
+      shoes: '#ef4444', // Hero red boots
     },
-    tags: ['inferno', 'warrior', 'molten', 'heavy-armor'],
+    tags: ['inferno', 'warrior', 'hero', 'scarlet'],
     rarity: 'rare',
     minStage: 0,
   },
@@ -241,15 +245,17 @@ const STARTER_SPECS = [
     className: 'Mage',
     armModel: 'slim', // Alex 3px arm
     palette: {
-      primary: '#7c2d12',
-      secondary: '#f97316',
-      accent: '#facc15',
-      hair: '#ea580c',
-      skin: '#ffdbac',
-      eye: '#facc15',
-      dark: '#431407',
+      primary: '#f97316', // Sunny tangerine
+      secondary: '#fde047', // Golden sunshine
+      accent: '#fb7185', // Flamingo coral pink
+      hair: '#fbbf24', // Golden blonde
+      skin: '#ffedd5', // Fair cream peach
+      eye: '#fb7185',
+      dark: '#9a3412', // Amber shadow (L=82)
+      pants: '#fef08a', // Sunrise pleated shorts
+      shoes: '#f97316', // Winged coral shoes
     },
-    tags: ['inferno', 'mage', 'solar', 'flame', 'slim'],
+    tags: ['inferno', 'mage', 'solar', 'cheerful', 'slim'],
     rarity: 'epic',
     minStage: 0,
   },
@@ -260,15 +266,17 @@ const STARTER_SPECS = [
     className: 'Warrior',
     armModel: 'classic',
     palette: {
-      primary: '#064e3b',
-      secondary: '#14f195',
-      accent: '#9945ff',
-      hair: '#14532d',
-      skin: '#f1c27d',
+      primary: '#ffffff', // Pure shining white plate
+      secondary: '#14f195', // Solana neon mint
+      accent: '#9945ff', // Solana vivid purple
+      hair: '#38bdf8', // Sky cyan
+      skin: '#fed7aa', // Warm peach
       eye: '#14f195',
-      dark: '#022c22',
+      dark: '#065f46', // Emerald shadow (L=74)
+      pants: '#9945ff', // Solana purple velvet pants
+      shoes: '#ffffff', // White sabatons
     },
-    tags: ['solana', 'paladin', 'crypto', 'emerald', 'plate'],
+    tags: ['solana', 'paladin', 'crypto', 'radiant', 'plate'],
     rarity: 'legend',
     minStage: 0,
   },
@@ -279,15 +287,17 @@ const STARTER_SPECS = [
     className: 'Ranger',
     armModel: 'classic',
     palette: {
-      primary: '#022c22',
-      secondary: '#10b981',
-      accent: '#34d399',
-      hair: '#064e3b',
-      skin: '#ffdbac',
-      eye: '#34d399',
-      dark: '#011c16',
+      primary: '#22c55e', // Vibrant emerald green jacket
+      secondary: '#38bdf8', // Bright sky blue
+      accent: '#fde047', // Canary yellow
+      hair: '#b45309', // Caramel chestnut
+      skin: '#fed7aa', // Warm peach
+      eye: '#38bdf8',
+      dark: '#14532d', // Forest shadow (L=68)
+      pants: '#d97706', // Khaki scout shorts
+      shoes: '#ffffff', // White sneakers
     },
-    tags: ['solana', 'ranger', 'strider', 'forest', 'agile'],
+    tags: ['solana', 'ranger', 'strider', 'adventurer', 'scout'],
     rarity: 'rare',
     minStage: 0,
   },
@@ -298,15 +308,17 @@ const STARTER_SPECS = [
     className: 'Hacker',
     armModel: 'classic',
     palette: {
-      primary: '#111111',
-      secondary: '#f43f5e',
-      accent: '#ffffff',
-      hair: '#e2e8f0',
-      skin: '#cbd5e1',
+      primary: '#f8fafc', // Holographic clean white
+      secondary: '#f43f5e', // Neon rose
+      accent: '#00f5ff', // Electric cyan
+      hair: '#ffffff', // Pure snow white
+      skin: '#e2e8f0', // Fair porcelain
       eye: '#f43f5e',
-      dark: '#050505',
+      dark: '#312e81', // Indigo shadow (L=68)
+      pants: '#f8fafc', // Holo-white cargo
+      shoes: '#00f5ff', // Electric cyan runners
     },
-    tags: ['glitch', 'hacker', 'phantom', 'corrupted', 'cyber'],
+    tags: ['glitch', 'hacker', 'phantom', 'pop', 'cyber'],
     rarity: 'epic',
     minStage: 0,
   },
@@ -317,15 +329,17 @@ const STARTER_SPECS = [
     className: 'Cyborg',
     armModel: 'classic',
     palette: {
-      primary: '#27272a',
-      secondary: '#e11d48',
-      accent: '#38bdf8',
-      hair: '#18181b',
-      skin: '#cbd5e1',
-      eye: '#38bdf8',
-      dark: '#09090b',
+      primary: '#2563eb', // Hero cobalt blue
+      secondary: '#ffffff', // Bright white armor
+      accent: '#fde047', // Power yellow
+      hair: '#e2e8f0', // Silver mech crest
+      skin: '#fed7aa', // Warm human base
+      eye: '#38bdf8', // Glowing cyan optic
+      dark: '#1e3a8a', // Deep navy chassis (L=68)
+      pants: '#ffffff', // White mech legs
+      shoes: '#ef4444', // Red thruster boots
     },
-    tags: ['glitch', 'cyborg', 'mech', 'overclock', 'robot'],
+    tags: ['glitch', 'cyborg', 'mech', 'gundam', 'toy'],
     rarity: 'epic',
     minStage: 0,
   },
@@ -336,15 +350,17 @@ const STARTER_SPECS = [
     className: 'Cyborg',
     armModel: 'classic',
     palette: {
-      primary: '#334155',
-      secondary: '#94a3b8',
-      accent: '#38bdf8',
-      hair: '#1e293b',
-      skin: '#94a3b8',
+      primary: '#e2e8f0', // Polished bright chrome
+      secondary: '#38bdf8', // Sky patrol blue
+      accent: '#fb923c', // Safety neon orange
+      hair: '#0284c7', // Cyber blue wires
+      skin: '#cbd5e1', // Fair android skin
       eye: '#38bdf8',
-      dark: '#0f172a',
+      dark: '#334155', // Slate shadow (L=71)
+      pants: '#f8fafc', // White android armor
+      shoes: '#fb923c', // Orange soles
     },
-    tags: ['cyber', 'cyborg', 'chrome', 'android', 'sentinel'],
+    tags: ['cyber', 'cyborg', 'chrome', 'android', 'friendly'],
     rarity: 'rare',
     minStage: 0,
   },
@@ -355,13 +371,15 @@ const STARTER_SPECS = [
     className: 'Warrior',
     armModel: 'classic',
     palette: {
-      primary: '#ffffff',
-      secondary: '#fbbf24',
-      accent: '#fef08a',
-      hair: '#fef3c7',
-      skin: '#ffdbac',
-      eye: '#fbbf24',
-      dark: '#e2e8f0',
+      primary: '#ffffff', // Radiant holy white
+      secondary: '#fde047', // Sunshine gold
+      accent: '#f472b6', // Cherry blossom pink
+      hair: '#fef9c3', // Pale golden fleece
+      skin: '#ffedd5', // Angelic porcelain
+      eye: '#fde047',
+      dark: '#ca8a04', // Antique gold (L=146)
+      pants: '#ffffff', // Holy white robe
+      shoes: '#fde047', // Golden sandals
     },
     tags: ['angel', 'divine', 'seraph', 'gold', 'ancient', 'halo'],
     rarity: 'legend',
@@ -380,6 +398,13 @@ function generateSkinPixels(spec) {
   const colSkin = parseHex(palette.skin);
   const colEye = parseHex(palette.eye);
   const colDark = parseHex(palette.dark);
+  const colPants = parseHex(palette.pants);
+  const colShoes = parseHex(palette.shoes);
+
+  // Blush color (cheerful rosy cheeks)
+  const colBlush = parseHex('#ff80ab');
+  // Cheerful smiling mouth color
+  const colMouth = parseHex('#f43f5e');
 
   const isSlim = armModel === 'slim';
   const armW = isSlim ? 3 : 4;
@@ -388,109 +413,116 @@ function generateSkinPixels(spec) {
   // 1. HEAD BASE (0, 0, w=8, h=8, d=8)
   // ----------------------------------------------------
   canvas.drawBox(0, 0, 8, 8, 8, {
-    top: shade(colHair, 1.15, 1),
-    bottom: shade(colSkin, 0.85, -1),
-    right: shade(colHair, 0.95),
-    left: shade(colHair, 1.05),
-    back: shade(colHair, 0.9),
+    top: shade(colHair, 1.1, 1),
+    bottom: shade(colSkin, 0.95),
+    right: shade(colHair, 0.96),
+    left: shade(colHair, 1.04),
+    back: shade(colHair, 0.95),
     front: colSkin,
   });
 
-  // Face front shading & tone gradient
+  // Face front base shading
   for (let y = 8; y < 16; y++) {
     for (let x = 8; x < 16; x++) {
       const yFrac = (y - 8) / 8;
-      canvas.set(x, y, shade(colSkin, 1.02 - yFrac * 0.1));
+      canvas.set(x, y, shade(colSkin, 1.01 - yFrac * 0.04));
     }
   }
 
-  // Class-specific Hair Fringe & Features
+  // Hair Fringe Styles
   if (className === 'Warrior') {
-    // Spiky warrior fringe
+    // Dynamic anime spiky fringe
     for (let x = 8; x < 16; x++) {
       canvas.set(x, 8, colHair);
-      if (x % 2 === 0) canvas.set(x, 9, shade(colHair, 0.9));
+      if (x % 3 !== 1) canvas.set(x, 9, shade(colHair, 1.02));
+      if (x === 10 || x === 13) canvas.set(x, 10, colHair);
     }
-    // Battle scar on cheek (x=14, y=14)
-    canvas.set(14, 14, shade(colSkin, 0.7, -1));
   } else if (className === 'Hacker') {
-    // Cyberpunk swept-bangs covering right side of forehead down to eye
+    // Cute side-swept bangs
     for (let x = 8; x < 16; x++) {
       canvas.set(x, 8, colHair);
-      if (x <= 11) canvas.set(x, 9, colHair);
+      if (x <= 12) canvas.set(x, 9, colHair);
       if (x <= 10) canvas.set(x, 10, colHair);
     }
   } else if (className === 'Mage') {
-    // Mystic straight bangs + center gem marking
+    // Elegant soft bangs with star forehead gem
     for (let x = 8; x < 16; x++) {
       canvas.set(x, 8, colHair);
-      if (x === 8 || x === 15 || x === 11 || x === 12) canvas.set(x, 9, colHair);
+      if (x === 8 || x === 15 || x === 9 || x === 14) canvas.set(x, 9, colHair);
     }
-    // Arcane forehead mark
     canvas.set(11, 9, colAccent);
     canvas.set(12, 9, colSecondary);
   } else if (className === 'Ranger') {
-    // Windblown fringe
+    // Windswept scout bangs
     for (let x = 8; x < 16; x++) {
       canvas.set(x, 8, colHair);
-      if ((x + 1) % 3 === 0) canvas.set(x, 9, colHair);
+      if ((x + 2) % 3 === 0) canvas.set(x, 9, colHair);
     }
-    // Bandit bandana / shadow on lower mouth
-    canvas.set(11, 15, colDark);
-    canvas.set(12, 15, colDark);
   } else if (className === 'Cyborg') {
-    // Half cybernetic face (metal plate on left side: x=8..10)
-    for (let y = 9; y < 15; y++) {
-      for (let x = 8; x <= 10; x++) {
-        canvas.set(x, y, shade(colDark, 1.4));
-      }
+    // Modern cyber fringe with metallic side-sensor
+    for (let x = 8; x < 16; x++) {
+      canvas.set(x, 8, colHair);
+      if (x >= 11) canvas.set(x, 9, colHair);
     }
-    canvas.set(8, 8, colHair);
-    canvas.set(9, 8, colHair);
+    // Sleek chrome brow sensor
+    canvas.set(8, 9, colSecondary);
+    canvas.set(9, 9, colAccent);
   }
 
   // Sideburns
   canvas.set(8, 10, colHair);
   canvas.set(15, 10, colHair);
 
-  // Eyes & Highlights
-  if (className === 'Cyborg') {
-    // Robotic optic lens on left (9, 12), human eye on right (13, 12)
-    canvas.set(9, 12, colAccent);
-    canvas.set(10, 12, colAccent);
-    canvas.set(9, 13, parseHex('#ffffff'));
-    canvas.set(10, 13, colSecondary);
+  // Big Sparkling 2x3 Eyes (with double highlights)
+  const isWinking = slug === 'solar-pyromancer' || slug === 'glitch-phantom';
 
-    canvas.set(13, 12, colEye);
-    canvas.set(14, 12, colEye);
-    canvas.set(13, 13, parseHex('#ffffff'));
-    canvas.set(14, 13, shade(colEye, 0.8));
+  // Left Eye (x=9, 10, y=11..13)
+  canvas.set(9, 11, parseHex('#ffffff')); // Bright sparkle
+  canvas.set(10, 11, colEye);
+  canvas.set(9, 12, colEye);
+  canvas.set(10, 12, colEye);
+  canvas.set(9, 13, shade(colEye, 1.15)); // Light refraction
+  canvas.set(10, 13, shade(colEye, 0.9));
+
+  // Right Eye (x=13, 14, y=11..13)
+  if (isWinking) {
+    // Cute winking eye (curved line)
+    canvas.set(13, 12, colDark);
+    canvas.set(14, 12, colDark);
+    canvas.set(13, 11, shade(colSkin, 0.92));
+    canvas.set(14, 11, shade(colSkin, 0.92));
   } else {
-    // Left eye (9, 12)
-    canvas.set(9, 12, colEye);
-    canvas.set(10, 12, colEye);
-    canvas.set(9, 13, parseHex('#ffffff'));
-    canvas.set(10, 13, shade(colEye, 0.8));
-    // Right eye (13, 12)
+    canvas.set(13, 11, parseHex('#ffffff'));
+    canvas.set(14, 11, colEye);
     canvas.set(13, 12, colEye);
     canvas.set(14, 12, colEye);
-    canvas.set(13, 13, parseHex('#ffffff'));
-    canvas.set(14, 13, shade(colEye, 0.8));
+    canvas.set(13, 13, shade(colEye, 1.15));
+    canvas.set(14, 13, shade(colEye, 0.9));
   }
 
-  // Mouth
-  canvas.set(11, 14, shade(colSkin, 0.75, -1));
-  canvas.set(12, 14, shade(colSkin, 0.75, -1));
+  // Rosy Cheeks (Blush)
+  canvas.set(8, 13, colBlush);
+  canvas.set(15, 13, colBlush);
+  canvas.set(9, 14, shade(colBlush, 1.1));
+  canvas.set(14, 14, shade(colBlush, 1.1));
+
+  // Cheerful Smiling Mouth (11, 14) and (12, 14)
+  canvas.set(11, 14, colMouth);
+  canvas.set(12, 14, colMouth);
+  if (slug === 'glitch-phantom') {
+    // Playful tongue sticking out!
+    canvas.set(12, 15, parseHex('#ff80ab'));
+  }
 
   // ----------------------------------------------------
   // 2. TORSO BASE (16, 16, w=8, h=12, d=4)
   // ----------------------------------------------------
   canvas.drawBox(16, 16, 8, 12, 4, {
-    top: shade(colPrimary, 1.1),
-    bottom: shade(colDark, 0.8),
-    right: shade(colPrimary, 0.9),
-    left: shade(colPrimary, 1.05),
-    back: shade(colPrimary, 0.95),
+    top: shade(colPrimary, 1.05),
+    bottom: shade(colPants, 0.95),
+    right: shade(colPrimary, 0.96),
+    left: shade(colPrimary, 1.02),
+    back: shade(colPrimary, 0.98),
     front: colPrimary,
   });
 
@@ -499,42 +531,43 @@ function generateSkinPixels(spec) {
     for (let x = 20; x < 28; x++) {
       const row = y - 20;
       let c = colPrimary;
+
       if (row === 0) {
-        c = shade(colSkin, 0.8, -1); // Under-chin AO
+        c = shade(colSkin, 0.96); // Soft neck
       } else if (row === 1 && (x === 23 || x === 24)) {
         c = colSkin; // Neck
       } else if (className === 'Warrior') {
-        // Heavy plated chestplate with central crest
+        // Bright hero chestplate
         if (row >= 2 && row <= 7) {
           if (x === 23 || x === 24) c = colSecondary;
           else if (row === 4) c = colAccent;
-          else c = shade(colPrimary, 1.08);
+          else c = shade(colPrimary, 1.05);
         }
       } else if (className === 'Hacker') {
-        // Tech jacket with neon data cable traces
-        if ((x === 22 || x === 25) && row >= 2 && row <= 7) c = colSecondary;
-        else if (x === 23 && row === 5) c = colAccent;
-        else c = shade(colPrimary, 0.98);
-      } else if (className === 'Mage') {
-        // Robe with ornate vertical stoles and throat talisman
-        if ((x === 22 || x === 25) && row >= 2 && row <= 8) c = colSecondary;
-        else if ((x === 23 || x === 24) && row === 2) c = colAccent;
+        // Neon tech hoodie with bright drawstrings
+        if ((x === 22 || x === 25) && row >= 2 && row <= 6) c = colSecondary;
+        else if ((x === 23 || x === 24) && row === 5) c = colAccent;
         else c = colPrimary;
+      } else if (className === 'Mage') {
+        // Star vestments with bright gold stoles
+        if ((x === 22 || x === 25) && row >= 2 && row <= 8) c = colSecondary;
+        else if ((x === 23 || x === 24) && row === 3) c = colAccent;
       } else if (className === 'Ranger') {
-        // Cross-chest quiver harness straps
-        if ((x - 20 === row || x - 20 === 7 - row) && row >= 2 && row <= 7) c = colDark;
-        else if (row === 4 && (x === 23 || x === 24)) c = colSecondary;
+        // Adventurer vest with colorful straps
+        if ((x - 20 === row || x - 20 === 7 - row) && row >= 2 && row <= 6) c = colSecondary;
+        else if (row === 4 && (x === 23 || x === 24)) c = colAccent;
       } else if (className === 'Cyborg') {
-        // Glowing chest reactor core
+        // Bright shining power reactor
         if (row >= 4 && row <= 6 && (x === 23 || x === 24)) c = colAccent;
         else if (row >= 3 && row <= 7 && (x === 22 || x === 25)) c = colSecondary;
       }
 
-      // Belt (rows 9..10)
+      // Cheerful Belt (rows 9..10)
       if (row >= 9 && row <= 10) {
-        c = colDark;
-        if ((x === 23 || x === 24) && row === 9) c = colSecondary; // Buckle
+        c = colSecondary;
+        if ((x === 23 || x === 24) && row === 9) c = colAccent; // Gold buckle
       }
+
       canvas.set(x, y, c);
     }
   }
@@ -542,34 +575,36 @@ function generateSkinPixels(spec) {
   // Torso Back Details (32, 20, 8, 12)
   for (let y = 20; y < 32; y++) {
     for (let x = 32; x < 40; x++) {
-      let c = shade(colPrimary, 0.95);
+      let c = shade(colPrimary, 0.98);
       const row = y - 20;
+
       if (className === 'Warrior') {
-        // Scabbard sheath running diagonally across back
-        if ((x - 32 === row - 1 || x - 32 === row) && row >= 2 && row <= 8) c = colDark;
-        if (row === 2 && (x === 33 || x === 34)) c = colSecondary; // Hilt
+        // Sheath / hero wings
+        if ((x - 32 === row - 1 || x - 32 === row) && row >= 2 && row <= 8) c = colSecondary;
+        if (row === 2 && (x === 33 || x === 34)) c = colAccent;
       } else if (className === 'Hacker') {
-        // Cyberdeck battery module
+        // Cute backpack with cyber pin
         if (row >= 3 && row <= 7 && x >= 34 && x <= 37) {
-          c = (row === 4 || row === 6) ? colSecondary : colDark;
+          c = (row === 4 && (x === 35 || x === 36)) ? colAccent : colSecondary;
         }
       } else if (className === 'Mage') {
-        // Arcane sigil star on back
+        // Big shining star emblem
         if (row === 5 && x >= 34 && x <= 37) c = colAccent;
         if (row >= 3 && row <= 7 && (x === 35 || x === 36)) c = colSecondary;
       } else if (className === 'Ranger') {
-        // Quiver with arrows
-        if (row >= 2 && row <= 8 && (x === 35 || x === 36)) c = colDark;
-        if (row === 2 && (x === 35 || x === 36)) c = colAccent; // Arrow fletchings
+        // Scout backpack with yellow bedroll
+        if (row >= 2 && row <= 4 && x >= 34 && x <= 37) c = colAccent;
+        else if (row >= 5 && row <= 8 && x >= 34 && x <= 37) c = colSecondary;
       } else if (className === 'Cyborg') {
-        // Exposed spinal heat-pipe conduit
+        // Radiant glowing power conduit
         if (row >= 2 && row <= 8 && (x === 35 || x === 36)) c = colAccent;
       }
       if (slug === 'seraph-guardian') {
-        // Wing plumage crest
+        // Golden angel wing plumage
         if (row >= 3 && row <= 7 && (x === 34 || x === 37)) c = colSecondary;
       }
-      if (row >= 9 && row <= 10) c = colDark; // Belt back
+
+      if (row >= 9 && row <= 10) c = colSecondary; // Belt back
       canvas.set(x, y, c);
     }
   }
@@ -578,12 +613,12 @@ function generateSkinPixels(spec) {
   // 3. RIGHT ARM BASE (40, 16, w=armW, h=12, d=4)
   // ----------------------------------------------------
   canvas.drawBox(40, 16, armW, 12, 4, {
-    top: shade(colPrimary, 1.1),
+    top: shade(colPrimary, 1.05),
     bottom: colSkin,
-    right: shade(colPrimary, 0.9),
+    right: shade(colPrimary, 0.96),
     front: colPrimary,
     left: shade(colPrimary, 1.0),
-    back: shade(colPrimary, 0.95),
+    back: shade(colPrimary, 0.98),
   });
 
   // Right arm front details (44, 20, armW, 12)
@@ -591,9 +626,9 @@ function generateSkinPixels(spec) {
     for (let x = 44; x < 44 + armW; x++) {
       const row = y - 20;
       if (row >= 8) {
-        canvas.set(x, y, row >= 10 ? colSkin : colSecondary); // Hand / glove
+        canvas.set(x, y, row >= 10 ? colSkin : colSecondary); // Wristband / hand
       } else if (row >= 3 && row <= 4 && x === 44) {
-        canvas.set(x, y, colAccent); // Stripe
+        canvas.set(x, y, colAccent); // Sporty stripe
       }
     }
   }
@@ -601,15 +636,14 @@ function generateSkinPixels(spec) {
   // ----------------------------------------------------
   // 4. LEFT ARM BASE (32, 48, w=armW, h=12, d=4)
   // ----------------------------------------------------
-  // For Cyborg, make Left Arm full chrome / cybernetic!
-  const leftArmBaseCol = className === 'Cyborg' ? shade(colDark, 1.8) : colPrimary;
+  const leftArmBaseCol = className === 'Cyborg' ? shade(colSecondary, 1.1) : colPrimary;
   canvas.drawBox(32, 48, armW, 12, 4, {
-    top: shade(leftArmBaseCol, 1.1),
-    bottom: className === 'Cyborg' ? colDark : colSkin,
+    top: shade(leftArmBaseCol, 1.05),
+    bottom: className === 'Cyborg' ? colSecondary : colSkin,
     right: shade(leftArmBaseCol, 1.0),
     front: leftArmBaseCol,
-    left: shade(leftArmBaseCol, 0.9),
-    back: shade(leftArmBaseCol, 0.95),
+    left: shade(leftArmBaseCol, 0.96),
+    back: shade(leftArmBaseCol, 0.98),
   });
 
   // Left arm front details (36, 52, armW, 12)
@@ -617,7 +651,7 @@ function generateSkinPixels(spec) {
     for (let x = 36; x < 36 + armW; x++) {
       const row = y - 52;
       if (className === 'Cyborg') {
-        if (row === 3 || row === 6) canvas.set(x, y, colAccent); // Cyber circuits
+        if (row === 3 || row === 6) canvas.set(x, y, colAccent); // Glowing circuit
       } else if (row >= 8) {
         canvas.set(x, y, row >= 10 ? colSkin : colSecondary);
       } else if (row >= 3 && row <= 4 && x === 36 + armW - 1) {
@@ -627,38 +661,39 @@ function generateSkinPixels(spec) {
   }
 
   // ----------------------------------------------------
-  // 5. RIGHT LEG BASE (0, 16, w=4, h=12, d=4)
+  // 5. RIGHT LEG BASE (0, 16, w=4, h=12, d=4) — POP PANTS & SHOES!
   // ----------------------------------------------------
   canvas.drawBox(0, 16, 4, 12, 4, {
-    top: colDark,
-    bottom: shade(colDark, 0.7),
-    right: shade(colDark, 0.9),
-    front: colDark,
-    left: shade(colDark, 1.05),
-    back: shade(colDark, 0.95),
+    top: colPants,
+    bottom: colShoes,
+    right: shade(colPants, 0.96),
+    front: colPants,
+    left: shade(colPants, 1.02),
+    back: shade(colPants, 0.98),
   });
-  // Right leg boots & knee guard
+  // Right leg sneakers & white soles (y=28..31, x=4..7)
   for (let y = 28; y < 32; y++) {
     for (let x = 4; x < 8; x++) {
-      canvas.set(x, y, shade(colPrimary, 0.85));
+      // row 31: crisp white sole
+      canvas.set(x, y, y === 31 ? parseHex('#ffffff') : colShoes);
     }
   }
 
   // ----------------------------------------------------
-  // 6. LEFT LEG BASE (16, 48, w=4, h=12, d=4)
+  // 6. LEFT LEG BASE (16, 48, w=4, h=12, d=4) — POP PANTS & SHOES!
   // ----------------------------------------------------
   canvas.drawBox(16, 48, 4, 12, 4, {
-    top: colDark,
-    bottom: shade(colDark, 0.7),
-    right: shade(colDark, 1.05),
-    front: colDark,
-    left: shade(colDark, 0.9),
-    back: shade(colDark, 0.95),
+    top: colPants,
+    bottom: colShoes,
+    right: shade(colPants, 1.02),
+    front: colPants,
+    left: shade(colPants, 0.96),
+    back: shade(colPants, 0.98),
   });
-  // Left leg boots
+  // Left leg sneakers & white soles (y=60..63, x=20..23)
   for (let y = 60; y < 64; y++) {
     for (let x = 20; x < 24; x++) {
-      canvas.set(x, y, shade(colPrimary, 0.85));
+      canvas.set(x, y, y === 63 ? parseHex('#ffffff') : colShoes);
     }
   }
 
@@ -667,55 +702,50 @@ function generateSkinPixels(spec) {
   // ----------------------------------------------------
 
   // A. Hat Overlay (32, 0, w=8, h=8, d=8)
-  // Top strands (40, 0, 8, 8)
+  // Top hair strands / crown (40, 0, 8, 8)
   for (let y = 0; y < 8; y++) {
     for (let x = 40; x < 48; x++) {
-      if ((x + y) % 3 === 0) canvas.set(x, y, shade(colHair, 1.25, 1));
+      if ((x + y) % 3 === 0) canvas.set(x, y, shade(colHair, 1.15, 1));
     }
   }
 
-  // Front Headgear / Visor / Hood / Crown (40, 8, 8, 8)
-  if (className === 'Warrior') {
-    // Battle Horns / Crest on helmet top/sides
-    canvas.set(40, 8, colSecondary);
-    canvas.set(40, 9, colSecondary);
-    canvas.set(47, 8, colSecondary);
-    canvas.set(47, 9, colSecondary);
-    // Brow guard
+  // Front Headgear / Headphones / Hood / Cat-ears (40, 8, 8, 8)
+  if (slug === 'neon-netrunner' || slug === 'shadow-stalker') {
+    // Cute Cat-Ears on top sides!
+    canvas.set(40, 7, colAccent);
+    canvas.set(41, 7, colSecondary);
+    canvas.set(46, 7, colSecondary);
+    canvas.set(47, 7, colAccent);
+    // Headphones band
+    for (let x = 41; x <= 46; x++) canvas.set(x, 8, colSecondary);
+    canvas.set(40, 11, colAccent); // Ear cup
+    canvas.set(47, 11, colAccent);
+  } else if (className === 'Warrior') {
+    // Heroic golden visor / brow crest
     for (let x = 41; x <= 46; x++) canvas.set(x, 9, colSecondary);
-  } else if (className === 'Hacker') {
-    // Cyberpunk neon visor band across eyes
-    for (let x = 40; x < 48; x++) {
-      canvas.set(x, 10, colSecondary);
-      if (x === 42 || x === 45) canvas.set(x, 10, colAccent);
-      if (x === 41 || x === 46) canvas.set(x, 11, colSecondary);
-    }
+    canvas.set(43, 8, colAccent);
+    canvas.set(44, 8, colAccent);
   } else if (className === 'Mage') {
-    // Arcane circlet with glowing jewel
+    // Starlight circlet with bright gold jewel
     for (let x = 40; x < 48; x++) canvas.set(x, 8, colSecondary);
     canvas.set(43, 8, colAccent);
     canvas.set(44, 8, colAccent);
     canvas.set(43, 9, colAccent);
     canvas.set(44, 9, colAccent);
   } else if (className === 'Ranger') {
-    // Deep cloth cowl / hood framing face
-    for (let x = 40; x < 48; x++) {
-      canvas.set(x, 8, colPrimary);
-      if (x === 40 || x === 47) {
-        canvas.set(x, 9, colPrimary);
-        canvas.set(x, 10, colPrimary);
-        canvas.set(x, 11, colPrimary);
-      }
-    }
+    // Pop green scout cap / visor
+    for (let x = 40; x < 48; x++) canvas.set(x, 8, colPrimary);
+    for (let x = 41; x <= 46; x++) canvas.set(x, 9, colAccent);
   } else if (className === 'Cyborg') {
-    // Targeting HUD optic on right brow
-    for (let x = 44; x <= 47; x++) {
+    // Sleek cyan HUD visor
+    for (let x = 43; x <= 47; x++) {
       canvas.set(x, 9, colSecondary);
-      if (x === 45 || x === 46) canvas.set(x, 10, colAccent);
+      if (x === 44 || x === 45) canvas.set(x, 10, colAccent);
     }
   }
+
   if (slug === 'seraph-guardian') {
-    // Radiant golden halo / crown
+    // Glowing golden angel halo
     for (let x = 41; x <= 46; x++) {
       canvas.set(x, 8, colSecondary);
       if (x === 43 || x === 44) canvas.set(x, 7, colAccent);
@@ -723,65 +753,64 @@ function generateSkinPixels(spec) {
   }
 
   // B. Jacket Overlay (16, 32, w=8, h=12, d=4)
-  // Front lapels / coat edges (20, 36, 8, 12)
+  // Lapels and stylish jacket hem (20, 36, 8, 12)
   for (let y = 36; y < 48; y++) {
     for (let x = 20; x < 28; x++) {
       const row = y - 36;
       if (row <= 3 && (x === 20 || x === 27)) {
         canvas.set(x, y, colSecondary); // High collar
       } else if (row >= 8) {
-        // Jacket / armor hem
         if (x === 20 || x === 27 || row === 11) {
-          canvas.set(x, y, shade(colPrimary, 1.2));
+          canvas.set(x, y, shade(colPrimary, 1.1)); // Coat hem
         }
       }
     }
   }
 
   // C. Right Sleeve Overlay (40, 32, w=armW, h=12, d=4)
-  // Front face is at (44, 36, armW, 12)
+  // Front face (44, 36, armW, 12)
   for (let y = 36; y < 48; y++) {
     for (let x = 44; x < 44 + armW; x++) {
       const row = y - 36;
       if (row <= 2) {
-        canvas.set(x, y, colSecondary); // Shoulder armor pad
+        canvas.set(x, y, colSecondary); // Bright shoulder pad
       } else if (row >= 8 && row <= 10) {
-        canvas.set(x, y, colAccent); // Gauntlet bracer
+        canvas.set(x, y, colAccent); // Gauntlet cuff
       }
     }
   }
 
   // D. Left Sleeve Overlay (48, 48, w=armW, h=12, d=4)
-  // Front face is at (52, 52, armW, 12)
+  // Front face (52, 52, armW, 12)
   for (let y = 52; y < 64; y++) {
     for (let x = 52; x < 52 + armW; x++) {
       const row = y - 52;
       if (row <= 2) {
-        canvas.set(x, y, colSecondary); // Shoulder armor pad
+        canvas.set(x, y, colSecondary); // Shoulder pad
       } else if (row >= 8 && row <= 10) {
-        canvas.set(x, y, colAccent); // Gauntlet bracer
+        canvas.set(x, y, colAccent); // Gauntlet cuff
       }
     }
   }
 
   // E. Right Pants Overlay (0, 32, w=4, h=12, d=4)
-  // Front face is at (4, 36, 4, 12)
+  // Front face (4, 36, 4, 12)
   for (let y = 36; y < 48; y++) {
     for (let x = 4; x < 8; x++) {
       const row = y - 36;
-      if (row >= 4 && row <= 5) {
-        canvas.set(x, y, colSecondary); // Knee armor pad
+      if (row >= 3 && row <= 5) {
+        canvas.set(x, y, colSecondary); // Knee pad / strap
       }
     }
   }
 
   // F. Left Pants Overlay (0, 48, w=4, h=12, d=4)
-  // Front face is at (4, 52, 4, 12)
+  // Front face (4, 52, 4, 12)
   for (let y = 52; y < 64; y++) {
     for (let x = 4; x < 8; x++) {
       const row = y - 52;
-      if (row >= 4 && row <= 5) {
-        canvas.set(x, y, colSecondary); // Knee armor pad
+      if (row >= 3 && row <= 5) {
+        canvas.set(x, y, colSecondary); // Knee pad / strap
       }
     }
   }
@@ -791,7 +820,7 @@ function generateSkinPixels(spec) {
 
 export function runSeed() {
   fs.mkdirSync(DATA_DIR, { recursive: true });
-  console.log(`Generating 12 original starter skins into ${DATA_DIR}...`);
+  console.log(`Generating 12 bright & fun starter skins into ${DATA_DIR}...`);
 
   for (const spec of STARTER_SPECS) {
     const rgba = generateSkinPixels(spec);

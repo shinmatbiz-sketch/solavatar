@@ -128,7 +128,7 @@ export function ArenaFallback2D({
   };
 
   return (
-    <div className="relative w-full h-[360px] sm:h-[420px] bg-[#0b0e1d] overflow-hidden flex flex-col justify-end items-center select-none border-2 border-line">
+    <div className="relative w-full h-[360px] sm:h-[420px] bg-gradient-to-b from-[#181e44] to-[#252f6b] overflow-hidden flex flex-col justify-end items-center select-none border-2 border-line">
       {/* 2D Fallback badge */}
       <div className="absolute top-3 left-3 z-20 flex items-center gap-1.5 px-2 py-1 bg-surface/80 border border-line text-[10px] text-muted font-arcade">
         <span className="inline-block w-2 h-2 rounded-full bg-accent" />
@@ -140,19 +140,19 @@ export function ArenaFallback2D({
         className="absolute inset-0 pointer-events-none opacity-25"
         style={{
           backgroundImage: `
-            linear-gradient(to right, #2b3157 1px, transparent 1px),
-            linear-gradient(to bottom, #2b3157 1px, transparent 1px)
+            linear-gradient(to right, #3d4985 1px, transparent 1px),
+            linear-gradient(to bottom, #3d4985 1px, transparent 1px)
           `,
           backgroundSize: '24px 24px',
         }}
       />
 
       {/* Neon Stage Glow Horizon */}
-      <div className="absolute bottom-12 inset-x-0 h-28 bg-gradient-to-t from-accent/15 via-transparent to-transparent pointer-events-none" />
+      <div className="absolute bottom-12 inset-x-0 h-28 bg-gradient-to-t from-accent/20 via-transparent to-transparent pointer-events-none" />
 
       {/* Central Arena Ring Decal */}
-      <div className="absolute bottom-6 w-72 sm:w-96 h-12 rounded-[50%] border-2 border-accent/40 shadow-[0_0_20px_rgba(98,230,168,0.2)] bg-[#141830]/60 pointer-events-none flex items-center justify-center">
-        <span className="text-[10px] tracking-[0.4em] text-accent/50 font-arcade">
+      <div className="absolute bottom-6 w-72 sm:w-96 h-12 rounded-[50%] border-2 border-accent/60 shadow-[0_0_24px_rgba(98,230,168,0.35)] bg-[#1e264f]/70 pointer-events-none flex items-center justify-center">
+        <span className="text-[10px] tracking-[0.4em] text-accent/80 font-arcade">
           NEO-CRT ARENA
         </span>
       </div>

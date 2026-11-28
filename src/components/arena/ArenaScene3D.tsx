@@ -128,8 +128,8 @@ export function ArenaScene3D({
 
     // 2. Scene, Camera, Renderer (with try/catch WebGL protection)
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0b0e1d);
-    scene.fog = new THREE.FogExp2(0x0b0e1d, 0.035);
+    scene.background = new THREE.Color(0x181e42);
+    scene.fog = new THREE.FogExp2(0x242d5e, 0.015);
 
     const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
     camera.position.set(0, 3.2, 8.5);
@@ -150,6 +150,7 @@ export function ArenaScene3D({
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.35;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -160,16 +161,20 @@ export function ArenaScene3D({
     const sceneGeometries: THREE.BufferGeometry[] = [];
     const sceneMaterials: THREE.Material[] = [];
 
-    // 3. Lighting
-    const ambientLight = new THREE.AmbientLight(0x2b3157, 1.4);
-    scene.add(ambientLight);
+    // 3. Bright & Pop Lighting (Daylight Hemi + Warm Key + Sky Fill + Rim)
+    const hemiLight = new THREE.HemisphereLight(0xfff9ee, 0x7a8be0, 1.9);
+    scene.add(hemiLight);
 
-    const keyLight = new THREE.DirectionalLight(0xffffff, 1.6);
+    const keyLight = new THREE.DirectionalLight(0xfffaf0, 1.8);
     keyLight.position.set(4, 10, 6);
     keyLight.castShadow = true;
     keyLight.shadow.mapSize.width = 1024;
     keyLight.shadow.mapSize.height = 1024;
     scene.add(keyLight);
+
+    const fillLight = new THREE.DirectionalLight(0x9be7ff, 0.9);
+    fillLight.position.set(-5, 5, 4);
+    scene.add(fillLight);
 
     // Rim lights linked to fighter attribute accent colors (SPEC.md §3)
     const p1AccentColor = new THREE.Color(p1.colors.accent);
@@ -184,7 +189,7 @@ export function ArenaScene3D({
 
     // 4. Stage Components
     // Neon Grid Floor
-    const grid = new THREE.GridHelper(32, 32, 0x62e6a8, 0x1b2140);
+    const grid = new THREE.GridHelper(32, 32, 0x62e6a8, 0x3d4985);
     grid.position.y = -0.01;
     scene.add(grid);
 
@@ -192,9 +197,9 @@ export function ArenaScene3D({
     const platformGeo = new THREE.CylinderGeometry(7.2, 7.5, 0.2, 8);
     sceneGeometries.push(platformGeo);
     const platformMat = new THREE.MeshStandardMaterial({
-      color: 0x121730,
-      roughness: 0.7,
-      metalness: 0.2,
+      color: 0xdce4ff,
+      roughness: 0.3,
+      metalness: 0.1,
     });
     sceneMaterials.push(platformMat);
     const platform = new THREE.Mesh(platformGeo, platformMat);
