@@ -65,7 +65,7 @@ export function Navbar() {
 
   const homeHref = connectedAddress ? `/w/${connectedAddress}` : '/';
   const homeActive = pathname === '/' || pathname.startsWith('/w/');
-  const playgroundActive = pathname === '/avatar';
+  const playgroundActive = pathname.startsWith('/playground');
 
   return (
     <nav className="sticky top-0 z-40 h-[var(--nav-h)] flex items-center justify-between px-4 sm:px-6 bg-[rgba(11,14,29,0.72)] backdrop-blur-md border-b-2 border-line/80">
@@ -92,12 +92,14 @@ export function Navbar() {
             </Link>
           </li>
           <li>
-            <span
-              className="nav-link cursor-default select-none"
+            <Link
+              href="/playground"
+              aria-current={playgroundActive ? 'page' : undefined}
+              className={`nav-link ${playgroundActive ? 'nav-link--active' : ''}`}
             >
+              {playgroundActive && <span aria-hidden="true">▸ </span>}
               プレイグラウンド
-              <span className="rarity-badge rarity-badge--common ml-2 text-[8px]">SOON</span>
-            </span>
+            </Link>
           </li>
         </ul>
       </div>

@@ -626,7 +626,9 @@ input.pixel-input:focus-visible {
   }
 
   .pixel-glass-card--link,
-  .pixel-btn {
+  .pixel-btn,
+  .arena-hp-bar,
+  .arena-hp-trail {
     transition: none !important;
   }
 
@@ -650,5 +652,13 @@ input.pixel-input:focus-visible {
     0 0 0 5px rgba(98, 230, 168, 0.2),
     0 0 20px rgba(98, 230, 168, 0.15);
   border-color: var(--accent-dim);
+}
+
+/* ─── 3D VS Arena Utilities ─── */
+.arena-hp-bar {
+  transition: width 0.15s ease-out;
+}
+.arena-hp-trail {
+  transition: width 0.5s cubic-bezier(0.25, 1, 0.5, 1);
 }
 

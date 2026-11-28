@@ -94,6 +94,12 @@ export default async function WalletPage({ params }: Props) {
             primaryStat={stats.primaryStat}
           />
           <MintButton address={decoded} demoMode={demoLabel !== null} />
+          <Link
+            href={`/playground?p1=${encodeURIComponent(decoded)}`}
+            className="pixel-btn py-3 px-4 text-center text-xs sm:text-sm tracking-wider font-arcade flex items-center justify-center gap-2 shadow-[0_0_16px_rgba(98,230,168,0.25)]"
+          >
+            <span>⚔️</span> このアバターで対戦する
+          </Link>
         </aside>
 
         {/* Right Column: Stats & Chronicles */}

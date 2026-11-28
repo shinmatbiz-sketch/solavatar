@@ -18,11 +18,11 @@ export function BottomNav() {
       active: pathname === '/' || pathname.startsWith('/w/'),
     },
     {
-      href: '/avatar',
-      icon: '▣',
+      href: '/playground',
+      icon: '⚔️',
       label: 'プレイグラウンド',
-      active: pathname === '/avatar',
-      disabled: true,
+      active: pathname.startsWith('/playground'),
+      disabled: false,
     },
   ];
 
