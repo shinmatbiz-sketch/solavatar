@@ -157,6 +157,23 @@ export function ArenaFallback2D({
         </span>
       </div>
 
+      {/* Special Skill Cut-in Banner */}
+      {activeEvent?.actionType === 'skill' && (
+        <div className="absolute top-12 inset-x-0 z-30 flex justify-center pointer-events-none animate-bounce">
+          <div
+            className="px-4 py-1.5 bg-[#0b0e1d]/90 border-2 font-arcade text-xs sm:text-sm tracking-wider flex items-center gap-2 shadow-[0_0_20px_rgba(255,196,107,0.6)]"
+            style={{
+              borderColor: activeEvent.attacker === 'p1' ? p1.colors.accent : p2.colors.accent,
+              color: activeEvent.attacker === 'p1' ? p1.colors.accent : p2.colors.accent,
+            }}
+          >
+            <span className="text-amber">⚡ SPECIAL SKILL</span>
+            <span className="text-line">|</span>
+            <span className="text-ink font-bold">{activeEvent.skillName ?? '必殺技'}</span>
+          </div>
+        </div>
+      )}
+
       {/* Fighters Container */}
       <div className="relative z-10 w-full max-w-2xl px-6 sm:px-16 flex justify-between items-end pb-8">
         {/* P1 Fighter */}

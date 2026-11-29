@@ -15,8 +15,10 @@ interface ArenaHudProps {
   isPlaying: boolean;
   speed: BattleSpeed;
   isFinished: boolean;
+  soundEnabled: boolean;
   onTogglePlay: () => void;
   onToggleSpeed: () => void;
+  onToggleSound: () => void;
   onSkip: () => void;
   onReplay: () => void;
 }
@@ -34,8 +36,10 @@ export function ArenaHud({
   isPlaying,
   speed,
   isFinished,
+  soundEnabled,
   onTogglePlay,
   onToggleSpeed,
+  onToggleSound,
   onSkip,
   onReplay,
 }: ArenaHudProps) {
@@ -243,6 +247,20 @@ export function ArenaHud({
             title="再生速度を切り替えます"
           >
             SPEED: {speed}x
+          </button>
+
+          <button
+            type="button"
+            onClick={onToggleSound}
+            aria-pressed={soundEnabled}
+            className={`pixel-btn px-3 py-1.5 text-xs flex items-center gap-1.5 font-arcade transition-colors ${
+              soundEnabled
+                ? 'bg-accent text-bg border-accent font-bold shadow-[0_0_8px_rgba(98,230,168,0.4)]'
+                : 'pixel-btn--ghost text-muted'
+            }`}
+            title="8-bit 効果音を切り替えます (既定: OFF)"
+          >
+            {soundEnabled ? '🔊 SE: ON' : '🔇 SE: OFF'}
           </button>
         </div>
 

@@ -24,3 +24,8 @@
   - done: 案 1（アバター＆ステージ集中ブライト化）として、スターター 12 種の明朗パレット＆アニメ調キラキラ瞳・笑顔/ウインク・ストリート衣装刷新（平均輝度 62.8→181.9・黒潰れ 0%）、`composer.ts` の最低明度フロア（L>=68）＆彩度リフト＆Stage 6 シャンパンゴールド光輝化、3D 昼光 `HemisphereLight`＋パステル空グラデ背景＋サイバーホワイト台座＋クリックジャンプ演出、2D キャンディポップ配色＋水玉＋まばたき＆星パーティクル、および CRT 走査線/ビネット軽減を実装し、自動検証（vitest 16 files / 128 tests / tsc / eslint / build / ingest 冪等性）・実機 E2E 5 画面検証・Reviewer APPROVE を完了した。
   - broken: 致命的な不具合なし（保護対象の `src/app/page.tsx`・`docs/**`・`src/lib/skin/data.ts`、および既存 `src/app/layout.tsx` の ESLint font 警告 2 件は未変更保持）。
   - next: `cd d:\Dev\solavatar && npm run dev` で `/w/demo:{newbie,degen,ancient}` の 2D キャンディポップ＆3D クリックジャンプ、および `/playground/demo:degen/demo:og` の昼光 3D アリーナを確認する。
+
+- [Phase 4: v2-1 Elemental 3D Skill VFX & Web Audio 8-bit SE]
+  - done: 追加 npm 依存・外部音声ファイルゼロで Web Audio API 純 TS 8-bit SE エンジン（`soundEngine.ts`・デフォルト OFF `🔇 SE: OFF` トグル・遅延 `AudioContext` 生成・SSR 安全・5 単体テスト）と Three.js 6 属性固有 3D 必殺演出（`elementalVfx.ts`：Cyber/Void/Inferno/Solana/Glitch/Angel＋NEO-CRT 調 `⚡ SPECIAL SKILL` カットインバナー・完全 `dispose()`）を実装し、自動検証（vitest 17 files / 133 tests / tsc / eslint / build）・ブラウザ実機 E2E 5 画面検証・Reviewer APPROVE を完了した。
+  - broken: 致命的な不具合なし（保護対象の `src/app/page.tsx`・`docs/**`・`src/lib/battle.ts`、および既存 `src/app/layout.tsx` の ESLint font 警告 2 件は未変更保持）。
+  - next: `cd d:\Dev\solavatar && npm run dev` で `/playground/demo:degen/demo:og` を開き、`🔊 SE: ON` 切替と 6 属性 3D 必殺演出＆カットインバナーを体験する（次候補: v2 ② トーナメント・ブラケットモード / ③ リプレイカード画像DL）。

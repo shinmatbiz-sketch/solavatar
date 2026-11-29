@@ -1,10 +1,11 @@
 'use client';
 
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import type { BattlePayload, CameraMode, BattleSpeed } from './types';
 import { ArenaScene3D } from './ArenaScene3D';
 import { ArenaHud } from './ArenaHud';
 import { BattleResultPanel } from './BattleResultPanel';
+import { createSoundEngine, type SoundEngine } from './soundEngine';
 
 interface ArenaBattleClientProps {
   payload: BattlePayload;
@@ -18,6 +19,19 @@ export function ArenaBattleClient({ payload }: ArenaBattleClientProps) {
   const [isPlaying, setIsPlaying] = useState(true);
   const [speed, setSpeed] = useState<BattleSpeed>(1);
   const [cameraMode, setCameraMode] = useState<CameraMode>('vs');
+  const [soundEnabled, setSoundEnabled] = useState(false);
+
+  const soundEngineRef = useRef<SoundEngine | null>(null);
+  const hasPlayedVictoryRef = useRef(false);
+
+  // Initialize SoundEngine on mount & cleanup on unmount
+  useEffect(() => {
+    soundEngineRef.current = createSoundEngine(false);
+    return () => {
+      soundEngineRef.current?.dispose();
+      soundEngineRef.current = null;
+    };
+  }, []);
 
   const isFinished = stepIndex >= events.length - 1;
 
@@ -48,21 +62,80 @@ export function ArenaBattleClient({ payload }: ArenaBattleClientProps) {
     };
   }, [p1.derived.maxHp, p2.derived.maxHp, events, stepIndex]);
 
-  // Step advancement timer (stops automatically when isFinished)
+  // Trigger Sound Effects on battle step event changes
+  useEffect(() => {
+    if (!activeEvent || !soundEngineRef.current || !soundEnabled) return;
+    const engine = soundEngineRef.current;
+
+    const { attacker, actionType, isCrit, isEvaded } = activeEvent;
+    const attackerFighter = attacker === 'p1' ? p1 : p2;
+
+    // 1. Attack / Skill execution sound (Immediate)
+    if (actionType === 'skill') {
+      engine.playSkill(attackerFighter.element);
+    } else {
+      engine.playAttack();
+    }
+
+    // 2. Hit / Evade impact sound (Synced with attack hit timing: ~200ms)
+    const hitDelay = speed === 1 ? 220 : 120;
+    const hitTimer = setTimeout(() => {
+      if (!soundEngineRef.current || !soundEnabled) return;
+      if (isEvaded) {
+        soundEngineRef.current.playEvade();
+      } else {
+        soundEngineRef.current.playHit(isCrit);
+      }
+    }, hitDelay);
+
+    return () => clearTimeout(hitTimer);
+  }, [activeEvent, soundEnabled, speed, p1, p2]);
+
+  // Play victory fanfare once when battle concludes
+  useEffect(() => {
+    if (isFinished && soundEnabled && !hasPlayedVictoryRef.current && soundEngineRef.current) {
+      hasPlayedVictoryRef.current = true;
+      const fanfareDelay = speed === 1 ? 400 : 250;
+      const victoryTimer = setTimeout(() => {
+        soundEngineRef.current?.playVictory();
+      }, fanfareDelay);
+      return () => clearTimeout(victoryTimer);
+    }
+  }, [isFinished, soundEnabled, speed]);
+
+  // Step advancement timer (stops automatically when isFinished, with skill pause)
   useEffect(() => {
     if (!isPlaying || isFinished) return;
 
-    const delay = speed === 1 ? 1400 : 700;
+    // Special skill steps get extra dramatic pause (1900ms / 950ms)
+    const isSpecial = activeEvent?.actionType === 'skill';
+    const baseDelay = speed === 1 ? (isSpecial ? 1900 : 1400) : (isSpecial ? 950 : 700);
+
     const timer = setTimeout(() => {
       setStepIndex((prev) => prev + 1);
-    }, delay);
+    }, baseDelay);
 
     return () => clearTimeout(timer);
-  }, [isPlaying, isFinished, speed, stepIndex]);
+  }, [isPlaying, isFinished, speed, stepIndex, activeEvent]);
 
   // Actions
+  const handleToggleSound = useCallback(() => {
+    setSoundEnabled((prev) => {
+      const next = !prev;
+      if (soundEngineRef.current) {
+        soundEngineRef.current.unlock();
+        soundEngineRef.current.setEnabled(next);
+        if (next) {
+          soundEngineRef.current.playToggleOn();
+        }
+      }
+      return next;
+    });
+  }, []);
+
   const handleTogglePlay = useCallback(() => {
     if (isFinished) {
+      hasPlayedVictoryRef.current = false;
       setStepIndex(0);
       setIsPlaying(true);
     } else {
@@ -80,6 +153,7 @@ export function ArenaBattleClient({ payload }: ArenaBattleClientProps) {
   }, [events.length]);
 
   const handleReplay = useCallback(() => {
+    hasPlayedVictoryRef.current = false;
     setStepIndex(-1);
     setIsPlaying(true);
   }, []);
@@ -100,8 +174,10 @@ export function ArenaBattleClient({ payload }: ArenaBattleClientProps) {
         isPlaying={isPlaying && !isFinished}
         speed={speed}
         isFinished={isFinished}
+        soundEnabled={soundEnabled}
         onTogglePlay={handleTogglePlay}
         onToggleSpeed={handleToggleSpeed}
+        onToggleSound={handleToggleSound}
         onSkip={handleSkip}
         onReplay={handleReplay}
       />

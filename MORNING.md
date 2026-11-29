@@ -47,21 +47,24 @@ cd d:\Dev\solavatar && npm run dev
   - **スターター 12 種の明朗パレット＆表情刷新 (`scripts/generate-starter-skins.mjs`, `data/skins/v1/`, `src/lib/skin/composer.ts`)**: 黒ベタを追放し、全 12 種の総合平均輝度を **62.8 → 181.9**（黒潰れ $L<35$ 比率 **0.0%**）へ刷新。アニメ調キラキラ瞳・笑顔／ウインク／頬チーク・ポップなストリート衣装や小物を描き込み、`composer.ts` に最低明度フロア（$L \ge 68$）・彩度 +12% リフト・Stage 6 シャンパンゴールド（`#fde68a`）光輝化を追加（既存メタデータ・バトル決定論スナップショット完全非破壊）。
   - **3D 昼光ライティング＆ポップステージ＆クリックジャンプ (`AvatarViewer3D.tsx`, `ArenaScene3D.tsx`, `VoxelAvatarBuilder.ts`)**: 昼光 `HemisphereLight`＋暖色キー＋スカイフィル＋`toneMappingExposure = 1.35`・パステル空グラデーション背景（`bgTexture.dispose()` 含む全リソース解放完備）・艶やかなサイバーホワイト台座／明るいアリーナ床・クリック／タップで跳ねて星スパークルが弾けるジャンプリアクション（`prefers-reduced-motion` 配慮）を実装。
   - **2D キャンディポップ演出＆CRT 暗幕軽減 (`avatarCanvas.ts`, `ArenaFallback2D.tsx`, `AvatarDisplay.tsx`, `ArenaSelectClient.tsx`, `globals.css`)**: 明るいキャンディ属性グラデ＋水玉ドット＋まばたき＆弾むバウンス＆星パーティクル（`downloadAvatarPng` は開眼固定）、CRT 走査線（`0.14→0.06`）＆ビネット暗幕（`0.55→0.10`）の大幅軽減、および `text-ink` 視認性修正を実施。
+- **Phase 4: v2 第 1 弾 — 属性別 3D 必殺演出（6 種）＋ Web Audio 8-bit SE (`src/components/arena/**`)**
+  - **Web Audio 8-bit プロシージャル SE (`soundEngine.ts`, `soundEngine.test.ts`, `ArenaHud.tsx`, `ArenaBattleClient.tsx`)**: 外部音声ファイル・追加 npm 依存ゼロ。初期状態は安全にデフォルト OFF（`🔇 SE: OFF` / `aria-pressed` 対応）、ユーザーが ON にした時点で初めて `AudioContext` を遅延生成・`resume()` する Autoplay 安全設計（SSR 完全 no-op、アンマウント時 `AudioContext.close()`）。攻撃／打撃／会心／回避／6 属性固有必殺ジングル／勝利ファンファーレを実装。
+  - **6 属性固有 3D 必殺 VFX ＆ カットインバナー (`elementalVfx.ts`, `ArenaScene3D.tsx`, `ArenaFallback2D.tsx`)**: `cyber`（ツインシアンレーザー＋回転ワイヤーフレーム格子ケージ＋破片）、`void`（重力コア球＋逆回転マゼンタ二重降着円盤＋爆発）、`inferno`（二重紅蓮火柱＋炎リング＋火の粉）、`solana`（ミント＆パープル電撃ボルト＋帯電床リング）、`glitch`（RGB クロスカット面＋分裂ボクセル片）、`angel`（白金の光の裁き柱＋3 重拡大黄金ヘイロー＋黄金羽根）を Three.js プロシージャル描画で実装（全 geometry / material 追跡・終了時＆アンマウント時 100% `dispose()`）。3D・2D フォールバック双方に NEO-CRT 調 `⚡ SPECIAL SKILL` カットインバナーを表示。
 
 ### 検証・テスト通過実測値
 | 検証項目 | 実測結果 |
 | --- | --- |
 | `npm run skins:ingest` | **12 skins 正常生成・再実行差分ゼロ（100% 冪等）** |
-| `npx vitest run` | **16 files / 128 tests PASS**（`pngCodec.test.ts`・`composer.test.ts`・`battle.test.ts`・`nft/metadata.test.ts`・`skinGenerator.test.ts` 全通過） |
+| `npx vitest run` | **17 files / 133 tests PASS**（`soundEngine.test.ts` 5 テスト・`pngCodec.test.ts`・`composer.test.ts`・`battle.test.ts`・`nft/metadata.test.ts`・`skinGenerator.test.ts` 全通過） |
 | `npx tsc --noEmit` | **エラー 0 件** |
 | `npx eslint src` | **エラー 0 件**（既存 `src/app/layout.tsx` 由来の font 警告 2 件のみ） |
 | `npm run build` | **PASS**（全 13 ルート静的／動的ビルド成功、`/api/skin/[address]` 含む） |
-| ブラウザ実機 E2E（計 23 画面＋API） | **全項目 PASS**（コンソールエラー 0 / WebGL エラー 0 / 意図的 400 以外の 4xx・5xx 0） |
+| ブラウザ実機 E2E（計 28 画面＋API） | **全項目 PASS**（コンソールエラー 0 / WebGL エラー 0 / 意図的 400 以外の 4xx・5xx 0） |
 | リロード決定論性テスト | **100% 一致**（`demo:degen vs demo:og` は `TURN 5/20` で `SolCyborg-dem:og` が K.O. 勝利） |
 
 ---
 
-## 2. 全画面スクリーンショット（Tester 実機撮影・全 23 枚）
+## 2. 全画面スクリーンショット（Tester 実機撮影・全 28 枚）
 
 1. **ロビー画面 (`/playground`)**: デモ選択・おすすめカード 3 選・SWAP・RANDOM
    - `C:\Users\crypt\.gemini\antigravity\brain\f3472ab9-3070-4b09-aa35-e1780c3ab75b\shot-01-playground-lobby.png`
@@ -109,6 +112,16 @@ cd d:\Dev\solavatar && npm run dev
     - `C:\Users\crypt\.gemini\antigravity\brain\f3472ab9-3070-4b09-aa35-e1780c3ab75b\shot-22-w-ancient-daylight-wings.png`
 23. **Phase 3: 昼光 3D バトルアリーナ (`/playground/demo:degen/demo:og`)**: 明るいサイバーライト床・ネオングリッド＆開放的 3D アリーナ
     - `C:\Users\crypt\.gemini\antigravity\brain\f3472ab9-3070-4b09-aa35-e1780c3ab75b\shot-23-playground-daylight-arena.png`
+24. **Phase 4: 8-bit SE トグル有効化 (`/playground/demo:degen/demo:og`)**: HUD コントロールバーの `🔊 SE: ON` トグル表示
+    - `C:\Users\crypt\.gemini\antigravity\brain\f3472ab9-3070-4b09-aa35-e1780c3ab75b\shot-24-arena-se-toggle.png`
+25. **Phase 4: 必殺スキル カットインバナー (`/playground/demo:degen/demo:og`)**: NEO-CRT 調 `⚡ SPECIAL SKILL` カットインバナー表示
+    - `C:\Users\crypt\.gemini\antigravity\brain\f3472ab9-3070-4b09-aa35-e1780c3ab75b\shot-25-arena-cutin-banner.png`
+26. **Phase 4: 3D 属性必殺 VFX (`/playground/demo:degen/demo:og`)**: Void 重力コア球＋逆回転マゼンタ二重降着円盤＆爆発パーティクル
+    - `C:\Users\crypt\.gemini\antigravity\brain\f3472ab9-3070-4b09-aa35-e1780c3ab75b\shot-26-arena-elemental-vfx.png`
+27. **Phase 4: Stage 6 古代神話バトル画面 (`/playground/demo:og/demo:ancient`)**: Turn 1 回避時点の対戦画面（※Angel 必殺 3D VFX・ジングル実装はコードおよび単体テストにて検証済み）
+    - `C:\Users\crypt\.gemini\antigravity\brain\f3472ab9-3070-4b09-aa35-e1780c3ab75b\shot-27-arena-ancient-skill.png`
+28. **Phase 4: ステータスシート 3D 回帰確認 (`/w/demo:degen`)**: 2D/3D 切替・クリックジャンプ・ダウンロードの非破壊確認
+    - `C:\Users\crypt\.gemini\antigravity\brain\f3472ab9-3070-4b09-aa35-e1780c3ab75b\shot-28-wallet-regression-p4.png`
 
 ---
 

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import type { FighterSnapshot, BattleTurnEvent, FighterSide, CameraMode } from './types';
 import { buildVoxelAvatar, type AvatarInstance } from './VoxelAvatarBuilder';
+import { createElementalVfxController } from './elementalVfx';
 import { ArenaFallback2D } from './ArenaFallback2D';
 
 interface ArenaScene3DProps {
@@ -69,6 +70,7 @@ export function ArenaScene3D({
     isSkill: false,
     isEvaded: false,
     shakeIntensity: 0,
+    hasTriggeredVfx: false,
     orbitTheta: 0,
     orbitPhi: Math.PI / 4,
     isDragging: false,
@@ -99,6 +101,7 @@ export function ArenaScene3D({
     state.attackProgress = 0;
     state.hitProgress = 0;
     state.hasTriggeredHit = false;
+    state.hasTriggeredVfx = false;
     state.isAttacking = true;
   }, [activeEvent]);
 
@@ -160,6 +163,9 @@ export function ArenaScene3D({
     // Track resources for disposal
     const sceneGeometries: THREE.BufferGeometry[] = [];
     const sceneMaterials: THREE.Material[] = [];
+
+    // Elemental 3D VFX Controller
+    const vfx = createElementalVfxController(scene);
 
     // 3. Bright & Pop Lighting (Daylight Hemi + Warm Key + Sky Fill + Rim)
     const hemiLight = new THREE.HemisphereLight(0xfff9ee, 0x7a8be0, 1.9);
@@ -396,6 +402,18 @@ export function ArenaScene3D({
         }
       }
 
+      // Update 3D Elemental VFX
+      vfx.update(delta);
+
+      // Trigger 3D Elemental Skill VFX on skill attack start
+      if (state.isAttacking && state.isSkill && !state.hasTriggeredVfx) {
+        state.hasTriggeredVfx = true;
+        const attElement = state.attacker === 'p1' ? p1.element : p2.element;
+        const attPos = state.attacker === 'p1' ? p1Avatar.root.position : p2Avatar.root.position;
+        const defPos = state.defender === 'p1' ? p1Avatar.root.position : p2Avatar.root.position;
+        vfx.trigger(attElement, attPos, defPos);
+      }
+
       // Update shockwave
       if (shockwaveLife > 0) {
         shockwaveLife -= delta * 2.2;
@@ -570,6 +588,7 @@ export function ArenaScene3D({
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', onPointerUp);
 
+      vfx.dispose();
       grid.dispose();
       p1Avatar.dispose();
       p2Avatar.dispose();
@@ -658,6 +677,23 @@ export function ArenaScene3D({
           <span className="px-2.5 py-1 bg-bg/80 border border-line/70 text-[9px] text-muted/80 font-pixel">
             ドラッグで視点を360°回転できます
           </span>
+        </div>
+      )}
+
+      {/* Special Skill Cut-in Banner */}
+      {activeEvent?.actionType === 'skill' && (
+        <div className="absolute top-12 inset-x-0 z-30 flex justify-center pointer-events-none animate-bounce">
+          <div
+            className="px-4 py-1.5 bg-[#0b0e1d]/90 border-2 font-arcade text-xs sm:text-sm tracking-wider flex items-center gap-2 shadow-[0_0_20px_rgba(255,196,107,0.6)]"
+            style={{
+              borderColor: activeEvent.attacker === 'p1' ? p1.colors.accent : p2.colors.accent,
+              color: activeEvent.attacker === 'p1' ? p1.colors.accent : p2.colors.accent,
+            }}
+          >
+            <span className="text-amber">⚡ SPECIAL SKILL</span>
+            <span className="text-line">|</span>
+            <span className="text-ink font-bold">{activeEvent.skillName ?? '必殺技'}</span>
+          </div>
         </div>
       )}
     </div>
