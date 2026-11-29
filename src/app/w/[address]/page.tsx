@@ -61,7 +61,7 @@ export default async function WalletPage({ params }: Props) {
     );
   }
 
-  const { metrics, stats, demoLabel } = report;
+  const { metrics, stats, demoLabel, network } = report;
   const charData = generateCharacterData(decoded, stats.stage);
   const monthlySeries = buildMonthlySeries(metrics.monthly, new Date(), 12);
   const topTypes = Object.entries(metrics.byType)
@@ -71,11 +71,18 @@ export default async function WalletPage({ params }: Props) {
 
   return (
     <main className="flex-1 w-full max-w-6xl mx-auto px-5 py-8 flex flex-col gap-6">
-      {demoLabel && (
-        <header className="flex justify-end">
-          <span className="text-xs text-amber border-2 border-amber px-2 py-1 font-pixel">
-            デモ: {demoLabel}
-          </span>
+      {(demoLabel || network === 'devnet') && (
+        <header className="flex justify-end gap-2">
+          {demoLabel && (
+            <span className="text-xs text-amber border-2 border-amber px-2 py-1 font-pixel">
+              デモ: {demoLabel}
+            </span>
+          )}
+          {network === 'devnet' && (
+            <span className="text-xs text-accent border-2 border-accent px-2 py-1 font-pixel">
+              DEVNET データ表示中（Mainnet 履歴なし）
+            </span>
+          )}
         </header>
       )}
 
@@ -150,6 +157,13 @@ export default async function WalletPage({ params }: Props) {
                   </span>
                 </div>
               </div>
+
+              {/* Zero-tx notice when neither mainnet nor devnet has history */}
+              {metrics.txCount === 0 && (
+                <p className="mb-4 px-3 py-2 text-xs text-amber bg-bg/60 border border-amber/50">
+                  Mainnet / Devnet ともにオンチェーン履歴が 0 件のため Lv.0 になっています。
+                </p>
+              )}
 
               {/* Stats Grid with Radar Chart */}
               <div className="grid grid-cols-1 lg:grid-cols-[1fr_220px] gap-6 items-center">

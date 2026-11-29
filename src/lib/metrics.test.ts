@@ -137,6 +137,17 @@ describe('scaleMetrics', () => {
     expect(m.activeDays).toBe(s.activeDays);
     expect(m.monthly).toEqual(s.monthly);
   });
+
+  test('guards against division by zero when sample is empty and clamps future timestamps', async () => {
+    const { scaleMetrics } = await import('./metrics');
+    const empty = aggregateMetrics([], NOW);
+    const futureTs = NOW_SEC + 3 * DAY;
+    const m = scaleMetrics(empty, 5, futureTs, NOW);
+    expect(m.txCount).toBe(5);
+    expect(m.swapCount).toBe(0);
+    expect(Number.isFinite(m.swapCount)).toBe(true);
+    expect(m.walletAgeDays).toBe(0);
+  });
 });
 
 describe('buildMonthlySeries', () => {

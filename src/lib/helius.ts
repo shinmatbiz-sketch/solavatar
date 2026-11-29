@@ -1,7 +1,10 @@
 import type { TxRecord } from './types';
-import { heliusRpc } from './heliusRpc';
+import { heliusRpc, type HeliusCluster } from './heliusRpc';
 
-const HELIUS_BASE = 'https://api.helius.xyz/v0';
+const HELIUS_BASE_URLS: Record<HeliusCluster, string> = {
+  'mainnet-beta': 'https://api.helius.xyz/v0',
+  devnet: 'https://api-devnet.helius-rpc.com/v0',
+};
 const PAGE_LIMIT = 100;
 const FETCH_TIMEOUT_MS = 10_000;
 
@@ -52,6 +55,7 @@ export async function fetchTxCount(
   address: string,
   apiKey: string,
   maxPages = SIG_MAX_PAGES,
+  cluster: HeliusCluster = 'mainnet-beta',
 ): Promise<TxCountResult> {
   let txCount = 0;
   let oldestBlockTime: number | null = null;
@@ -63,7 +67,7 @@ export async function fetchTxCount(
         apiKey,
         'getSignaturesForAddress',
         [address, { limit: SIG_PAGE_LIMIT, ...(before ? { before } : {}) }],
-        { errorPrefix: 'RPC error' },
+        { errorPrefix: 'RPC error', cluster },
       ) ?? [];
 
     txCount += sigs.length;
@@ -87,12 +91,14 @@ export async function fetchTxHistory(
   address: string,
   apiKey: string,
   maxPages = 5,
+  cluster: HeliusCluster = 'mainnet-beta',
 ): Promise<TxRecord[]> {
   const all: TxRecord[] = [];
   let before: string | undefined;
+  const baseUrl = HELIUS_BASE_URLS[cluster];
 
   for (let page = 0; page < maxPages; page++) {
-    const url = new URL(`${HELIUS_BASE}/addresses/${address}/transactions`);
+    const url = new URL(`${baseUrl}/addresses/${address}/transactions`);
     url.searchParams.set('api-key', apiKey);
     url.searchParams.set('limit', String(PAGE_LIMIT));
     if (before) url.searchParams.set('before', before);

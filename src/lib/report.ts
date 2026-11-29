@@ -21,10 +21,13 @@ export class ReportError extends Error {
   }
 }
 
+export type WalletNetwork = 'mainnet-beta' | 'devnet' | 'demo';
+
 export interface WalletReport {
   address: string;
   /** Set when the address is a demo profile */
   demoLabel: string | null;
+  network: WalletNetwork;
   metrics: WalletMetrics;
   stats: WalletStats;
 
@@ -36,14 +39,17 @@ export async function getWalletReport(address: string): Promise<WalletReport> {
   const now = new Date();
   let metrics: WalletMetrics;
   let demoLabel: string | null = null;
+  let network: WalletNetwork = 'mainnet-beta';
   let txCountIsLowerBound = false;
 
   if (address in DEMO_METRIC_PROFILES) {
     metrics = DEMO_METRIC_PROFILES[address].metrics;
     demoLabel = DEMO_METRIC_PROFILES[address].label;
+    network = 'demo';
   } else if (isDemoAddress(address)) {
     metrics = aggregateMetrics(makeDemoHistory(address), now);
     demoLabel = DEMO_PROFILES[address].label;
+    network = 'demo';
   } else if (!BASE58_ADDRESS.test(address)) {
     throw new ReportError('Solanaアドレスの形式が正しくありません', 400);
   } else {
@@ -55,10 +61,28 @@ export async function getWalletReport(address: string): Promise<WalletReport> {
       );
     }
     try {
-      const [history, count] = await Promise.all([
-        fetchTxHistory(address, apiKey),
-        fetchTxCount(address, apiKey),
+      let [history, count] = await Promise.all([
+        fetchTxHistory(address, apiKey, 5, 'mainnet-beta'),
+        fetchTxCount(address, apiKey, undefined, 'mainnet-beta'),
       ]);
+
+      // Mainnet に履歴が無い場合、Devnet で活動しているウォレットかを自動確認する
+      if (count.txCount === 0 && history.length === 0) {
+        try {
+          const [devnetHistory, devnetCount] = await Promise.all([
+            fetchTxHistory(address, apiKey, 5, 'devnet'),
+            fetchTxCount(address, apiKey, undefined, 'devnet'),
+          ]);
+          if (devnetCount.txCount > 0 || devnetHistory.length > 0) {
+            history = devnetHistory;
+            count = devnetCount;
+            network = 'devnet';
+          }
+        } catch {
+          // Devnet 側の取得失敗時は Mainnet の 0 件結果のまま続行する
+        }
+      }
+
       metrics = scaleMetrics(
         aggregateMetrics(history, now),
         count.txCount,
@@ -78,6 +102,7 @@ export async function getWalletReport(address: string): Promise<WalletReport> {
   return {
     address,
     demoLabel,
+    network,
     metrics,
     stats,
 

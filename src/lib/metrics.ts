@@ -22,11 +22,16 @@ export function scaleMetrics(
   const walletAgeDays =
     firstTxTimestamp === null
       ? 0
-      : Math.floor((now.getTime() - firstTxTimestamp * 1000) / DAY_MS);
+      : Math.max(0, Math.floor((now.getTime() - firstTxTimestamp * 1000) / DAY_MS));
 
-  if (totalTxCount <= sample.txCount) {
-    if (!useOldest) return sample;
-    return { ...sample, firstTxTimestamp, walletAgeDays };
+  if (totalTxCount <= sample.txCount || sample.txCount === 0) {
+    if (!useOldest && totalTxCount <= sample.txCount) return sample;
+    return {
+      ...sample,
+      txCount: Math.max(sample.txCount, totalTxCount),
+      firstTxTimestamp,
+      walletAgeDays,
+    };
   }
 
   const ratio = totalTxCount / sample.txCount;
@@ -103,7 +108,7 @@ export function aggregateMetrics(txs: TxRecord[], now: Date): WalletMetrics {
     stakeCount,
     firstTxTimestamp: first,
     walletAgeDays:
-      first === null ? 0 : Math.floor((now.getTime() - first * 1000) / DAY_MS),
+      first === null ? 0 : Math.max(0, Math.floor((now.getTime() - first * 1000) / DAY_MS)),
     uniquePrograms: programs.size,
     activeDays: days.size,
     byType,

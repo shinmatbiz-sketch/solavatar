@@ -1,14 +1,20 @@
-const HELIUS_RPC = 'https://mainnet.helius-rpc.com';
+export type HeliusCluster = 'mainnet-beta' | 'devnet';
+
+const HELIUS_RPC_URLS: Record<HeliusCluster, string> = {
+  'mainnet-beta': 'https://mainnet.helius-rpc.com',
+  devnet: 'https://devnet.helius-rpc.com',
+};
 const FETCH_TIMEOUT_MS = 10_000;
 
-/** JSON-RPC POST to Helius mainnet. Throws on HTTP or RPC-level errors. */
+/** JSON-RPC POST to Helius (mainnet by default). Throws on HTTP or RPC-level errors. */
 export async function heliusRpc<T>(
   apiKey: string,
   method: string,
   params: unknown,
-  opts: { errorPrefix: string; revalidate?: number },
+  opts: { errorPrefix: string; revalidate?: number; cluster?: HeliusCluster },
 ): Promise<T> {
-  const res = await fetch(`${HELIUS_RPC}/?api-key=${apiKey}`, {
+  const baseUrl = HELIUS_RPC_URLS[opts.cluster ?? 'mainnet-beta'];
+  const res = await fetch(`${baseUrl}/?api-key=${apiKey}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ jsonrpc: '2.0', id: 'solavatar', method, params }),
