@@ -4,13 +4,16 @@ import { ArenaBattleClient } from '@/components/arena/ArenaBattleClient';
 import { ArenaErrorScreen } from '@/components/arena/ArenaErrorScreen';
 import { ReportError } from '@/lib/report';
 import { shortAddress } from '@/lib/labels';
+import { getServerLocale } from '@/lib/i18n/server';
+import { getMessages, localizeReportError } from '@/lib/i18n/messages';
 
 interface Props {
   params: Promise<{ p1: string; p2: string }>;
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { p1, p2 } = await params;
+  const [{ p1, p2 }, locale] = await Promise.all([params, getServerLocale()]);
+  const t = getMessages(locale).meta;
   let decodedP1 = p1;
   let decodedP2 = p2;
   try {
@@ -20,14 +23,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     // fallback
   }
 
+  const s1 = shortAddress(decodedP1);
+  const s2 = shortAddress(decodedP2);
+
   return {
-    title: `Solavatar VS — ${shortAddress(decodedP1)} vs ${shortAddress(decodedP2)}`,
-    description: `${shortAddress(decodedP1)} と ${shortAddress(decodedP2)} の3Dアリーナ決定論的オートバトル`,
+    title: t.battleTitle(s1, s2),
+    description: t.battleDescription(s1, s2),
   };
 }
 
 export default async function PlaygroundBattlePage({ params }: Props) {
-  const { p1, p2 } = await params;
+  const [{ p1, p2 }, locale] = await Promise.all([params, getServerLocale()]);
+  const t = getMessages(locale).arena;
   let decodedP1 = '';
   let decodedP2 = '';
 
@@ -35,9 +42,7 @@ export default async function PlaygroundBattlePage({ params }: Props) {
     decodedP1 = decodeURIComponent(p1);
     decodedP2 = decodeURIComponent(p2);
   } catch {
-    return (
-      <ArenaErrorScreen message="アドレスのデコードに失敗しました。正しいURLを指定してください。" />
-    );
+    return <ArenaErrorScreen message={t.decodeError} />;
   }
 
   let payload;
@@ -46,16 +51,17 @@ export default async function PlaygroundBattlePage({ params }: Props) {
   try {
     payload = await getBattlePayload(decodedP1, decodedP2);
   } catch (err) {
-    errorMessage =
+    const rawMsg =
       err instanceof ReportError
         ? err.message
         : err instanceof Error
         ? err.message
-        : '対戦データの取得に失敗しました';
+        : t.fetchErrorFallback;
+    errorMessage = localizeReportError(rawMsg, locale);
   }
 
   if (errorMessage || !payload) {
-    return <ArenaErrorScreen message={errorMessage || '対戦データがありません'} />;
+    return <ArenaErrorScreen message={errorMessage || t.missingPayload} />;
   }
 
   return (

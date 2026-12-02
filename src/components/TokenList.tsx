@@ -1,6 +1,8 @@
 import { formatAmount, formatValue } from '@/lib/format';
 import type { TokenPortfolio } from '@/lib/portfolio';
 import type { TokenHolding } from '@/lib/tokens';
+import type { Locale } from '@/lib/i18n/types';
+import { getMessages } from '@/lib/i18n/messages';
 
 function iconHue(symbol: string): number {
   let h = 0;
@@ -59,34 +61,42 @@ function Row({ h, usdJpy }: { h: TokenHolding; usdJpy: number | null }) {
   );
 }
 
-export function TokenList({ portfolio }: { portfolio: TokenPortfolio }) {
+export function TokenList({
+  portfolio,
+  locale = 'ja',
+}: {
+  portfolio: TokenPortfolio;
+  locale?: Locale;
+}) {
+  const t = getMessages(locale).tokens;
   const { holdings, usdJpy, error } = portfolio;
+  const effectiveUsdJpy = locale === 'en' ? null : usdJpy;
   const totalUsd = holdings.reduce((s, h) => s + (h.valueUsd ?? 0), 0);
 
   return (
     <section className="pixel-frame p-6">
       <div className="flex items-baseline justify-between mb-2">
         <h2 className="text-sm text-muted tracking-[0.25em]">
-          もちもの（トークン）
+          {t.title}
         </h2>
         {holdings.length > 0 && (
           <p className="text-accent text-sm">
-            ごうけい {formatValue(totalUsd, usdJpy)}
+            {t.totalLabel} {formatValue(totalUsd, effectiveUsdJpy)}
           </p>
         )}
       </div>
       <p className="text-xs text-muted mb-3">
-        変動は4時間前比
-        {usdJpy !== null && ` ／ 1 USD = ¥${usdJpy.toFixed(1)}`}
+        {t.deltaNote}
+        {effectiveUsdJpy !== null && `${t.ratePrefix}${effectiveUsdJpy.toFixed(1)}`}
       </p>
 
       {error && <p className="text-danger text-xs">{error}</p>}
       {!error && holdings.length === 0 && (
-        <p className="text-muted text-xs">トークンを保有していません</p>
+        <p className="text-muted text-xs">{t.empty}</p>
       )}
       <div>
         {holdings.map((h) => (
-          <Row key={h.mint} h={h} usdJpy={usdJpy} />
+          <Row key={h.mint} h={h} usdJpy={effectiveUsdJpy} />
         ))}
       </div>
     </section>

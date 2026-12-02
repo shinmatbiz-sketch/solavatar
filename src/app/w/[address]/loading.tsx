@@ -1,5 +1,8 @@
+import { getServerLocale } from '@/lib/i18n/server';
+
 /** Skeleton loading UI shown while wallet data is being fetched. */
-export default function Loading() {
+export default async function Loading() {
+  const locale = await getServerLocale();
   return (
     <main className="flex-1 w-full max-w-6xl mx-auto px-5 py-8 flex flex-col gap-6">
       <div className="grid grid-cols-1 lg:grid-cols-[340px_1fr] gap-6 items-start">
@@ -101,7 +104,7 @@ export default function Loading() {
       {/* Loading indicator */}
       <div className="text-center py-4">
         <p className="text-muted text-sm">
-          データを読み込んでいます
+          {locale === 'en' ? 'Loading avatar data' : 'データを読み込んでいます'}
           <span className="loading-dot inline-block ml-1">.</span>
           <span className="loading-dot inline-block">.</span>
           <span className="loading-dot inline-block">.</span>

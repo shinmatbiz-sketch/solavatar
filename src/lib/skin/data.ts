@@ -130,3 +130,159 @@ export const SKILLS: Record<string, Record<string, string>> = {
     Glitch: '暴走システム・オーバードライブ',
   },
 };
+
+export const ANCIENT_STORY_JA =
+  'オンチェーンの究極進化。神聖なる光の加護を受け、全ネットワークを照らす超越守護者。';
+export const ANCIENT_SKILL_JA = 'ジャスティス・ゴールド・ヘイロー';
+
+export const STORIES_EN: Record<string, Record<string, string>> = {
+  Warrior: {
+    Cyber:
+      'Guardian of the digital grid. A cybernetic blade master defending every firewall.',
+    Void: 'Fusing abyssal sorcery with swordsmanship, a shadow duelist emerging from dark dimensions.',
+    Inferno:
+      'Bearing a greatsword forged in molten lava, a crimson vanguard who turns battlefields to ash.',
+    Solana:
+      'Watcher of Solana high-speed validators, an emerald knight who strikes down rogue transactions.',
+    Glitch:
+      'A corrupted blademaster thriving on broken code, cleaving space-time along unpredictable vectors.',
+  },
+  Mage: {
+    Cyber:
+      'Master of network cryptography who summons digital tempests through pure mathematical formulas.',
+    Void: 'Channeling emptiness from the abyssal rift to cast erasure rituals beyond existence.',
+    Inferno:
+      'Drawing solar fire directly from stellar cores, a radiant sage who reduces all to cinders.',
+    Solana:
+      'A Solana oracle transmuting blockchain vitality into restorative blessings and light.',
+    Glitch:
+      'A chaos mage whose shattered incantations conjure destructive static and improbable miracles.',
+  },
+  Hacker: {
+    Cyber:
+      'A legendary netrunner capable of breaching any mainframe and rewriting reality at the byte level.',
+    Void: 'Lurking in the deepest dark-web relays, a phantom broker trading encrypted shadows.',
+    Inferno:
+      'An incendiary cracker who drives target servers past thermal limits until hardware melts.',
+    Solana:
+      'A security auditor who inspects DeFi protocols and verifies multi-million-dollar contracts in an instant.',
+    Glitch:
+      'An elusive phantom executing infinite parallel threads by bugging even their own runtime.',
+  },
+  Ranger: {
+    Cyber:
+      'Cloaked in optical stealth camouflage, a precision sniper locking targets with laser optics.',
+    Void: 'Melting silently into darkness, a void assassin blinking seamlessly from shadow to shadow.',
+    Inferno:
+      'An inferno tracker unleashing rapid-fire explosive bolts to shatter any encirclement.',
+    Solana:
+      'A nimble trailblazer roaming Solana primeval chains in search of ancient token relics.',
+    Glitch:
+      'A glitch hunter firing synchronized volleys across fractured space-time with afterimages in tow.',
+  },
+  Cyborg: {
+    Cyber:
+      'A hyper-advanced android with 80% cybernetic chassis, optical-fiber neural links, and super-processors.',
+    Void: 'An emotionless siege unit powered by a stabilized dark-matter core.',
+    Inferno:
+      'A heavy assault cyborg armed with an ultra-hot plasma cannon mounted to its right arm.',
+    Solana:
+      'An ecological mecha drawing direct energy from Solana throughput for limitless stamina.',
+    Glitch:
+      'An overdriven legacy combat frame surging forward amidst cascading system alerts.',
+  },
+};
+
+export const SKILLS_EN: Record<string, Record<string, string>> = {
+  Warrior: {
+    Cyber: 'Laser Grid Slash',
+    Void: 'Shadow Void Caliber',
+    Inferno: 'Inferno Ignition',
+    Solana: 'Solana Lightning Charge',
+    Glitch: 'Catastrophic Error Break',
+  },
+  Mage: {
+    Cyber: 'Digital Coding Rain',
+    Void: 'Oblivion Dimension',
+    Inferno: 'Solar Prominence',
+    Solana: 'Block Validation Shield',
+    Glitch: 'Chaos Noise Spectrum',
+  },
+  Hacker: {
+    Cyber: 'Mainframe Override',
+    Void: 'Dark Web Spider',
+    Inferno: 'Firewall Meltdown',
+    Solana: 'Smart Contract Breach',
+    Glitch: 'Stack Overflow Exploit',
+  },
+  Ranger: {
+    Cyber: 'Optical Laser Shot',
+    Void: 'Phantom Shadow Arrow',
+    Inferno: 'Detonation Trigger',
+    Solana: 'Speed of Light Arrow',
+    Glitch: 'Ghost Multiplex Eye',
+  },
+  Cyborg: {
+    Cyber: 'Cyber Impulse Beam',
+    Void: 'Dark Matter Singularity',
+    Inferno: 'Giga Plasma Cannon',
+    Solana: 'Green Sunlight Razor',
+    Glitch: 'Runaway Overdrive',
+  },
+};
+
+export const ANCIENT_STORY_EN =
+  'The ultimate on-chain evolution. Blessed by sacred light, a transcendent guardian illuminating the entire network.';
+export const ANCIENT_SKILL_EN = 'Justice Gold Halo';
+
+const ELEMENT_LABELS_EN: Record<string, string> = {
+  'Angel (古代神話)': 'Angel (Ancient)',
+};
+
+const PERSONALITY_LABELS_EN: Record<string, string> = {
+  'Divine (神聖)': 'Divine',
+};
+
+export function getLocalizedElement(element: string, locale: 'ja' | 'en'): string {
+  if (locale !== 'en') return element;
+  return ELEMENT_LABELS_EN[element] ?? element;
+}
+
+export function getLocalizedPersonality(personality: string, locale: 'ja' | 'en'): string {
+  if (locale !== 'en') return personality;
+  return PERSONALITY_LABELS_EN[personality] ?? personality;
+}
+
+export function getLocalizedStory(
+  className: string,
+  element: string,
+  stage: number,
+  locale: 'ja' | 'en',
+): string {
+  if (stage === ANCIENT_STAGE) {
+    return locale === 'en' ? ANCIENT_STORY_EN : ANCIENT_STORY_JA;
+  }
+  if (locale === 'en') {
+    return (
+      STORIES_EN[className]?.[element] ??
+      'An enigmatic denizen born from the blockchain.'
+    );
+  }
+  return STORIES[className]?.[element] ?? '謎に包まれたブロックチェーンの住人。';
+}
+
+export function getLocalizedSkill(
+  className: string,
+  element: string,
+  stage: number,
+  locale: 'ja' | 'en',
+  fallbackSkill?: string,
+): string {
+  if (stage === ANCIENT_STAGE) {
+    return locale === 'en' ? ANCIENT_SKILL_EN : ANCIENT_SKILL_JA;
+  }
+  if (locale === 'en') {
+    return SKILLS_EN[className]?.[element] ?? fallbackSkill ?? 'Arcane Burst';
+  }
+  return SKILLS[className]?.[element] ?? fallbackSkill ?? '謎の呪文';
+}

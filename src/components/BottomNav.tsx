@@ -3,31 +3,35 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useWallet } from './wallet/WalletProvider';
+import { useLanguage } from './i18n/LanguageProvider';
+import { getMessages } from '@/lib/i18n/messages';
 
 /** Mobile-only bottom tab bar (PancakeSwap-style). Hidden at md and up. */
 export function BottomNav() {
   const pathname = usePathname();
   const { connectedAddress } = useWallet();
+  const { locale } = useLanguage();
+  const t = getMessages(locale).nav;
 
   const homeHref = connectedAddress ? `/w/${connectedAddress}` : '/';
   const tabs = [
     {
       href: homeHref,
       icon: '▚',
-      label: 'ステータス',
+      label: t.mobileStatus,
       active: pathname === '/' || pathname.startsWith('/w/'),
     },
     {
       href: '/playground',
       icon: '⚔️',
-      label: 'プレイグラウンド',
+      label: t.mobilePlayground,
       active: pathname.startsWith('/playground'),
       disabled: false,
     },
   ];
 
   return (
-    <nav className="bottom-nav md:hidden" aria-label="モバイルナビゲーション">
+    <nav className="bottom-nav md:hidden" aria-label={t.mobileAriaLabel}>
       <ul className="grid grid-cols-2 h-[var(--bottom-nav-h)] list-none">
         {tabs.map((tab) => (
           <li key={tab.href} className="relative">

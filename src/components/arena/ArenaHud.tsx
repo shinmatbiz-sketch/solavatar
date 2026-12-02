@@ -1,6 +1,11 @@
 'use client';
 
 import type { FighterSnapshot, BattleTurnEvent, BattleSpeed } from './types';
+import { useLanguage } from '@/components/i18n/LanguageProvider';
+import { getMessages } from '@/lib/i18n/messages';
+import { getRarityLabel } from '@/lib/labels';
+import { getLocalizedElement, getLocalizedSkill } from '@/lib/skin/data';
+import { formatBattleNarration } from '@/lib/battle';
 
 interface ArenaHudProps {
   p1: FighterSnapshot;
@@ -43,11 +48,37 @@ export function ArenaHud({
   onSkip,
   onReplay,
 }: ArenaHudProps) {
+  const { locale } = useLanguage();
+  const t = getMessages(locale).arena;
+
   const p1HpPct = Math.max(0, Math.min(100, (p1Hp / p1.derived.maxHp) * 100));
   const p2HpPct = Math.max(0, Math.min(100, (p2Hp / p2.derived.maxHp) * 100));
 
   const p1SpPct = Math.max(0, Math.min(100, p1Sp));
   const p2SpPct = Math.max(0, Math.min(100, p2Sp));
+
+  const tickerText = (() => {
+    if (!activeEvent) return t.roundStart;
+    const attacker = activeEvent.attacker === 'p1' ? p1 : p2;
+    const defender = activeEvent.defender === 'p1' ? p1 : p2;
+    const locSkill =
+      activeEvent.actionType === 'skill'
+        ? getLocalizedSkill(
+            attacker.className,
+            attacker.element,
+            attacker.stats.stage,
+            locale,
+            activeEvent.skillName ?? attacker.skill,
+          )
+        : null;
+    return formatBattleNarration(
+      activeEvent,
+      attacker.displayName,
+      defender.displayName,
+      locSkill,
+      locale,
+    );
+  })();
 
   return (
     <div className="w-full flex flex-col gap-2 select-none">
@@ -58,7 +89,7 @@ export function ArenaHud({
           <div className="flex items-center justify-between text-xs">
             <div className="flex items-center gap-1.5 truncate">
               <span className={`rarity-badge rarity-badge--${p1.stats.rarity} text-[8px]`}>
-                {p1.stats.rarityLabel}
+                {getRarityLabel(p1.stats.rarityLabel, locale)}
               </span>
               <span className="font-arcade text-ink truncate text-[11px]">
                 {p1.displayName}
@@ -73,7 +104,7 @@ export function ArenaHud({
                 backgroundColor: `${p1.colors.accent}15`,
               }}
             >
-              {p1.element}
+              {getLocalizedElement(p1.element, locale)}
             </span>
           </div>
 
@@ -107,7 +138,7 @@ export function ArenaHud({
                   p1SpPct >= 100 ? 'text-amber animate-pulse' : 'text-muted'
                 }`}
               >
-                {p1SpPct >= 100 ? '🔥 SPECIAL READY!' : 'SP GAUGE'}
+                {p1SpPct >= 100 ? t.specialReady : t.spGauge}
               </span>
               <span className={p1SpPct >= 100 ? 'text-amber font-bold' : ''}>
                 {Math.round(p1SpPct)}%
@@ -146,7 +177,7 @@ export function ArenaHud({
                 backgroundColor: `${p2.colors.accent}15`,
               }}
             >
-              {p2.element}
+              {getLocalizedElement(p2.element, locale)}
             </span>
             <div className="flex items-center gap-1.5 truncate">
               <span className="text-[10px] text-muted">Lv.{p2.stats.level}</span>
@@ -158,7 +189,7 @@ export function ArenaHud({
                 {p2.displayName}
               </span>
               <span className={`rarity-badge rarity-badge--${p2.stats.rarity} text-[8px]`}>
-                {p2.stats.rarityLabel}
+                {getRarityLabel(p2.stats.rarityLabel, locale)}
               </span>
             </div>
           </div>
@@ -196,7 +227,7 @@ export function ArenaHud({
                   p2SpPct >= 100 ? 'text-amber animate-pulse' : 'text-muted'
                 }`}
               >
-                {p2SpPct >= 100 ? '🔥 SPECIAL READY!' : 'SP GAUGE'}
+                {p2SpPct >= 100 ? t.specialReady : t.spGauge}
               </span>
             </div>
             <div className="w-full h-1.5 bg-bg border border-line overflow-hidden flex justify-end">
@@ -215,7 +246,7 @@ export function ArenaHud({
       <div className="w-full px-4 py-2 bg-bg/95 border border-line flex items-center gap-3">
         <span className="text-amber font-arcade text-xs animate-pulse">▶</span>
         <p className="text-xs sm:text-sm font-pixel text-ink truncate leading-normal">
-          {activeEvent ? activeEvent.narration : '⚔️ ROUND 1 — FIGHT! バトル開始！'}
+          {tickerText}
         </p>
       </div>
 
@@ -228,7 +259,7 @@ export function ArenaHud({
               onClick={onTogglePlay}
               className="pixel-btn px-3 py-1.5 text-xs flex items-center gap-1.5"
             >
-              {isPlaying ? '⏸ PAUSE' : '▶ PLAY'}
+              {isPlaying ? t.pauseBtn : t.playBtn}
             </button>
           ) : (
             <button
@@ -236,7 +267,7 @@ export function ArenaHud({
               onClick={onReplay}
               className="pixel-btn px-3 py-1.5 text-xs flex items-center gap-1.5"
             >
-              🔄 REPLAY
+              {t.replayBtn}
             </button>
           )}
 
@@ -244,7 +275,7 @@ export function ArenaHud({
             type="button"
             onClick={onToggleSpeed}
             className="pixel-btn pixel-btn--ghost px-3 py-1.5 text-xs font-arcade"
-            title="再生速度を切り替えます"
+            title={t.speedBtnTitle}
           >
             SPEED: {speed}x
           </button>
@@ -258,7 +289,7 @@ export function ArenaHud({
                 ? 'bg-accent text-bg border-accent font-bold shadow-[0_0_8px_rgba(98,230,168,0.4)]'
                 : 'pixel-btn--ghost text-muted'
             }`}
-            title="8-bit 効果音を切り替えます (既定: OFF)"
+            title={t.soundBtnTitle}
           >
             {soundEnabled ? '🔊 SE: ON' : '🔇 SE: OFF'}
           </button>
@@ -271,7 +302,7 @@ export function ArenaHud({
               onClick={onSkip}
               className="pixel-btn pixel-btn--ghost px-3.5 py-1.5 text-xs text-amber border-amber/50 hover:border-amber"
             >
-              ⏩ SKIP (即結果へ)
+              {t.skipBtn}
             </button>
           )}
 
@@ -281,7 +312,7 @@ export function ArenaHud({
               onClick={onReplay}
               className="pixel-btn pixel-btn--ghost px-3 py-1.5 text-xs"
             >
-              もう一度再生
+              {t.rewatchShortBtn}
             </button>
           )}
         </div>

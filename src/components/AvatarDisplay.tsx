@@ -10,6 +10,8 @@ import {
   downloadAvatarPng,
 } from './avatarCanvas';
 import { AvatarViewer3D } from './AvatarViewer3D';
+import { useLanguage } from './i18n/LanguageProvider';
+import { getMessages } from '@/lib/i18n/messages';
 
 interface Props {
   name: string;
@@ -36,6 +38,8 @@ export function AvatarDisplay({
   primaryStat,
   skinRecipe,
 }: Props) {
+  const { locale } = useLanguage();
+  const t = getMessages(locale).avatarDisplay;
   const [mode, setMode] = useState<'2D' | '3D'>('2D');
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -77,7 +81,7 @@ export function AvatarDisplay({
         {/* 2D / 3D Toggle */}
         <div
           role="group"
-          aria-label="表示モード切替"
+          aria-label={locale === 'en' ? 'Switch display mode' : '表示モード切替'}
           className="flex items-center border border-line bg-bg p-0.5"
         >
           <button
@@ -137,7 +141,7 @@ export function AvatarDisplay({
 
       {mode === '3D' && (
         <span className="text-[9px] text-muted font-pixel mt-1.5 flex items-center gap-1">
-          <span>🔄</span> ドラッグで回転・クリックでジャンプ
+          <span>🔄</span> {t.dragHint}
         </span>
       )}
 
@@ -172,7 +176,7 @@ export function AvatarDisplay({
         </button>
       </div>
       <p className="text-[9px] text-muted mt-3 text-center">
-        ※ Skin is fully compatible with Minecraft. Import it to play!
+        {t.mcNote}
       </p>
     </div>
   );

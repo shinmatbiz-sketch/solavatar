@@ -3,20 +3,28 @@ import './globals.css';
 import { Navbar } from '@/components/Navbar';
 import { BottomNav } from '@/components/BottomNav';
 import { WalletProvider } from '@/components/wallet/WalletProvider';
+import { LanguageProvider } from '@/components/i18n/LanguageProvider';
+import { getServerLocale } from '@/lib/i18n/server';
+import { getMessages } from '@/lib/i18n/messages';
 
-export const metadata: Metadata = {
-  title: 'Solavatar — ウォレットで育つピクセルアバター',
-  description:
-    'Solanaアドレスを入れると、オンチェーン活動からピクセルアバターが生まれて育ちます。あなたのウォレットは今どんな姿？',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getServerLocale();
+  const t = getMessages(locale).meta;
+  return {
+    title: t.siteTitle,
+    description: t.siteDescription,
+  };
+}
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const locale = await getServerLocale();
+
   return (
-    <html lang="ja" className="h-full">
+    <html lang={locale} className="h-full">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
@@ -30,13 +38,15 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-full flex flex-col">
-        <WalletProvider>
-          <Navbar />
-          <div className="flex-1 flex flex-col pb-[calc(var(--bottom-nav-h)+env(safe-area-inset-bottom))] md:pb-0">
-            {children}
-          </div>
-          <BottomNav />
-        </WalletProvider>
+        <LanguageProvider initialLocale={locale}>
+          <WalletProvider>
+            <Navbar />
+            <div className="flex-1 flex flex-col pb-[calc(var(--bottom-nav-h)+env(safe-area-inset-bottom))] md:pb-0">
+              {children}
+            </div>
+            <BottomNav />
+          </WalletProvider>
+        </LanguageProvider>
       </body>
     </html>
   );

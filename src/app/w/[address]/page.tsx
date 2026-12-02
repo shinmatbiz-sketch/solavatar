@@ -8,8 +8,9 @@ import { ShareActions } from '@/components/ShareActions';
 import { StatBar } from '@/components/StatBar';
 import { ErrorScreen } from '@/components/ErrorScreen';
 import {
-  STAGE_LABELS,
-  TYPE_LABELS,
+  getRarityLabel,
+  getStageLabel,
+  getTypeLabel,
   shortAddress,
 } from '@/lib/labels';
 import { buildMonthlySeries } from '@/lib/metrics';
@@ -17,31 +18,46 @@ import { getTokenPortfolio, type TokenPortfolio } from '@/lib/portfolio';
 import { getWalletReport, ReportError } from '@/lib/report';
 import { TokenList } from '@/components/TokenList';
 import { MintButton } from '@/components/MintButton';
+import { getServerLocale } from '@/lib/i18n/server';
+import {
+  getLocalizedDemoLabel,
+  getMessages,
+  localizeReportError,
+} from '@/lib/i18n/messages';
+import {
+  getLocalizedElement,
+  getLocalizedSkill,
+  getLocalizedStory,
+} from '@/lib/skin/data';
 
 interface Props {
   params: Promise<{ address: string }>;
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { address } = await params;
+  const [{ address }, locale] = await Promise.all([params, getServerLocale()]);
   const decoded = decodeURIComponent(address);
+  const t = getMessages(locale).meta;
+  const short = shortAddress(decoded);
   return {
-    title: `Solavatar — ${shortAddress(decoded)} のアバター`,
-    description: `${shortAddress(decoded)} のオンチェーン活動から生まれたピクセルアバター`,
+    title: t.walletSimpleTitle(short),
+    description: t.walletSimpleDescription(short),
   };
 }
 
-const STAT_BARS = [
-  { key: 'vitality',  en: 'HP',  ja: 'たいりょく (vitality)',  color: 'secondary' },
-  { key: 'strength',  en: 'ATK', ja: 'きんりょく (strength)',  color: 'accent' },
-  { key: 'charm',     en: 'CHA', ja: 'みりょく (charm)',       color: 'accent' },
-  { key: 'wisdom',    en: 'DEF', ja: 'かしこさ (wisdom)',      color: 'ink' },
-  { key: 'curiosity', en: 'SPD', ja: 'こうきしん (curiosity)', color: 'secondary' },
-] as const;
+const STAT_BAR_COLORS = {
+  vitality: 'secondary',
+  strength: 'accent',
+  charm: 'accent',
+  wisdom: 'ink',
+  curiosity: 'secondary',
+} as const;
 
 export default async function WalletPage({ params }: Props) {
-  const { address } = await params;
+  const [{ address }, locale] = await Promise.all([params, getServerLocale()]);
   const decoded = decodeURIComponent(address);
+  const msg = getMessages(locale);
+  const t = msg.wallet;
 
   let report;
   let portfolio: TokenPortfolio;
@@ -54,15 +70,34 @@ export default async function WalletPage({ params }: Props) {
     // Render (not throw) so the ReportError message survives: a production
     // build redacts Server Component exception messages before they reach
     // the client, but a normally-rendered ErrorScreen keeps the text intact.
-    return (
-      <ErrorScreen
-        message={e instanceof ReportError ? e.message : '不明なエラーが発生しました'}
-      />
-    );
+    const rawMsg =
+      e instanceof ReportError
+        ? e.message
+        : locale === 'en'
+        ? 'An unknown error occurred'
+        : '不明なエラーが発生しました';
+    return <ErrorScreen message={localizeReportError(rawMsg, locale)} />;
   }
 
   const { metrics, stats, demoLabel, network } = report;
+  const localizedDemoLabel = getLocalizedDemoLabel(decoded, demoLabel, locale);
   const charData = generateCharacterData(decoded, stats.stage);
+  const localizedElement = getLocalizedElement(charData.element, locale);
+  const localizedSkill = getLocalizedSkill(
+    charData.className,
+    charData.element,
+    stats.stage,
+    locale,
+    charData.skill,
+  );
+  const localizedStory = getLocalizedStory(
+    charData.className,
+    charData.element,
+    stats.stage,
+    locale,
+  );
+  const localizedRarity = getRarityLabel(stats.rarityLabel, locale);
+  const localizedStage = getStageLabel(stats.stageName, locale);
   const monthlySeries = buildMonthlySeries(metrics.monthly, new Date(), 12);
   const topTypes = Object.entries(metrics.byType)
     .sort(([, a], [, b]) => b - a)
@@ -71,16 +106,16 @@ export default async function WalletPage({ params }: Props) {
 
   return (
     <main className="flex-1 w-full max-w-6xl mx-auto px-5 py-8 flex flex-col gap-6">
-      {(demoLabel || network === 'devnet') && (
+      {(localizedDemoLabel || network === 'devnet') && (
         <header className="flex justify-end gap-2">
-          {demoLabel && (
+          {localizedDemoLabel && (
             <span className="text-xs text-amber border-2 border-amber px-2 py-1 font-pixel">
-              デモ: {demoLabel}
+              {t.demoTagPrefix} {localizedDemoLabel}
             </span>
           )}
           {network === 'devnet' && (
             <span className="text-xs text-accent border-2 border-accent px-2 py-1 font-pixel">
-              DEVNET データ表示中（Mainnet 履歴なし）
+              {t.badgeDevnet}
             </span>
           )}
         </header>
@@ -106,7 +141,7 @@ export default async function WalletPage({ params }: Props) {
             href={`/playground?p1=${encodeURIComponent(decoded)}`}
             className="pixel-btn py-3 px-4 text-center text-xs sm:text-sm tracking-wider font-arcade flex items-center justify-center gap-2 shadow-[0_0_16px_rgba(98,230,168,0.25)]"
           >
-            <span>⚔️</span> このアバターで対戦する
+            <span>{t.arenaCta}</span>
           </Link>
         </aside>
 
@@ -150,10 +185,10 @@ export default async function WalletPage({ params }: Props) {
                       backgroundColor: `${charData.colors.accent}12`,
                     }}
                   >
-                    {charData.element}
+                    {localizedElement}
                   </span>
                   <span className={`rarity-badge rarity-badge--${stats.rarity}`}>
-                    {stats.rarityLabel}
+                    {localizedRarity}
                   </span>
                 </div>
               </div>
@@ -161,37 +196,38 @@ export default async function WalletPage({ params }: Props) {
               {/* Zero-tx notice when neither mainnet nor devnet has history */}
               {metrics.txCount === 0 && (
                 <p className="mb-4 px-3 py-2 text-xs text-amber bg-bg/60 border border-amber/50">
-                  Mainnet / Devnet ともにオンチェーン履歴が 0 件のため Lv.0 になっています。
+                  {t.zeroTxBanner}
                 </p>
               )}
 
               {/* Stats Grid with Radar Chart */}
               <div className="grid grid-cols-1 lg:grid-cols-[1fr_220px] gap-6 items-center">
                 <div className="flex flex-col gap-4">
-                  {STAT_BARS.map((bar) => {
+                  {t.statBars.map((bar) => {
                     const val = stats[bar.key];
                     const stars = Math.floor(val / 100);
-                    const barColor = bar.color === 'ink'
+                    const colorKey = STAT_BAR_COLORS[bar.key];
+                    const barColor = colorKey === 'ink'
                       ? '#eef1ff'
-                      : bar.color === 'accent'
+                      : colorKey === 'accent'
                       ? charData.colors.accent
                       : charData.colors.secondary;
 
-                    const textEl = bar.color === 'ink'
+                    const textEl = colorKey === 'ink'
                       ? <span className="text-ink">{val}</span>
-                      : <span style={{ color: bar.color === 'accent' ? charData.colors.accent : charData.colors.secondary }}>{val}</span>;
+                      : <span style={{ color: colorKey === 'accent' ? charData.colors.accent : charData.colors.secondary }}>{val}</span>;
 
                     return (
                       <StatBar
                         key={bar.key}
-                        label={<><span className="font-arcade text-[11px]">{bar.en}</span> <span className="text-muted ml-2">{bar.ja}</span></>}
+                        label={<><span className="font-arcade text-[11px]">{bar.code}</span> <span className="text-muted ml-2">{bar.label}</span></>}
                         value={
                           <span className="flex items-center gap-1.5">
                             {stars > 0 && (
                               <span
                                 className="text-[10px] tracking-tight"
                                 style={{ color: charData.colors.accent }}
-                                title={`${stars}★ (100ポイント毎)`}
+                                title={t.starsTitle(stars)}
                               >
                                 {'★'.repeat(stars)}
                               </span>
@@ -208,37 +244,37 @@ export default async function WalletPage({ params }: Props) {
                 </div>
 
                 {/* Radar Chart */}
-                <RadarChart stats={stats} />
+                <RadarChart stats={stats} locale={locale} />
               </div>
 
               {/* Special Skill */}
               <div className="mt-6 bg-bg/50 p-4 border border-line">
                 <span className="text-[10px] text-muted block uppercase tracking-widest mb-1 font-arcade">
-                  SPECIAL SKILL
+                  {t.specialSkillHeader}
                 </span>
                 <p
                   className="text-sm tracking-[0.2em]"
                   style={{ color: charData.colors.accent }}
                 >
-                  🔥 {charData.skill}
+                  🔥 {localizedSkill}
                 </p>
               </div>
 
               {/* Story */}
               <div className="mt-4">
                 <span className="text-[10px] text-muted block uppercase tracking-widest mb-2 font-arcade">
-                  BIOGRAPHY & DESTINY
+                  {t.bioHeader}
                 </span>
                 <p className="text-xs text-muted leading-6 bg-bg/30 p-4 border border-line/50 rounded-none">
-                  {charData.story}
+                  {localizedStory}
                 </p>
               </div>
             </div>
 
             {/* Footer */}
             <div className="border-t border-line/50 pt-4 flex justify-between items-center text-[9px] text-muted font-arcade">
-              <span>CLASS: {charData.className.toUpperCase()}</span>
-              <span>SEED HASH: #{decoded.slice(0, 8)}...</span>
+              <span>{t.classPrefix} {charData.className.toUpperCase()}</span>
+              <span>{t.seedPrefix} #{decoded.slice(0, 8)}...</span>
             </div>
           </div>
 
@@ -247,32 +283,33 @@ export default async function WalletPage({ params }: Props) {
             <div className="pixel-glass-card p-6 flex flex-col justify-between fade-in fade-in-delay-2">
               <div>
                 <h2 className="text-sm text-muted tracking-[0.25em] mb-4">
-                  かつどうきろく（12ヶ月）
+                  {t.activityTitle}
                 </h2>
-                <MonthlyChart series={monthlySeries} />
+                <MonthlyChart series={monthlySeries} locale={locale} />
               </div>
               <div className="flex justify-between text-xs text-muted mt-3">
                 <span>
-                  そうトランザクション {metrics.txCount.toLocaleString('ja-JP')}
+                  {t.totalTxBottomLabel}{' '}
+                  {metrics.txCount.toLocaleString(locale === 'en' ? 'en-US' : 'ja-JP')}
                   {report.txCountIsLowerBound && '+'}
                 </span>
-                <span>かつどう日数 {metrics.activeDays}日</span>
+                <span>{t.activeDaysLabel(metrics.activeDays)}</span>
               </div>
             </div>
 
             <div className="pixel-glass-card p-6 fade-in fade-in-delay-2">
               <h2 className="text-sm text-muted tracking-[0.25em] mb-4">
-                かつどうのなかみ
+                {t.txTypeTitle}
               </h2>
               <div className="flex flex-col gap-3">
                 {topTypes.length === 0 && (
-                  <p className="text-muted text-xs">まだかつどうがありません</p>
+                  <p className="text-muted text-xs">{t.noActivity}</p>
                 )}
                 {topTypes.map(([type, count]) => (
                   <div key={type}>
                     <div className="flex justify-between text-xs mb-1">
-                      <span>{TYPE_LABELS[type] ?? type}</span>
-                      <span className="text-muted">{count}件</span>
+                      <span>{getTypeLabel(type, locale)}</span>
+                      <span className="text-muted">{count}{t.txCountSuffix}</span>
                     </div>
                     <div className="stat-bar-track" style={{ height: 10 }}>
                       <div
@@ -284,13 +321,13 @@ export default async function WalletPage({ params }: Props) {
                 ))}
               </div>
               <div className="grid grid-cols-2 gap-2 text-xs text-muted mt-5">
-                <span>ウォレットねんれい {metrics.walletAgeDays}日</span>
-                <span>プログラム {metrics.uniquePrograms}種</span>
+                <span>{t.walletAgeLabel(metrics.walletAgeDays)}</span>
+                <span>{t.programsLabel(metrics.uniquePrograms)}</span>
               </div>
             </div>
 
             <div className="col-span-1 md:col-span-2 fade-in fade-in-delay-3">
-              <TokenList portfolio={portfolio} />
+              <TokenList portfolio={portfolio} locale={locale} />
             </div>
           </div>
 
@@ -300,10 +337,14 @@ export default async function WalletPage({ params }: Props) {
 
       <footer className="flex items-center justify-between mt-4">
         <ShareActions
-          text={`ぼくのSolanaウォレットは Lv.${stats.level} [${stats.rarityLabel}] ${STAGE_LABELS[stats.stageName]} だった！ #Solavatar`}
+          text={
+            locale === 'en'
+              ? `My Solana wallet is Lv.${stats.level} [${localizedRarity}] ${localizedStage}! #Solavatar`
+              : `ぼくのSolanaウォレットは Lv.${stats.level} [${localizedRarity}] ${localizedStage} だった！ #Solavatar`
+          }
         />
         <Link href="/" className="text-xs text-muted hover:text-ink">
-          ◀ べつのアドレスをみる
+          {locale === 'en' ? '◀ Check Another Address' : '◀ べつのアドレスをみる'}
         </Link>
       </footer>
     </main>

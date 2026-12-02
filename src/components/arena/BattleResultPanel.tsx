@@ -3,25 +3,33 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import type { BattleResult } from './types';
+import { useLanguage } from '@/components/i18n/LanguageProvider';
+import { getMessages } from '@/lib/i18n/messages';
+import { getLocalizedSkill } from '@/lib/skin/data';
+import {
+  formatBattleNarration,
+  getLocalizedMvpStatLabel,
+  getLocalizedVictoryTitle,
+} from '@/lib/battle';
 
 interface BattleResultPanelProps {
   result: BattleResult;
   onReplay: () => void;
 }
 
-const STAT_LABELS: Record<string, { en: string; ja: string }> = {
-  vitality: { en: 'HP', ja: 'たいりょく' },
-  strength: { en: 'ATK', ja: 'ちから' },
-  wisdom: { en: 'DEF', ja: 'かしこさ' },
-  curiosity: { en: 'SPD', ja: 'すばやさ' },
-  charm: { en: 'CHA', ja: 'みりょく' },
-};
-
 export function BattleResultPanel({ result, onReplay }: BattleResultPanelProps) {
+  const { locale } = useLanguage();
+  const t = getMessages(locale).arena;
   const [copied, setCopied] = useState(false);
   const [showAllLogs, setShowAllLogs] = useState(false);
 
   const { p1, p2, winner, loser, finishReason, victoryTitle, totalTurns, finalHp, finalHpPct, highlights, events } = result;
+  const locVictoryTitle = getLocalizedVictoryTitle(victoryTitle, locale);
+  const locMvpStat = getLocalizedMvpStatLabel(
+    highlights.mvpStat,
+    locale,
+    highlights.mvpStatLabel,
+  );
 
   const winnerFighter = winner === 'p1' ? p1 : p2;
   const loserFighter = loser === 'p1' ? p1 : p2;
@@ -42,7 +50,12 @@ export function BattleResultPanel({ result, onReplay }: BattleResultPanelProps) 
   const shareOnX = () => {
     if (typeof window === 'undefined') return;
     const url = new URL('https://x.com/intent/post');
-    const text = `ぼくの ${winnerFighter.displayName} が ${loserFighter.displayName} に ${totalTurns}ターンで [${victoryTitle}] 勝利！ #Solavatar`;
+    const text = t.tweetResult(
+      winnerFighter.displayName,
+      loserFighter.displayName,
+      totalTurns,
+      locVictoryTitle,
+    );
     url.searchParams.set('text', text);
     url.searchParams.set('url', window.location.href);
     window.open(url.toString(), '_blank', 'noopener,noreferrer');
@@ -65,22 +78,26 @@ export function BattleResultPanel({ result, onReplay }: BattleResultPanelProps) 
 
         <div className="flex items-center gap-2">
           <span className="rarity-badge rarity-badge--legend text-xs sm:text-sm font-arcade">
-            {finishReason === 'KO' ? '⚡ K.O. FINISH' : '⚖️ JUDGE DECISION'}
+            {finishReason === 'KO' ? t.koFinish : t.judgeDecision}
           </span>
           <span className="text-amber font-arcade text-xs sm:text-sm tracking-widest border border-amber px-2 py-0.5">
-            {victoryTitle}
+            {locVictoryTitle}
           </span>
         </div>
 
         <h1 className="text-2xl sm:text-4xl font-arcade tracking-wider text-ink mt-2">
-          WINNER:{' '}
+          {t.winnerPrefix}{' '}
           <span style={{ color: winnerFighter.colors.accent }}>
             {winnerFighter.displayName}
           </span>
         </h1>
 
         <p className="text-sm text-muted font-pixel">
-          決着ターン: <span className="text-amber font-bold">{totalTurns}ターン</span> | 残HP:{' '}
+          {t.decidingTurnLabel}{' '}
+          <span className="text-amber font-bold">
+            {totalTurns}{locale === 'en' ? ` ${t.turnUnit}` : t.turnUnit}
+          </span>{' '}
+          | {t.remainingHpLabel}{' '}
           <span className="text-accent font-bold">
             {finalHp[winner]} ({finalHpPct[winner]}%)
           </span>
@@ -93,7 +110,7 @@ export function BattleResultPanel({ result, onReplay }: BattleResultPanelProps) 
             onClick={shareOnX}
             className="pixel-btn px-5 py-2.5 text-xs font-arcade flex items-center gap-2 bg-[#1d9bf0] text-white border-[#0c7abf]"
           >
-            <span>𝕏</span> Xで結果をシェア
+            <span>𝕏</span> {t.shareXBtn}
           </button>
 
           <button
@@ -101,7 +118,7 @@ export function BattleResultPanel({ result, onReplay }: BattleResultPanelProps) 
             onClick={copyUrl}
             className="pixel-btn pixel-btn--ghost px-4 py-2.5 text-xs font-pixel"
           >
-            {copied ? '✅ 対戦URLをコピーした！' : '📋 対戦URLをコピー'}
+            {copied ? t.copiedBattleUrl : t.copyBattleUrl}
           </button>
 
           <button
@@ -109,14 +126,14 @@ export function BattleResultPanel({ result, onReplay }: BattleResultPanelProps) 
             onClick={onReplay}
             className="pixel-btn pixel-btn--ghost px-4 py-2.5 text-xs font-pixel"
           >
-            🔄 バトルを再視聴
+            {t.rewatchBtn}
           </button>
 
           <Link
             href={`/playground?p1=${encodeURIComponent(winnerFighter.address)}`}
             className="pixel-btn px-4 py-2.5 text-xs font-pixel"
           >
-            ⚔️ 勝者で別の相手と戦う
+            {t.nextOpponentBtn}
           </Link>
         </div>
       </div>
@@ -125,17 +142,17 @@ export function BattleResultPanel({ result, onReplay }: BattleResultPanelProps) 
       <div className="pixel-glass-card p-6">
         <div className="flex items-center justify-between border-b border-line pb-3 mb-5">
           <h2 className="text-sm font-arcade text-ink tracking-wider flex items-center gap-2">
-            <span className="text-accent">▣</span> 5ステータス直接対決
+            <span className="text-accent">▣</span> {t.statsCompareTitle}
           </h2>
           <div className="text-[10px] text-muted font-pixel">
-            ★ = 100pt毎のリミットブレイク
+            {t.limitBreakHint}
           </div>
         </div>
 
         {/* Attribute Advantage Banner */}
         <div className="grid grid-cols-2 gap-3 mb-5 p-2.5 bg-bg/60 border border-line text-xs font-pixel">
           <div className="flex items-center justify-between">
-            <span className="text-muted">P1 属性相性:</span>
+            <span className="text-muted">{t.p1Compat}</span>
             <span
               className={`font-arcade text-[10px] ${
                 p1.elementMultiplier > 1.0
@@ -146,15 +163,15 @@ export function BattleResultPanel({ result, onReplay }: BattleResultPanelProps) 
               }`}
             >
               {p1.elementMultiplier > 1.0
-                ? `有利 ×${p1.elementMultiplier.toFixed(2)}`
+                ? t.compatAdvantage(p1.elementMultiplier.toFixed(2))
                 : p1.elementMultiplier < 1.0
-                ? `不利 ×${p1.elementMultiplier.toFixed(2)}`
-                : '等倍 ×1.0'}
+                ? t.compatDisadvantage(p1.elementMultiplier.toFixed(2))
+                : t.compatNeutral}
             </span>
           </div>
 
           <div className="flex items-center justify-between">
-            <span className="text-muted">P2 属性相性:</span>
+            <span className="text-muted">{t.p2Compat}</span>
             <span
               className={`font-arcade text-[10px] ${
                 p2.elementMultiplier > 1.0
@@ -165,10 +182,10 @@ export function BattleResultPanel({ result, onReplay }: BattleResultPanelProps) 
               }`}
             >
               {p2.elementMultiplier > 1.0
-                ? `有利 ×${p2.elementMultiplier.toFixed(2)}`
+                ? t.compatAdvantage(p2.elementMultiplier.toFixed(2))
                 : p2.elementMultiplier < 1.0
-                ? `不利 ×${p2.elementMultiplier.toFixed(2)}`
-                : '等倍 ×1.0'}
+                ? t.compatDisadvantage(p2.elementMultiplier.toFixed(2))
+                : t.compatNeutral}
             </span>
           </div>
         </div>
@@ -201,10 +218,10 @@ export function BattleResultPanel({ result, onReplay }: BattleResultPanelProps) 
 
                   <div className="flex items-center gap-2">
                     <span className="font-arcade text-[10px] text-ink">
-                      {STAT_LABELS[key]?.en}
+                      {t.statAxisShort[key]?.code}
                     </span>
                     <span className="text-[10px] text-muted hidden sm:inline">
-                      ({STAT_LABELS[key]?.ja})
+                      ({t.statAxisShort[key]?.name})
                     </span>
                   </div>
 
@@ -249,7 +266,7 @@ export function BattleResultPanel({ result, onReplay }: BattleResultPanelProps) 
         {/* Max Damage */}
         <div className="pixel-glass-card p-4 flex flex-col justify-between">
           <span className="text-[10px] text-muted font-arcade uppercase">
-            MAX DAMAGE
+            {t.maxDamageTitle}
           </span>
           <div className="my-2">
             <span className="text-2xl font-arcade text-danger">
@@ -265,39 +282,39 @@ export function BattleResultPanel({ result, onReplay }: BattleResultPanelProps) 
         {/* Skill & Crit Stats */}
         <div className="pixel-glass-card p-4 flex flex-col justify-between">
           <span className="text-[10px] text-muted font-arcade uppercase">
-            SKILL & CRIT COUNTS
+            {t.skillCritTitle}
           </span>
           <div className="grid grid-cols-2 gap-2 my-2 text-xs font-mono">
             <div>
-              <p className="text-muted text-[10px]">必殺発動</p>
+              <p className="text-muted text-[10px]">{t.skillFiredLabel}</p>
               <p className="text-amber font-bold">
-                P1: {highlights.p1SkillCount}回 / P2: {highlights.p2SkillCount}回
+                {t.timesLabel(highlights.p1SkillCount, highlights.p2SkillCount)}
               </p>
             </div>
             <div>
-              <p className="text-muted text-[10px]">CRITICAL</p>
+              <p className="text-muted text-[10px]">{t.critLabel}</p>
               <p className="text-danger font-bold">
-                P1: {highlights.p1CritCount}回 / P2: {highlights.p2CritCount}回
+                {t.timesLabel(highlights.p1CritCount, highlights.p2CritCount)}
               </p>
             </div>
           </div>
           <span className="text-xs text-muted font-pixel">
-            回避: P1 {highlights.p1EvadeCount}回 / P2 {highlights.p2EvadeCount}回
+            {t.evadeSummary(highlights.p1EvadeCount, highlights.p2EvadeCount)}
           </span>
         </div>
 
         {/* MVP Stat */}
         <div className="pixel-glass-card p-4 flex flex-col justify-between">
           <span className="text-[10px] text-muted font-arcade uppercase">
-            MVP STAT
+            {t.mvpStatTitle}
           </span>
           <div className="my-2">
             <span className="text-lg font-arcade text-accent">
-              {highlights.mvpStatLabel}
+              {locMvpStat}
             </span>
           </div>
           <span className="text-xs text-muted font-pixel">
-            勝負の決定打となったステータス
+            {t.mvpStatDesc}
           </span>
         </div>
       </div>
@@ -306,55 +323,76 @@ export function BattleResultPanel({ result, onReplay }: BattleResultPanelProps) 
       <div className="pixel-glass-card p-5">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-sm font-arcade text-ink tracking-wider flex items-center gap-2">
-            <span>📜</span> 全ターンログ ({events.length}アクション)
+            <span>📜</span> {t.turnLogTitle(events.length)}
           </h2>
           <button
             type="button"
             onClick={() => setShowAllLogs((v) => !v)}
             className="pixel-btn pixel-btn--ghost px-3 py-1 text-xs"
           >
-            {showAllLogs ? '▲ 折りたたむ' : '▼ すべて見る'}
+            {showAllLogs ? t.collapseBtn : t.expandAllBtn}
           </button>
         </div>
 
         <div className="flex flex-col gap-2 max-h-[480px] overflow-y-auto pr-1">
-          {(showAllLogs ? events : events.slice(0, 4)).map((ev) => (
-            <div
-              key={ev.step}
-              className="p-3 bg-bg/70 border border-line text-xs font-pixel flex flex-col sm:flex-row sm:items-center justify-between gap-2"
-            >
-              <div className="flex items-center gap-2">
-                <span className="px-1.5 py-0.5 bg-surface border border-line text-[9px] font-arcade text-amber">
-                  T{ev.turn} #{ev.step}
-                </span>
-                <span className="font-arcade text-[10px] text-muted">
-                  [{ev.attacker.toUpperCase()}]
-                </span>
-                <span className="text-ink">{ev.narration}</span>
-              </div>
+          {(showAllLogs ? events : events.slice(0, 4)).map((ev) => {
+            const attacker = ev.attacker === 'p1' ? p1 : p2;
+            const defender = ev.defender === 'p1' ? p1 : p2;
+            const locSkill =
+              ev.actionType === 'skill'
+                ? getLocalizedSkill(
+                    attacker.className,
+                    attacker.element,
+                    attacker.stats.stage,
+                    locale,
+                    ev.skillName ?? attacker.skill,
+                  )
+                : null;
+            const narration = formatBattleNarration(
+              ev,
+              attacker.displayName,
+              defender.displayName,
+              locSkill,
+              locale,
+            );
+            return (
+              <div
+                key={ev.step}
+                className="p-3 bg-bg/70 border border-line text-xs font-pixel flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+              >
+                <div className="flex items-center gap-2">
+                  <span className="px-1.5 py-0.5 bg-surface border border-line text-[9px] font-arcade text-amber">
+                    T{ev.turn} #{ev.step}
+                  </span>
+                  <span className="font-arcade text-[10px] text-muted">
+                    [{ev.attacker.toUpperCase()}]
+                  </span>
+                  <span className="text-ink">{narration}</span>
+                </div>
 
-              <div className="flex items-center gap-2 self-end sm:self-auto text-[10px] font-mono text-muted">
-                {ev.actionType === 'skill' && (
-                  <span className="px-1.5 py-0.5 bg-amber/20 text-amber border border-amber font-arcade text-[8px]">
-                    SKILL
+                <div className="flex items-center gap-2 self-end sm:self-auto text-[10px] font-mono text-muted">
+                  {ev.actionType === 'skill' && (
+                    <span className="px-1.5 py-0.5 bg-amber/20 text-amber border border-amber font-arcade text-[8px]">
+                      SKILL
+                    </span>
+                  )}
+                  {ev.isCrit && (
+                    <span className="px-1.5 py-0.5 bg-danger/20 text-danger border border-danger font-arcade text-[8px]">
+                      CRIT
+                    </span>
+                  )}
+                  {ev.isEvaded && (
+                    <span className="px-1.5 py-0.5 bg-accent/20 text-accent border border-accent font-arcade text-[8px]">
+                      EVADED
+                    </span>
+                  )}
+                  <span>
+                    P1: {ev.p1HpAfter} HP | P2: {ev.p2HpAfter} HP
                   </span>
-                )}
-                {ev.isCrit && (
-                  <span className="px-1.5 py-0.5 bg-danger/20 text-danger border border-danger font-arcade text-[8px]">
-                    CRIT
-                  </span>
-                )}
-                {ev.isEvaded && (
-                  <span className="px-1.5 py-0.5 bg-accent/20 text-accent border border-accent font-arcade text-[8px]">
-                    EVADED
-                  </span>
-                )}
-                <span>
-                  P1: {ev.p1HpAfter} HP | P2: {ev.p2HpAfter} HP
-                </span>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
 
@@ -368,7 +406,7 @@ export function BattleResultPanel({ result, onReplay }: BattleResultPanelProps) 
             <span className="text-xl">👤</span>
             <div>
               <p className="text-xs font-arcade text-ink">{p1.displayName}</p>
-              <p className="text-[10px] text-muted">ステータスシートを見る</p>
+              <p className="text-[10px] text-muted">{t.viewStatusSheet}</p>
             </div>
           </div>
           <span className="text-muted text-xs">▸</span>
@@ -382,7 +420,7 @@ export function BattleResultPanel({ result, onReplay }: BattleResultPanelProps) 
             <span className="text-xl">👤</span>
             <div>
               <p className="text-xs font-arcade text-ink">{p2.displayName}</p>
-              <p className="text-[10px] text-muted">ステータスシートを見る</p>
+              <p className="text-[10px] text-muted">{t.viewStatusSheet}</p>
             </div>
           </div>
           <span className="text-muted text-xs">▸</span>

@@ -2,29 +2,29 @@ import type { Metadata } from 'next';
 import { ArenaSelectClient, type DemoProfileSummary } from '@/components/arena/ArenaSelectClient';
 import { getWalletReport } from '@/lib/report';
 import { generateCharacterData } from '@/lib/skinGenerator';
+import { getServerLocale } from '@/lib/i18n/server';
+import { getMessages } from '@/lib/i18n/messages';
 
 interface Props {
   searchParams: Promise<{ p1?: string; p2?: string }>;
 }
 
-export const metadata: Metadata = {
-  title: 'Solavatar プレイグラウンド — 3D VS アリーナ',
-  description: 'Solanaウォレットのアバター同士を戦わせる決定論的3Dオートバトルアリーナ',
-};
-
-const DEMO_TARGETS = [
-  { id: 'demo:newbie', name: 'Newbie', label: 'はじめたばかり' },
-  { id: 'demo:degen', name: 'Degen', label: 'DeFiデゲン' },
-  { id: 'demo:og', name: 'OG', label: '古参ホルダー' },
-  { id: 'demo:ancient', name: 'Ancient', label: '超クジラ' },
-];
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getServerLocale();
+  const t = getMessages(locale).meta;
+  return {
+    title: t.playgroundTitle,
+    description: t.playgroundDescription,
+  };
+}
 
 export default async function PlaygroundPage({ searchParams }: Props) {
-  const params = await searchParams;
+  const [params, locale] = await Promise.all([searchParams, getServerLocale()]);
+  const demoTargets = getMessages(locale).arena.demoChars;
 
   const demoSummaries: Record<string, DemoProfileSummary> = {};
   await Promise.all(
-    DEMO_TARGETS.map(async (target) => {
+    demoTargets.map(async (target) => {
       try {
         const report = await getWalletReport(target.id);
         const charData = generateCharacterData(target.id, report.stats.stage);

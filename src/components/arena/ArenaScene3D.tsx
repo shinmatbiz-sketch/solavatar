@@ -6,6 +6,9 @@ import type { FighterSnapshot, BattleTurnEvent, FighterSide, CameraMode } from '
 import { buildVoxelAvatar, type AvatarInstance } from './VoxelAvatarBuilder';
 import { createElementalVfxController } from './elementalVfx';
 import { ArenaFallback2D } from './ArenaFallback2D';
+import { useLanguage } from '@/components/i18n/LanguageProvider';
+import { getMessages } from '@/lib/i18n/messages';
+import { getLocalizedSkill } from '@/lib/skin/data';
 
 interface ArenaScene3DProps {
   p1: FighterSnapshot;
@@ -48,6 +51,8 @@ export function ArenaScene3D({
   cameraMode,
   onCameraModeChange,
 }: ArenaScene3DProps) {
+  const { locale } = useLanguage();
+  const t = getMessages(locale).arena;
   const containerRef = useRef<HTMLDivElement>(null);
 
   const [hasWebGL, setHasWebGL] = useState(true);
@@ -625,12 +630,29 @@ export function ArenaScene3D({
             onClick={() => setManual2D(false)}
             className="absolute top-3 right-3 z-30 pixel-btn px-2.5 py-1 text-[10px]"
           >
-            🎮 3Dアリーナへ切替
+            {t.mode3dBtn}
           </button>
         )}
       </div>
     );
   }
+
+  const activeAttacker = activeEvent
+    ? activeEvent.attacker === 'p1'
+      ? p1
+      : p2
+    : null;
+  const activeSkillLabel = activeEvent
+    ? activeAttacker
+      ? getLocalizedSkill(
+          activeAttacker.className,
+          activeAttacker.element,
+          activeAttacker.stats.stage,
+          locale,
+          activeEvent.skillName ?? t.specialSkillFallback,
+        )
+      : activeEvent.skillName ?? t.specialSkillFallback
+    : t.specialSkillFallback;
 
   return (
     <div className="relative w-full h-[360px] sm:h-[420px] bg-[#0b0e1d] overflow-hidden select-none border-2 border-line">
@@ -642,7 +664,7 @@ export function ArenaScene3D({
         {/* Camera Selector Pills */}
         <div className="flex items-center gap-1.5 p-1 bg-surface/85 backdrop-blur border border-line pointer-events-auto">
           <span className="text-[9px] text-muted font-arcade px-1.5 hidden sm:inline">
-            CAMERA:
+            {t.cameraLabel}
           </span>
           {(['vs', 'dynamic', 'orbit'] as CameraMode[]).map((mode) => (
             <button
@@ -655,7 +677,7 @@ export function ArenaScene3D({
                   : 'text-muted hover:text-ink hover:bg-surface-2'
               }`}
             >
-              {mode === 'vs' ? 'VS固定' : mode === 'dynamic' ? 'ダイナミック' : '360°'}
+              {mode === 'vs' ? t.camVs : mode === 'dynamic' ? t.camDynamic : t.camOrbit}
             </button>
           ))}
         </div>
@@ -665,9 +687,9 @@ export function ArenaScene3D({
           type="button"
           onClick={() => setManual2D(true)}
           className="pointer-events-auto px-2 py-1 bg-surface/85 backdrop-blur border border-line text-[9px] text-muted hover:text-accent font-arcade"
-          title="2Dピクセルアリーナに切り替えます"
+          title={t.mode2dTitle}
         >
-          2Dモード
+          {t.mode2dBtn}
         </button>
       </div>
 
@@ -675,7 +697,7 @@ export function ArenaScene3D({
       {cameraMode === 'orbit' && (
         <div className="absolute bottom-3 inset-x-0 flex justify-center pointer-events-none z-20">
           <span className="px-2.5 py-1 bg-bg/80 border border-line/70 text-[9px] text-muted/80 font-pixel">
-            ドラッグで視点を360°回転できます
+            {t.orbitHint}
           </span>
         </div>
       )}
@@ -690,9 +712,9 @@ export function ArenaScene3D({
               color: activeEvent.attacker === 'p1' ? p1.colors.accent : p2.colors.accent,
             }}
           >
-            <span className="text-amber">⚡ SPECIAL SKILL</span>
+            <span className="text-amber">{t.specialSkillBanner}</span>
             <span className="text-line">|</span>
-            <span className="text-ink font-bold">{activeEvent.skillName ?? '必殺技'}</span>
+            <span className="text-ink font-bold">{activeSkillLabel}</span>
           </div>
         </div>
       )}

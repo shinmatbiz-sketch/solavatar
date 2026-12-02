@@ -6,7 +6,10 @@ import { useRouter } from 'next/navigation';
 import { BASE58_ADDRESS } from '@/lib/address';
 import { isDemoAddress } from '@/lib/fixtures';
 import { generateCharacterData, computeFrontView, ANCIENT_STAGE } from '@/lib/skinGenerator';
+import { getLocalizedElement } from '@/lib/skin/data';
 import { useWallet } from '@/components/wallet/WalletProvider';
+import { useLanguage } from '@/components/i18n/LanguageProvider';
+import { getMessages } from '@/lib/i18n/messages';
 
 export interface DemoProfileSummary {
   id: string;
@@ -27,33 +30,19 @@ interface ArenaSelectClientProps {
   demoProfiles?: Record<string, DemoProfileSummary>;
 }
 
-const DEMO_CHARS = [
-  { id: 'demo:newbie', name: 'Newbie', label: 'はじめたばかり', stage: 0 },
-  { id: 'demo:degen', name: 'Degen', label: 'DeFiデゲン', stage: 2 },
-  { id: 'demo:og', name: 'OG', label: '古参ホルダー', stage: 4 },
-  { id: 'demo:ancient', name: 'Ancient', label: '超クジラ', stage: 6 },
+const DEMO_CHAR_IDS = [
+  'demo:newbie',
+  'demo:degen',
+  'demo:og',
+  'demo:ancient',
 ] as const;
 
-const RECOMMENDED_MATCHES = [
-  {
-    title: '🔥 好カード対決',
-    desc: 'DeFi・NFTを駆け巡るデゲン vs 2021年からの古参ホルダー',
-    p1: 'demo:degen',
-    p2: 'demo:og',
-  },
-  {
-    title: '⚡ 下剋上挑戦',
-    desc: 'はじめたてのビギナーが歴戦のデゲンに挑む！',
-    p1: 'demo:newbie',
-    p2: 'demo:degen',
-  },
-  {
-    title: '👑 超クジラ討伐戦',
-    desc: '古参ホルダー vs オンチェーン全知全能の超クジラ',
-    p1: 'demo:og',
-    p2: 'demo:ancient',
-  },
-];
+function pickRandomDemoPair(): [string, string] {
+  const r1 = DEMO_CHAR_IDS[Math.floor(Math.random() * DEMO_CHAR_IDS.length)];
+  const filtered = DEMO_CHAR_IDS.filter((id) => id !== r1);
+  const r2 = filtered[Math.floor(Math.random() * filtered.length)];
+  return [r1, r2];
+}
 
 function isValidAddress(addr: string): boolean {
   const trimmed = addr.trim();
@@ -75,6 +64,8 @@ export function ArenaSelectClient({
 }: ArenaSelectClientProps) {
   const router = useRouter();
   const { connectedAddress } = useWallet();
+  const { locale } = useLanguage();
+  const t = getMessages(locale).arena;
 
   const [p1, setP1] = useState(initialP1);
   const [p2, setP2] = useState(initialP2);
@@ -91,13 +82,7 @@ export function ArenaSelectClient({
 
   // Pick Random Matchup
   const handleRandom = () => {
-    const list = DEMO_CHARS.map((c) => c.id);
-    const r1 = list[Math.floor(Math.random() * list.length)];
-    let r2 = list[Math.floor(Math.random() * list.length)];
-    if (r1 === r2) {
-      const filtered = list.filter((id) => id !== r1);
-      r2 = filtered[Math.floor(Math.random() * filtered.length)];
-    }
+    const [r1, r2] = pickRandomDemoPair();
     setP1(r1);
     setP2(r2);
   };
@@ -186,23 +171,23 @@ export function ArenaSelectClient({
       {/* Title Header */}
       <div className="text-center flex flex-col items-center gap-2">
         <div className="inline-flex items-center gap-2 px-3 py-1 bg-surface border border-line text-xs font-arcade text-accent mb-1">
-          <span>▚▚</span> SOLAVATAR 3D ARENA
+          <span>▚▚</span> {t.badge}
         </div>
         <h1 className="text-2xl sm:text-4xl font-arcade tracking-wider text-ink">
-          ARENA SELECT
+          {t.selectTitle}
         </h1>
         <p className="text-sm text-muted font-pixel max-w-md leading-6">
-          対戦させたい2つのウォレットアドレスを入力するか、デモアバターを選んでバトルを開始しよう！
+          {t.selectSubtitle}
         </p>
       </div>
 
       {/* Recommended Match Cards (1-Click Direct Fight Links) */}
       <div className="flex flex-col gap-3">
         <span className="text-[10px] font-arcade text-muted uppercase tracking-wider">
-          RECOMMENDED MATCHES — 1クリック即対戦
+          {t.recommendedHeading}
         </span>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          {RECOMMENDED_MATCHES.map((m) => (
+          {t.recommendedMatches.map((m) => (
             <Link
               key={m.title}
               href={`/playground/${encodeURIComponent(m.p1)}/${encodeURIComponent(m.p2)}`}
@@ -228,21 +213,21 @@ export function ArenaSelectClient({
         {/* P1 Column */}
         <div className="pixel-frame p-5 bg-surface flex flex-col gap-4">
           <div className="flex items-center justify-between border-b border-line pb-2">
-            <span className="text-xs font-arcade text-accent">1P (LEFT)</span>
+            <span className="text-xs font-arcade text-accent">{t.p1Header}</span>
             {connectedAddress && (
               <button
                 type="button"
                 onClick={() => setP1(connectedAddress)}
                 className="pixel-btn pixel-btn--ghost px-2 py-0.5 text-[10px]"
               >
-                🎮 自分のウォレット
+                {t.myWallet}
               </button>
             )}
           </div>
 
           {/* Quick Demo Chips */}
           <div className="flex flex-wrap gap-1.5">
-            {DEMO_CHARS.map((c) => {
+            {t.demoChars.map((c) => {
               const summary = demoProfiles[c.id];
               return (
                 <button
@@ -264,18 +249,18 @@ export function ArenaSelectClient({
           {/* Address Input */}
           <div>
             <label htmlFor="p1-input" className="block text-[10px] text-muted mb-1 font-mono">
-              Solana Address or demo:*
+              {t.addressLabel}
             </label>
             <input
               id="p1-input"
               type="text"
               value={p1}
               onChange={(e) => setP1(e.target.value.trim())}
-              placeholder="Base58 または demo:degen"
+              placeholder={t.p1Placeholder}
               className="pixel-input w-full px-3 py-2 text-xs font-mono"
             />
             {!p1Valid && p1.length > 0 && (
-              <p className="text-[10px] text-danger mt-1">有効なSolanaアドレスを入力してください</p>
+              <p className="text-[10px] text-danger mt-1">{t.invalidAddress}</p>
             )}
           </div>
 
@@ -289,13 +274,13 @@ export function ArenaSelectClient({
                     <p className="text-xs font-arcade text-ink truncate">{p1Preview.name}</p>
                     <span className="text-[9px] text-amber font-mono">Lv.{p1Preview.level}</span>
                   </div>
-                  <p className="text-[10px] text-accent font-pixel">クラス: {p1Preview.className}</p>
-                  <p className="text-[10px] text-muted font-pixel">属性: {p1Preview.element}</p>
-                  <p className="text-[9px] text-amber font-mono">総合スコア: {p1Preview.total} pt</p>
+                  <p className="text-[10px] text-accent font-pixel">{t.classPrefix} {p1Preview.className}</p>
+                  <p className="text-[10px] text-muted font-pixel">{t.elementPrefix} {getLocalizedElement(p1Preview.element, locale)}</p>
+                  <p className="text-[9px] text-amber font-mono">{t.scorePrefix} {p1Preview.total} {t.scoreUnit}</p>
                 </div>
               </div>
             ) : (
-              <span className="text-xs text-muted/60 font-pixel">未入力または無効なアドレス</span>
+              <span className="text-xs text-muted/60 font-pixel">{t.emptyPreview}</span>
             )}
           </div>
         </div>
@@ -306,10 +291,10 @@ export function ArenaSelectClient({
             type="button"
             onClick={handleSwap}
             className="pixel-btn pixel-btn--ghost px-3 py-2 text-xs flex items-center gap-1"
-            title="左右ファイターを入れ替えます"
+            title={t.swapTitle}
           >
             <span className="font-arcade">⇄</span>
-            <span className="text-[10px] hidden md:inline">入れ替え</span>
+            <span className="text-[10px] hidden md:inline">{t.swapBtn}</span>
           </button>
 
           <span className="font-arcade text-amber text-lg px-2">VS</span>
@@ -318,31 +303,31 @@ export function ArenaSelectClient({
             type="button"
             onClick={handleRandom}
             className="pixel-btn pixel-btn--ghost px-3 py-2 text-xs flex items-center gap-1"
-            title="ランダム対戦を選びます"
+            title={t.randomTitle}
           >
             <span>🎲</span>
-            <span className="text-[10px] hidden md:inline">ランダム</span>
+            <span className="text-[10px] hidden md:inline">{t.randomBtn}</span>
           </button>
         </div>
 
         {/* P2 Column */}
         <div className="pixel-frame p-5 bg-surface flex flex-col gap-4">
           <div className="flex items-center justify-between border-b border-line pb-2">
-            <span className="text-xs font-arcade text-danger">2P (RIGHT)</span>
+            <span className="text-xs font-arcade text-danger">{t.p2Header}</span>
             {connectedAddress && (
               <button
                 type="button"
                 onClick={() => setP2(connectedAddress)}
                 className="pixel-btn pixel-btn--ghost px-2 py-0.5 text-[10px]"
               >
-                🎮 自分のウォレット
+                {t.myWallet}
               </button>
             )}
           </div>
 
           {/* Quick Demo Chips */}
           <div className="flex flex-wrap gap-1.5">
-            {DEMO_CHARS.map((c) => {
+            {t.demoChars.map((c) => {
               const summary = demoProfiles[c.id];
               return (
                 <button
@@ -364,18 +349,18 @@ export function ArenaSelectClient({
           {/* Address Input */}
           <div>
             <label htmlFor="p2-input" className="block text-[10px] text-muted mb-1 font-mono">
-              Solana Address or demo:*
+              {t.addressLabel}
             </label>
             <input
               id="p2-input"
               type="text"
               value={p2}
               onChange={(e) => setP2(e.target.value.trim())}
-              placeholder="Base58 または demo:og"
+              placeholder={t.p2Placeholder}
               className="pixel-input w-full px-3 py-2 text-xs font-mono"
             />
             {!p2Valid && p2.length > 0 && (
-              <p className="text-[10px] text-danger mt-1">有効なSolanaアドレスを入力してください</p>
+              <p className="text-[10px] text-danger mt-1">{t.invalidAddress}</p>
             )}
           </div>
 
@@ -391,13 +376,13 @@ export function ArenaSelectClient({
                     <p className="text-xs font-arcade text-ink truncate">{p2Preview.name}</p>
                     <span className="text-[9px] text-amber font-mono">Lv.{p2Preview.level}</span>
                   </div>
-                  <p className="text-[10px] text-danger font-pixel">クラス: {p2Preview.className}</p>
-                  <p className="text-[10px] text-muted font-pixel">属性: {p2Preview.element}</p>
-                  <p className="text-[9px] text-amber font-mono">総合スコア: {p2Preview.total} pt</p>
+                  <p className="text-[10px] text-danger font-pixel">{t.classPrefix} {p2Preview.className}</p>
+                  <p className="text-[10px] text-muted font-pixel">{t.elementPrefix} {getLocalizedElement(p2Preview.element, locale)}</p>
+                  <p className="text-[9px] text-amber font-mono">{t.scorePrefix} {p2Preview.total} {t.scoreUnit}</p>
                 </div>
               </div>
             ) : (
-              <span className="text-xs text-muted/60 font-pixel">未入力または無効なアドレス</span>
+              <span className="text-xs text-muted/60 font-pixel">{t.emptyPreview}</span>
             )}
           </div>
         </div>
@@ -415,10 +400,10 @@ export function ArenaSelectClient({
               : 'opacity-50 cursor-not-allowed bg-muted text-bg border-line'
           }`}
         >
-          ⚔️ INSERT COIN — FIGHT!
+          {t.fightCta}
         </button>
         <span className="text-[11px] text-muted font-pixel">
-          決定論的バトルシミュレータにより100%同一の結果がURLで再現されます
+          {t.deterministicNote}
         </span>
       </div>
     </div>

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { buildVoxelAvatarFromSpec, type AvatarInstance } from './arena/VoxelAvatarBuilder';
+import { useLanguage } from './i18n/LanguageProvider';
 
 interface AvatarViewer3DProps {
   name: string;
@@ -39,6 +40,7 @@ export function AvatarViewer3D({
   rarity,
   onWebGLUnavailable,
 }: AvatarViewer3DProps) {
+  const { locale } = useLanguage();
   const containerRef = useRef<HTMLDivElement>(null);
   const [webglSupported, setWebglSupported] = useState(true);
 
@@ -335,7 +337,11 @@ export function AvatarViewer3D({
   if (!webglSupported) {
     return (
       <div className="w-full h-full flex flex-col items-center justify-center p-4 bg-bg text-center text-xs text-muted font-pixel">
-        <span>WebGL未対応のため2D表示をご利用ください</span>
+        <span>
+          {locale === 'en'
+            ? 'WebGL is unavailable — please use 2D view'
+            : 'WebGL未対応のため2D表示をご利用ください'}
+        </span>
       </div>
     );
   }

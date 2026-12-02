@@ -1,5 +1,7 @@
-import { STAT_AXES } from '@/lib/labels';
+import { STAT_AXES, getStatAxes } from '@/lib/labels';
 import type { WalletStats } from '@/lib/types';
+import type { Locale } from '@/lib/i18n/types';
+import { getMessages } from '@/lib/i18n/messages';
 
 const CX = 110;
 const CY = 108;
@@ -16,13 +18,21 @@ function ring(value: number): string {
 }
 
 /** Single-series pentagon radar of the five pet stats (clamped at 100). */
-export function RadarChart({ stats }: { stats: WalletStats }) {
-  const data = STAT_AXES.map((a, i) =>
+export function RadarChart({
+  stats,
+  locale = 'ja',
+}: {
+  stats: WalletStats;
+  locale?: Locale;
+}) {
+  const axes = getStatAxes(locale);
+  const t = getMessages(locale).wallet;
+  const data = axes.map((a, i) =>
     point(i, Math.min(100, stats[a.key] as number)),
   );
 
   return (
-    <svg viewBox="-16 0 252 216" role="img" aria-label="ステータスレーダーチャート">
+    <svg viewBox="-16 0 252 216" role="img" aria-label={t.radarAriaLabel}>
       {[25, 50, 75, 100].map((v) => (
         <polygon
           key={v}
@@ -32,7 +42,7 @@ export function RadarChart({ stats }: { stats: WalletStats }) {
           strokeWidth={v === 100 ? 1.5 : 0.75}
         />
       ))}
-      {STAT_AXES.map((_, i) => {
+      {axes.map((_, i) => {
         const [x, y] = point(i, 100);
         return (
           <line
@@ -57,7 +67,7 @@ export function RadarChart({ stats }: { stats: WalletStats }) {
       {data.map(([x, y], i) => (
         <circle key={i} cx={x} cy={y} r={3} fill="var(--accent)" stroke="var(--surface)" strokeWidth={1.5} />
       ))}
-      {STAT_AXES.map((a, i) => {
+      {axes.map((a, i) => {
         const [x, y] = point(i, 128);
         return (
           <text

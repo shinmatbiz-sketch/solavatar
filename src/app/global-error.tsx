@@ -1,6 +1,23 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
+import { LANG_COOKIE_NAME, type Locale } from '@/lib/i18n/types';
+import { detectLocaleFromAcceptLanguage, parseLangCookie } from '@/lib/i18n/detect';
+import { getMessages } from '@/lib/i18n/messages';
+
+const subscribeNoop = () => () => {};
+const getServerSnapshot = (): Locale => 'en';
+
+function getClientLocale(): Locale {
+  const cookieMatch = document.cookie
+    .split('; ')
+    .find((row) => row.startsWith(`${LANG_COOKIE_NAME}=`))
+    ?.split('=')[1];
+  return (
+    parseLangCookie(cookieMatch) ??
+    detectLocaleFromAcceptLanguage(navigator.language)
+  );
+}
 
 /**
  * Global error boundary — catches errors in the root layout.
@@ -13,14 +30,22 @@ export default function GlobalError({
   error: Error & { digest?: string };
   unstable_retry: () => void;
 }) {
+  const locale = useSyncExternalStore(
+    subscribeNoop,
+    getClientLocale,
+    getServerSnapshot,
+  );
+
   useEffect(() => {
     console.error('[Solavatar] Global error:', error);
   }, [error]);
 
+  const msg = getMessages(locale);
+
   return (
-    <html lang="ja">
+    <html lang={locale}>
       <head>
-        <title>Solavatar — エラーが発生しました</title>
+        <title>{msg.meta.globalErrorTitle}</title>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
           rel="preconnect"
@@ -69,12 +94,12 @@ export default function GlobalError({
         <div className="panel">
           <p className="danger" style={{ fontSize: '2rem' }}>▲ FATAL ERROR</p>
           <p className="muted" style={{ fontSize: '0.875rem', marginTop: '0.75rem', lineHeight: 1.6 }}>
-            予期しないエラーが発生しました。
+            {msg.error.globalFatalLine1}
             <br />
-            ページを再読み込みしてください。
+            {msg.error.globalFatalLine2}
           </p>
           <button className="btn" onClick={() => unstable_retry()}>
-            ▶ リトライ
+            {msg.error.globalRetry}
           </button>
         </div>
       </body>

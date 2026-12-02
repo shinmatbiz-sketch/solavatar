@@ -3,6 +3,9 @@
 import { useMemo, useEffect, useState } from 'react';
 import type { FighterSnapshot, BattleTurnEvent, FighterSide } from './types';
 import { computeFrontView, ANCIENT_STAGE } from '@/lib/skinGenerator';
+import { getLocalizedSkill } from '@/lib/skin/data';
+import { useLanguage } from '@/components/i18n/LanguageProvider';
+import { getMessages } from '@/lib/i18n/messages';
 
 interface ArenaFallback2DProps {
   p1: FighterSnapshot;
@@ -19,6 +22,8 @@ export function ArenaFallback2D({
   winner,
   isFinished,
 }: ArenaFallback2DProps) {
+  const { locale } = useLanguage();
+  const t = getMessages(locale).arena;
   const [p1Hit, setP1Hit] = useState(false);
   const [p2Hit, setP2Hit] = useState(false);
   const [p1Attack, setP1Attack] = useState(false);
@@ -65,11 +70,22 @@ export function ArenaFallback2D({
   // Floating damage banner
   useEffect(() => {
     if (!activeEvent) return;
-    const { defender, damage, isCrit, actionType, isEvaded, skillName } = activeEvent;
+    const { attacker, defender, damage, isCrit, actionType, isEvaded, skillName } = activeEvent;
+    const atkFighter = attacker === 'p1' ? p1 : p2;
+    const locSkill =
+      actionType === 'skill'
+        ? getLocalizedSkill(
+            atkFighter.className,
+            atkFighter.element,
+            atkFighter.stats.stage,
+            locale,
+            skillName ?? atkFighter.skill,
+          )
+        : null;
     const text = isEvaded
       ? 'MISS / EVADED!'
       : actionType === 'skill'
-      ? `💥 ${skillName ?? 'SKILL'} -${damage}`
+      ? `💥 ${locSkill ?? 'SKILL'} -${damage}`
       : isCrit
       ? `⚡ CRITICAL! -${damage}`
       : `-${damage}`;
@@ -89,7 +105,7 @@ export function ArenaFallback2D({
       clearTimeout(showTimer);
       clearTimeout(hideTimer);
     };
-  }, [activeEvent]);
+  }, [activeEvent, locale, p1, p2]);
 
   // Render 16x32 front views
   const p1View = useMemo(() => {
@@ -158,21 +174,31 @@ export function ArenaFallback2D({
       </div>
 
       {/* Special Skill Cut-in Banner */}
-      {activeEvent?.actionType === 'skill' && (
-        <div className="absolute top-12 inset-x-0 z-30 flex justify-center pointer-events-none animate-bounce">
-          <div
-            className="px-4 py-1.5 bg-[#0b0e1d]/90 border-2 font-arcade text-xs sm:text-sm tracking-wider flex items-center gap-2 shadow-[0_0_20px_rgba(255,196,107,0.6)]"
-            style={{
-              borderColor: activeEvent.attacker === 'p1' ? p1.colors.accent : p2.colors.accent,
-              color: activeEvent.attacker === 'p1' ? p1.colors.accent : p2.colors.accent,
-            }}
-          >
-            <span className="text-amber">⚡ SPECIAL SKILL</span>
-            <span className="text-line">|</span>
-            <span className="text-ink font-bold">{activeEvent.skillName ?? '必殺技'}</span>
+      {activeEvent?.actionType === 'skill' && (() => {
+        const atk = activeEvent.attacker === 'p1' ? p1 : p2;
+        const locSkill = getLocalizedSkill(
+          atk.className,
+          atk.element,
+          atk.stats.stage,
+          locale,
+          activeEvent.skillName ?? t.specialSkillFallback,
+        );
+        return (
+          <div className="absolute top-12 inset-x-0 z-30 flex justify-center pointer-events-none animate-bounce">
+            <div
+              className="px-4 py-1.5 bg-[#0b0e1d]/90 border-2 font-arcade text-xs sm:text-sm tracking-wider flex items-center gap-2 shadow-[0_0_20px_rgba(255,196,107,0.6)]"
+              style={{
+                borderColor: activeEvent.attacker === 'p1' ? p1.colors.accent : p2.colors.accent,
+                color: activeEvent.attacker === 'p1' ? p1.colors.accent : p2.colors.accent,
+              }}
+            >
+              <span className="text-amber">{t.specialSkillBanner}</span>
+              <span className="text-line">|</span>
+              <span className="text-ink font-bold">{locSkill}</span>
+            </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* Fighters Container */}
       <div className="relative z-10 w-full max-w-2xl px-6 sm:px-16 flex justify-between items-end pb-8">

@@ -1,5 +1,8 @@
 'use client';
 
+import { useLanguage } from './i18n/LanguageProvider';
+import { getMessages } from '@/lib/i18n/messages';
+
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
@@ -63,13 +66,16 @@ export function Navbar() {
     setTimeout(() => setCopied(false), 1500);
   };
 
+  const { locale, setLocale } = useLanguage();
+  const t = getMessages(locale).nav;
+
   const homeHref = connectedAddress ? `/w/${connectedAddress}` : '/';
   const homeActive = pathname === '/' || pathname.startsWith('/w/');
   const playgroundActive = pathname.startsWith('/playground');
 
   return (
     <nav className="sticky top-0 z-40 h-[var(--nav-h)] flex items-center justify-between px-4 sm:px-6 bg-[rgba(11,14,29,0.72)] backdrop-blur-md border-b-2 border-line/80">
-      <div className="flex items-center gap-8">
+      <div className="flex items-center gap-6 sm:gap-8">
         <Link
           href={homeHref}
           className="text-base sm:text-lg tracking-[0.2em] text-ink hover:text-accent flex items-center gap-2 font-arcade"
@@ -88,7 +94,7 @@ export function Navbar() {
               className={`nav-link ${homeActive ? 'nav-link--active' : ''}`}
             >
               {homeActive && <span aria-hidden="true">▸ </span>}
-              ステータスシート
+              {t.statusSheet}
             </Link>
           </li>
           <li>
@@ -98,13 +104,45 @@ export function Navbar() {
               className={`nav-link ${playgroundActive ? 'nav-link--active' : ''}`}
             >
               {playgroundActive && <span aria-hidden="true">▸ </span>}
-              プレイグラウンド
+              {t.playground}
             </Link>
           </li>
         </ul>
       </div>
 
-      <div className="flex items-center">
+      <div className="flex items-center gap-2 sm:gap-3">
+        <div
+          role="group"
+          aria-label={t.langSwitchAria}
+          className="inline-flex items-center border border-line bg-bg/80 p-0.5 font-arcade text-[10px]"
+        >
+          <button
+            type="button"
+            onClick={() => setLocale('ja')}
+            aria-pressed={locale === 'ja'}
+            className={`px-2 py-1 transition-colors cursor-pointer ${
+              locale === 'ja'
+                ? 'bg-accent text-[#06281a] font-bold'
+                : 'text-muted hover:text-ink'
+            }`}
+          >
+            JPN
+          </button>
+          <span className="text-line/70 select-none" aria-hidden="true">|</span>
+          <button
+            type="button"
+            onClick={() => setLocale('en')}
+            aria-pressed={locale === 'en'}
+            className={`px-2 py-1 transition-colors cursor-pointer ${
+              locale === 'en'
+                ? 'bg-accent text-[#06281a] font-bold'
+                : 'text-muted hover:text-ink'
+            }`}
+          >
+            ENG
+          </button>
+        </div>
+
         {connectedAddress !== null ? (
           <div className="relative" ref={menuRef}>
             <button
@@ -137,7 +175,7 @@ export function Navbar() {
                   onClick={copyAddress}
                   className="nav-menu-item"
                 >
-                  📋 {copied ? 'コピーしました！' : 'アドレスをコピー'}
+                  📋 {copied ? t.copied : t.copyAddress}
                 </button>
                 <Link
                   role="menuitem"
@@ -145,7 +183,7 @@ export function Navbar() {
                   onClick={() => setMenuOpen(false)}
                   className="nav-menu-item"
                 >
-                  👤 マイアバターを見る
+                  👤 {t.viewMyAvatar}
                 </Link>
                 <button
                   type="button"
@@ -156,7 +194,7 @@ export function Navbar() {
                   }}
                   className="nav-menu-item nav-menu-item--danger"
                 >
-                  ⏏ EJECT（切断）
+                  {t.disconnect}
                 </button>
               </div>
             )}
@@ -166,18 +204,18 @@ export function Navbar() {
             type="button"
             onClick={() => connect()}
             disabled={connecting}
-            className="pixel-btn px-4 py-1.5 text-xs tracking-wider"
+            className="pixel-btn px-3 sm:px-4 py-1.5 text-xs tracking-wider"
           >
-            {connecting ? '接続中…' : '🎮 CONNECT'}
+            {connecting ? t.connecting : t.connect}
           </button>
         ) : (
           <a
             href="https://phantom.com/download"
             target="_blank"
             rel="noreferrer"
-            className="pixel-btn pixel-btn--ghost px-4 py-1.5 text-xs tracking-wider"
+            className="pixel-btn pixel-btn--ghost px-3 sm:px-4 py-1.5 text-xs tracking-wider"
           >
-            👻 Phantom入手
+            {t.getPhantom}
           </a>
         )}
       </div>

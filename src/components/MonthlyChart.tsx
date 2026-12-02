@@ -1,3 +1,6 @@
+import type { Locale } from '@/lib/i18n/types';
+import { getMessages } from '@/lib/i18n/messages';
+
 interface Bucket {
   month: string;
   count: number;
@@ -9,14 +12,21 @@ const PLOT_H = 96;
 const TOP = 14;
 
 /** Trailing-12-months activity bars (single series). */
-export function MonthlyChart({ series }: { series: Bucket[] }) {
+export function MonthlyChart({
+  series,
+  locale = 'ja',
+}: {
+  series: Bucket[];
+  locale?: Locale;
+}) {
+  const t = getMessages(locale).wallet;
   const max = Math.max(1, ...series.map((s) => s.count));
   const slot = W / series.length;
   const barW = Math.floor(slot) - 4;
   const maxIndex = series.findIndex((s) => s.count === max);
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="月別トランザクション数">
+    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t.monthlyChartAria}>
       <line
         x1={0}
         y1={TOP + PLOT_H}
@@ -29,7 +39,7 @@ export function MonthlyChart({ series }: { series: Bucket[] }) {
         const h = Math.round((s.count / max) * PLOT_H);
         const x = i * slot + 2;
         const y = TOP + PLOT_H - h;
-        const label = `${s.month}: ${s.count}件`;
+        const label = t.monthlyTooltip(s.month, s.count);
         return (
           <g key={s.month}>
             <title>{label}</title>

@@ -538,3 +538,68 @@ export function simulateBattle(
     highlights,
   };
 }
+
+const STAT_LABELS_EN: Record<BattleStatKey, string> = {
+  strength: 'Strength (ATK)',
+  charm: 'Charm (CHA)',
+  vitality: 'Vitality (HP)',
+  wisdom: 'Wisdom (DEF)',
+  curiosity: 'Curiosity (SPD)',
+};
+
+const VICTORY_TITLE_EN: Record<string, string> = {
+  '電光石火 K.O.': 'LIGHTNING K.O.',
+  '逆転劇': 'COMEBACK VICTORY',
+};
+
+export function getLocalizedVictoryTitle(
+  victoryTitle: string,
+  locale: 'ja' | 'en',
+): string {
+  if (locale !== 'en') return victoryTitle;
+  return VICTORY_TITLE_EN[victoryTitle] ?? victoryTitle;
+}
+
+export function getLocalizedMvpStatLabel(
+  mvpStat: BattleStatKey,
+  locale: 'ja' | 'en',
+  fallback?: string,
+): string {
+  if (locale === 'en') return STAT_LABELS_EN[mvpStat] ?? 'Strength (ATK)';
+  return STAT_LABELS[mvpStat] ?? fallback ?? 'ちから (ATK)';
+}
+
+export function formatBattleNarration(
+  ev: Pick<
+    BattleTurnEvent,
+    'actionType' | 'damage' | 'isCrit' | 'isEvaded' | 'narration' | 'skillName'
+  >,
+  attackerName: string,
+  defenderName: string,
+  localizedSkillName: string | null,
+  locale: 'ja' | 'en',
+): string {
+  if (locale !== 'en') return ev.narration;
+
+  const isSkill = ev.actionType === 'skill';
+  const skill = localizedSkillName ?? ev.skillName ?? 'Special';
+
+  if (ev.isEvaded) {
+    if (isSkill) {
+      return `${attackerName} unleashes "${skill}" — but ${defenderName} barely dodges!`;
+    }
+    return `${attackerName} strikes! ${defenderName} swiftly evades the attack!`;
+  }
+
+  if (isSkill) {
+    if (ev.isCrit) {
+      return `${attackerName}'s "${skill}" lands a CRITICAL hit on ${defenderName} for ${ev.damage} DMG!`;
+    }
+    return `${attackerName} activates "${skill}", dealing ${ev.damage} DMG to ${defenderName}!`;
+  }
+
+  if (ev.isCrit) {
+    return `${attackerName} lands a devastating CRITICAL hit on ${defenderName} for ${ev.damage} DMG!`;
+  }
+  return `${attackerName} attacks ${defenderName} for ${ev.damage} DMG!`;
+}

@@ -1,7 +1,11 @@
 import Link from 'next/link';
 import { generateCharacterSvg } from '@/lib/character';
+import { getServerLocale } from '@/lib/i18n/server';
+import { getMessages } from '@/lib/i18n/messages';
 
-export default function NotFound() {
+export default async function NotFound() {
+  const locale = await getServerLocale();
+  const t = getMessages(locale).notFound;
   // Use a fixed seed for the 404 character — always the same sad egg
   const sadEggSvg = generateCharacterSvg('404-not-found-page', 0);
 
@@ -16,19 +20,17 @@ export default function NotFound() {
         {/* 404 Header */}
         <div>
           <p className="text-6xl tracking-widest text-accent glitch-text">404</p>
-          <p className="text-muted text-sm mt-2">ページが見つかりません</p>
+          <p className="text-muted text-sm mt-2">{t.title}</p>
         </div>
 
         {/* Message */}
         <p className="text-xs text-muted leading-6">
-          お探しのウォレットモンスターは<br />
-          まだ発見されていないようです…<br />
-          アドレスを確認してもう一度お試しください。
+          {t.description}
         </p>
       </div>
 
       <Link href="/" className="pixel-btn px-6 py-3 text-sm">
-        ◀ トップにもどる
+        {t.backHome}
       </Link>
     </main>
   );

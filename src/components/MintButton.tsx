@@ -7,6 +7,8 @@ import { mintAvatarNft } from '@/lib/nft/mint';
 import { updateAvatarNft } from '@/lib/nft/update';
 import { findAvatarAsset, type OwnedAvatarAsset } from '@/lib/nft/assets';
 import { explorerAddressUrl, SOLANA_CLUSTER } from '@/lib/nft/config';
+import { useLanguage } from './i18n/LanguageProvider';
+import { getMessages } from '@/lib/i18n/messages';
 
 interface Props {
   /** The wallet address whose avatar is shown on this page. */
@@ -18,6 +20,8 @@ interface Props {
 type Busy = 'idle' | 'minting' | 'updating';
 
 export function MintButton({ address, demoMode }: Props) {
+  const { locale } = useLanguage();
+  const t = getMessages(locale).mint;
   const { connectedAddress } = useWallet();
   const [busy, setBusy] = useState<Busy>('idle');
   // Result of the lookup, tagged with the wallet/avatar pair it was made for.
@@ -62,7 +66,7 @@ export function MintButton({ address, demoMode }: Props) {
       if (lookupKey !== null) {
         setLookup({ key: lookupKey, asset: { assetAddress: r.assetAddress, name: '', uri: '' } });
       }
-      setMessage(`✅ ミント完了！`);
+      setMessage(t.mintDone);
     } catch (e) {
       setError(formatError(e));
     } finally {
@@ -78,7 +82,7 @@ export function MintButton({ address, demoMode }: Props) {
     setMessage(null);
     try {
       const r = await updateAvatarNft(provider, address, owned.assetAddress);
-      setMessage(`✅ 更新完了！（${r.newName}）`);
+      setMessage(t.updateDone(r.newName));
     } catch (e) {
       setError(formatError(e));
     } finally {
@@ -89,13 +93,13 @@ export function MintButton({ address, demoMode }: Props) {
   const formatError = (error: unknown): string => {
     const msg = error instanceof Error ? error.message : String(error);
     if (msg.includes('no record of a prior credit')) {
-      return `SOL残高がありません（クラスタ: ${SOLANA_CLUSTER}）。ウォレットに入金してください。`;
+      return t.errNoBalance(SOLANA_CLUSTER);
     }
     if (msg.includes('User rejected')) {
-      return 'Phantomで承認がキャンセルされました。';
+      return t.errRejected;
     }
     if (msg.includes('blockhash')) {
-      return '時間切れです。もう一度お試しください。';
+      return t.errTimeout;
     }
     return msg;
   };
@@ -104,18 +108,18 @@ export function MintButton({ address, demoMode }: Props) {
     <div className="pixel-glass-card p-5 flex flex-col gap-3">
       <div className="flex flex-col gap-1.5">
         <span className="text-[10px] text-muted uppercase tracking-widest font-arcade">
-          MINT AS NFT — Metaplex Core / {SOLANA_CLUSTER}
+          {t.cardHeader} / {SOLANA_CLUSTER}
         </span>
         {SOLANA_CLUSTER === 'mainnet-beta' && (
           <p className="text-[10px] text-amber border border-amber/20 bg-amber/5 px-2 py-1 leading-4">
-            ⚠ メインネットです。ミントには実費（約0.004 SOL + 手数料）がかかります。
+            {t.mainnetWarning}
           </p>
         )}
       </div>
 
       {connectedAddress === null && (
         <p className="text-xs text-muted leading-5">
-          🔑 右上の「CONNECT」からウォレットを挿すと、ミント状態を確認できます
+          {t.connectNotice}
         </p>
       )}
 
@@ -123,36 +127,36 @@ export function MintButton({ address, demoMode }: Props) {
         <div className="flex flex-col gap-3">
           {!isOwner && (
             <p className="text-xs text-amber">
-              このアバターの持ち主のウォレットを接続するとミントできます（自分のアバターのみミント可能）。
+              {t.anotherWallet}
             </p>
           )}
 
           {isOwner && checking && (
-            <p className="text-xs text-muted">ミント状況を確認中…</p>
+            <p className="text-xs text-muted">{t.checking}</p>
           )}
 
           {isOwner && !checking && owned === null && (
             <button type="button" onClick={handleMint} disabled={busy !== 'idle'} className="pixel-btn px-5 py-2 text-xs self-start">
-              {busy === 'minting' ? '⏳ ミント中…（Phantomで承認してください）' : '⚡ このアバターをNFTにミント'}
+              {busy === 'minting' ? t.mintWorking : t.mintCta}
             </button>
           )}
 
           {isOwner && !checking && owned != null && (
             <div className="flex flex-col gap-2">
               <p className="text-xs text-muted">
-                🎖 このアバターはミント済み{' '}
+                {t.alreadyMinted}{' '}
                 <a href={explorerAddressUrl(owned.assetAddress)} target="_blank" rel="noreferrer" className="text-accent underline">
-                  Explorerで見る
+                  {t.viewOnExplorer}
                 </a>
               </p>
               <button type="button" onClick={handleUpdate} disabled={busy !== 'idle'} className="pixel-btn px-5 py-2 text-xs self-start">
-                {busy === 'updating' ? '⏳ 更新中…（Phantomで承認してください）' : '🔄 NFTを最新ステータスに更新'}
+                {busy === 'updating' ? t.updateWorking : t.updateCta}
               </button>
             </div>
           )}
 
           {message && <p className="text-xs text-accent">{message}</p>}
-          {error && <p className="text-xs text-danger break-all">✖ 失敗: {error}</p>}
+          {error && <p className="text-xs text-danger break-all">{t.failPrefix} {error}</p>}
         </div>
       )}
     </div>
