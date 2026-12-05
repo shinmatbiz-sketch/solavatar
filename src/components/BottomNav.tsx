@@ -28,11 +28,18 @@ export function BottomNav() {
       active: pathname.startsWith('/playground'),
       disabled: false,
     },
+    {
+      href: '/companion',
+      icon: '🛡️',
+      label: t.mobileCompanion,
+      active: pathname.startsWith('/companion'),
+      disabled: false,
+    },
   ];
 
   return (
     <nav className="bottom-nav md:hidden" aria-label={t.mobileAriaLabel}>
-      <ul className="grid grid-cols-2 h-[var(--bottom-nav-h)] list-none">
+      <ul className="grid grid-cols-3 h-[var(--bottom-nav-h)] list-none">
         {tabs.map((tab) => (
           <li key={tab.href} className="relative">
             {tab.active && (

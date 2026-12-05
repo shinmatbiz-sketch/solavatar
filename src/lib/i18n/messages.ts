@@ -32,8 +32,10 @@ export interface Messages {
   nav: {
     statusSheet: string;
     playground: string;
+    companion: string;
     mobileStatus: string;
     mobilePlayground: string;
+    mobileCompanion: string;
     mobileAriaLabel: string;
     copyAddress: string;
     copied: string;
@@ -152,6 +154,7 @@ export interface Messages {
     colValue: string;
     colDelta: string;
     unknownToken: string;
+    checkBtn: string;
   };
   share: {
     copied: string;
@@ -322,8 +325,10 @@ const JA_MESSAGES: Messages = {
   nav: {
     statusSheet: 'ステータスシート',
     playground: 'プレイグラウンド',
+    companion: 'トークン診断',
     mobileStatus: 'ステータス',
     mobilePlayground: 'プレイグラウンド',
+    mobileCompanion: '診断',
     mobileAriaLabel: 'モバイルナビゲーション',
     copyAddress: 'アドレスをコピー',
     copied: 'コピーしました！',
@@ -474,6 +479,7 @@ const JA_MESSAGES: Messages = {
     colValue: 'ねだん',
     colDelta: 'へんどう',
     unknownToken: 'なぞのトークン',
+    checkBtn: '診断',
   },
   share: {
     copied: '✅ コピーした！',
@@ -636,8 +642,10 @@ const EN_MESSAGES: Messages = {
   nav: {
     statusSheet: 'STATUS SHEET',
     playground: 'PLAYGROUND',
+    companion: 'TOKEN CHECK',
     mobileStatus: 'STATUS',
     mobilePlayground: 'ARENA',
+    mobileCompanion: 'CHECK',
     mobileAriaLabel: 'Mobile navigation',
     copyAddress: 'Copy Address',
     copied: 'Copied!',
@@ -788,6 +796,7 @@ const EN_MESSAGES: Messages = {
     colValue: 'Value',
     colDelta: '4h %',
     unknownToken: 'Unknown Token',
+    checkBtn: 'Check',
   },
   share: {
     copied: '✅ Copied!',

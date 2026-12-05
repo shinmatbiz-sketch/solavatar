@@ -72,6 +72,7 @@ export function Navbar() {
   const homeHref = connectedAddress ? `/w/${connectedAddress}` : '/';
   const homeActive = pathname === '/' || pathname.startsWith('/w/');
   const playgroundActive = pathname.startsWith('/playground');
+  const companionActive = pathname.startsWith('/companion');
 
   return (
     <nav className="sticky top-0 z-40 h-[var(--nav-h)] flex items-center justify-between px-4 sm:px-6 bg-[rgba(11,14,29,0.72)] backdrop-blur-md border-b-2 border-line/80">
@@ -105,6 +106,16 @@ export function Navbar() {
             >
               {playgroundActive && <span aria-hidden="true">▸ </span>}
               {t.playground}
+            </Link>
+          </li>
+          <li>
+            <Link
+              href="/companion"
+              aria-current={companionActive ? 'page' : undefined}
+              className={`nav-link ${companionActive ? 'nav-link--active' : ''}`}
+            >
+              {companionActive && <span aria-hidden="true">▸ </span>}
+              {t.companion}
             </Link>
           </li>
         </ul>

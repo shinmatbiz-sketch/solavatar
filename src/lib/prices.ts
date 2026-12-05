@@ -1,5 +1,5 @@
-const GT = 'https://api.geckoterminal.com/api/v2';
-const JSON_HEADERS = { Accept: 'application/json' };
+import { buildOnchainUrl, resolveCoinGeckoConfig } from './coingecko';
+
 const FETCH_TIMEOUT_MS = 10_000;
 
 /**
@@ -115,8 +115,13 @@ async function topPoolFor(mint: string): Promise<PoolChoice | null> {
   const cached = ttlGet(poolCache, mint, POOL_TTL_MS);
   if (cached) return cached;
 
-  const res = await fetch(`${GT}/networks/solana/tokens/${mint}/pools?page=1`, {
-    headers: JSON_HEADERS,
+  const cgConfig = resolveCoinGeckoConfig();
+  const url = buildOnchainUrl(
+    cgConfig,
+    `/onchain/networks/solana/tokens/${mint}/pools?page=1`,
+  );
+  const res = await fetch(url, {
+    headers: cgConfig.headers,
     next: { revalidate: 3600 },
     signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
   });
@@ -129,7 +134,7 @@ async function topPoolFor(mint: string): Promise<PoolChoice | null> {
 }
 
 /**
- * 4h price change for a mint via GeckoTerminal (free, no key):
+ * 4h price change for a mint via CoinGecko Onchain / GeckoTerminal:
  * top pool lookup → hourly OHLCV. Returns null on any failure.
  */
 export async function fetchChange4h(mint: string): Promise<number | null> {
@@ -140,10 +145,15 @@ export async function fetchChange4h(mint: string): Promise<number | null> {
     const choice = await topPoolFor(mint);
     if (!choice) return null;
 
+    const cgConfig = resolveCoinGeckoConfig();
+    const ohlcvUrl = buildOnchainUrl(
+      cgConfig,
+      `/onchain/networks/solana/pools/${choice.pool}/ohlcv/hour?aggregate=1&limit=6&token=${choice.side}`,
+    );
     const ohlcvRes = await fetch(
-      `${GT}/networks/solana/pools/${choice.pool}/ohlcv/hour?aggregate=1&limit=6&token=${choice.side}`,
+      ohlcvUrl,
       {
-        headers: JSON_HEADERS,
+        headers: cgConfig.headers,
         next: { revalidate: 300 },
         signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
       },

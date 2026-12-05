@@ -148,6 +148,9 @@ Open `http://localhost:3000/playground` or `http://localhost:3000/w/demo:degen` 
 
 | Variable | Required/Optional | Description |
 |---|---|---|
+| `COINGECKO_API_KEY` | Optional (Pro/Demo) | Server-side CoinGecko Analyst/Pro or Demo API key (falls back to GeckoTerminal public API if omitted) |
+| `COINGECKO_API_TIER` | Optional | `pro`, `demo`, or `public` (default: `pro` when key is set) |
+| `SOLANA_MAINNET_RPC_URL` | Optional | Solana Mainnet RPC URL used for Mint/Freeze authority checks (default: `https://api.mainnet-beta.solana.com`) |
 | `HELIUS_API_KEY` | Required (live addresses) | Free key from https://dev.helius.xyz/ |
 | `BIRDEYE_API_KEY` | Optional | Batch-fetches 4h token price changes |
 | `NEXT_PUBLIC_APP_URL` | Optional | Public origin URL for NFT metadata/image URIs |
@@ -166,3 +169,62 @@ npm run build
 # Deploy to production on Vercel
 npx vercel --prod
 ```
+
+---
+
+## What Was Built from 1 Dec Onwards (CoinGecko Long Tail Hackathon — Consumer Apps)
+
+While Solavatar's core avatar generator, 3D VS arena, and skin synthesizer were built prior to Dec 1, the following **clearly separate consumer-facing features** were designed and built from **Dec 1 onwards** specifically for newcomers to crypto:
+
+1. **Solavatar Token Check & Market Companion (`/companion`)**:
+   - Plain-English pre-swap token safety companion built so anyone new to crypto can check a Solana token without jargon or complex trading charts.
+   - **Today's Solana Market Mood**: Pixel-art companion mood banner (`Sunny` / `Calm` / `Stormy`) with instant `USD / JPY / EUR` currency switching.
+   - **1-Tap Token Check & Live Trending**: Search any Solana token mint, tap popular presets (`SOL`, `JUP`, `BONK`, `RAY`, `WIF`, `USDC`), or pick from live CoinGecko Solana trending pools.
+   - **3-Color Traffic Signal & 4 Everyday Checks**: Translates on-chain liquidity (`TVL`), pool age (`pool_created_at`), 24h buyer/seller balance, and Solana Mainnet `Mint` / `Freeze` authorities into `Green` / `Yellow` / `Red` plain-English cards.
+   - **24-Hour Sparkline & Beginner "How much do I get?" Calculator**: Converts `USD` / `JPY` / `EUR` spend into estimated token quantity plus pool-impact warning.
+2. **Wallet Holdings → Instant Safety Check Integration (`TokenList.tsx`)**:
+   - Added one-click `Check` (`診断`) links from every token row in a user's wallet status sheet (`/w/[address]`) directly into `/companion?mint=...`, plus CoinGecko Pro/Demo Onchain routing in `src/lib/prices.ts`.
+3. **Full Bilingual Localization (ENG / JPN)**:
+   - Added complete English/Japanese switching across the Status Sheet, 3D VS Arena, Navigation, and `/companion` (`src/lib/i18n/messages.ts`, `src/lib/i18n/companionMessages.ts`).
+
+---
+
+## How Coingecko API is used
+
+All CoinGecko requests execute **strictly server-side** inside Next.js Route Handlers (`src/app/api/companion/*`) and `src/lib/coingecko.ts` with in-memory TTL caching (`60s–300s`):
+
+- `GET /simple/price?ids=solana&vs_currencies=usd,jpy,eur&include_24hr_change=true` — Drives the Solana market mood banner and local currency (`USD / JPY / EUR`) conversion.
+- `GET /onchain/networks/solana/trending_pools?include=base_token,quote_token,dex` — Surfaces live trending Solana tokens for 1-tap inspection.
+- `GET /onchain/networks/solana/tokens/{mint}` & `GET /onchain/networks/solana/tokens/{mint}/pools?include=base_token,quote_token,dex` — Retrieves token price, 24h volume, pool TVL (`reserve_in_usd`), pool age (`pool_created_at`), and 24h buy/sell transaction counts.
+- `GET /onchain/networks/solana/pools/{pool}/ohlcv/hour?aggregate=1&limit=24` — Powers both the 24h price trend sparkline in `/companion` and the 4h price change badges in wallet holdings (`src/lib/prices.ts`).
+
+---
+
+## How Solana is used
+
+- **Solana Mainnet JSON-RPC Authority Audit (`src/lib/coingecko.ts`)**: Queries `getAccountInfo` (`encoding: "jsonParsed"`) directly on Solana Mainnet to verify whether `mintAuthority` or `freezeAuthority` remains active (distinguishing regulated stablecoins like USDC/USDT from unrevoked tokens).
+- **Solana On-Chain Wallet Profiling & Helius DAS**: Analyzes wallet transactions, DeFi swaps, NFT trades, staking, and token holdings to deterministically evolve each user's 2D/3D avatar and battle stats.
+- **Phantom Wallet & Metaplex Core NFTs**: Supports one-click Phantom connection and minting/updating evolving avatars as Metaplex Core NFTs on Solana Devnet without server-held private keys.
+
+---
+
+## Screenshots
+
+### 1. Solavatar Token Check — Plain-English Safety Signal & 24h Sparkline (`/companion`)
+![Solavatar Token Check Safe Signal](docs/screenshots/01-companion-safe.png)
+
+### 2. Local Currency Calculator (`JPY / USD / EUR`) & Trending Tokens (`/companion`)
+![Solavatar Companion Currency Calculator](docs/screenshots/02-companion-currency.png)
+
+### 3. Wallet Status Sheet (2D/3D Avatar + Holdings with 1-Click Token Check)
+![Solavatar Status Sheet and Token Holdings](docs/screenshots/03-status-sheet.png)
+
+### 4. Playground: 3D VS Arena
+![Solavatar 3D VS Arena](docs/screenshots/04-arena-3d.png)
+
+---
+
+## Data Attribution
+
+- On-chain Solana DEX data powered by [GeckoTerminal](https://www.geckoterminal.com?utm_source=solavatar&utm_medium=referral)
+- Market & Onchain data [Powered by CoinGecko API](https://www.coingecko.com/en/api?utm_source=solavatar&utm_medium=referral)

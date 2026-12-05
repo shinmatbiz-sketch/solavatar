@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { formatAmount, formatValue } from '@/lib/format';
 import type { TokenPortfolio } from '@/lib/portfolio';
 import type { TokenHolding } from '@/lib/tokens';
@@ -21,7 +22,15 @@ function Change({ pct }: { pct: number | null }) {
   );
 }
 
-function Row({ h, usdJpy }: { h: TokenHolding; usdJpy: number | null }) {
+function Row({
+  h,
+  usdJpy,
+  checkLabel,
+}: {
+  h: TokenHolding;
+  usdJpy: number | null;
+  checkLabel: string;
+}) {
   return (
     <div className="flex items-center gap-4 py-3 border-b-2 border-line/50 last:border-b-0">
       {h.logo ? (
@@ -57,6 +66,12 @@ function Row({ h, usdJpy }: { h: TokenHolding; usdJpy: number | null }) {
           <Change pct={h.change4hPct} />
         </p>
       </div>
+      <Link
+        href={`/companion?mint=${encodeURIComponent(h.mint)}`}
+        className="shrink-0 border border-line bg-bg/70 px-2 py-1 text-[11px] text-accent hover:border-accent"
+      >
+        {checkLabel}
+      </Link>
     </div>
   );
 }
@@ -96,9 +111,29 @@ export function TokenList({
       )}
       <div>
         {holdings.map((h) => (
-          <Row key={h.mint} h={h} usdJpy={effectiveUsdJpy} />
+          <Row key={h.mint} h={h} usdJpy={effectiveUsdJpy} checkLabel={t.checkBtn} />
         ))}
       </div>
+      <p className="mt-3 pt-2 border-t border-line/40 text-[11px] text-muted">
+        On-chain token data powered by{' '}
+        <a
+          href="https://www.geckoterminal.com?utm_source=solavatar&utm_medium=referral"
+          target="_blank"
+          rel="noreferrer"
+          className="text-accent underline"
+        >
+          GeckoTerminal
+        </a>{' '}
+        &amp;{' '}
+        <a
+          href="https://www.coingecko.com/en/api?utm_source=solavatar&utm_medium=referral"
+          target="_blank"
+          rel="noreferrer"
+          className="text-accent underline"
+        >
+          Powered by CoinGecko API
+        </a>
+      </p>
     </section>
   );
 }
