@@ -245,6 +245,38 @@ interface RawJsonApiItem {
   relationships?: Record<string, { data?: { id?: string; type?: string } }>;
 }
 
+const SUBSTRING_NSFW_RE =
+  /p[e*]nis|porn|f[u*]ck|sh[i*]t|p[u*]ssy|c[u*]nt|slut|whore|nigg|faggot|hentai|nsfw|hitler|nazi/;
+const WORD_NSFW_RE = /\b(cum|ass|dick|cock|rape)\b/;
+
+function decodeLeetText(input: string): string {
+  return input
+    .toLowerCase()
+    .replace(/=/g, 'e')
+    .replace(/3/g, 'e')
+    .replace(/0/g, 'o')
+    .replace(/[1!|]/g, 'i')
+    .replace(/[4@]/g, 'a')
+    .replace(/[$5]/g, 's')
+    .replace(/7/g, 't');
+}
+
+/**
+ * Filter explicit NSFW/profane/slur meme labels out of trending UI pills
+ * while preserving normal crypto symbols/names (SOL, JUP, BONK, PEPE, etc.).
+ */
+export function isFamilySafeTokenLabel(symbol: string, name: string): boolean {
+  for (const raw of [symbol, name]) {
+    const decoded = decodeLeetText(raw);
+    const collapsed = decoded.replace(/[^a-z*]/g, '');
+    if (SUBSTRING_NSFW_RE.test(collapsed)) return false;
+
+    const words = decoded.replace(/[^a-z*]+/g, ' ').trim();
+    if (words && WORD_NSFW_RE.test(words)) return false;
+  }
+  return true;
+}
+
 export function normalizeTrendingTokens(payload: unknown): TrendingTokenItem[] {
   const root = payload as { data?: RawJsonApiItem[]; included?: RawJsonApiItem[] };
   const incMap = new Map<string, RawJsonApiItem>();
@@ -276,6 +308,7 @@ export function normalizeTrendingTokens(payload: unknown): TrendingTokenItem[] {
     const symbolFallback = nameRaw.split('/')[0]?.trim().split(' ')[0] || 'TOKEN';
     const symbol = String(baseInc?.attributes?.symbol || symbolFallback);
     const name = String(baseInc?.attributes?.name || symbol);
+    if (!isFamilySafeTokenLabel(symbol, name)) continue;
     const volObj = (attr.volume_usd as Record<string, unknown>) ?? {};
     const pctObj = (attr.price_change_percentage as Record<string, unknown>) ?? {};
 

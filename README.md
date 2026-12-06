@@ -2,7 +2,7 @@
 
 [日本語 (Japanese)](#日本語) | [English](#english)
 
-> **Version**: `v1.0.1` · **Track**: [Long Tail: Consumer Apps with CoinGecko Data](https://superteam.fun/earn/listing/long-tail-consumer-apps-with-coingecko-data)  
+> **Version**: `v1.0.2` · **Track**: [Long Tail: Consumer Apps with CoinGecko Data](https://superteam.fun/earn/listing/long-tail-consumer-apps-with-coingecko-data)  
 > **UI**: `8bitcn-ui × NES.css` Hybrid 8-bit Retro UI (`FC` Famicom Dark / `GB` Game Boy Green LCD) · **3D-Default Voxel Avatars** (with 2D Pixel Toggle)
 
 ---
@@ -11,7 +11,7 @@
 
 Solavatar は、Solana ウォレットのオンチェーン活動から決定論的にピクセル／3D ボクセルアバターを生成・育成・対戦できるだけでなく、初心者でも安全にトークンを見極められる **6項目トークン安全診断＋60秒あやしいコイン見分けクイズ（`/companion`）** を統合した 8-bit レトロゲーム風 Web アプリケーションです。
 
-### 主な機能（Ver1.0.1）
+### 主な機能（Ver1.0.2）
 
 - **8bit レトロゲーム統一 UI（`8bitcn-ui × NES.css` ハイブリッド ＆ `FC | GB` テーマ切替）**:
   - ピクセル角欠けカード・20セグメント体力ゲージ・RPG 風ダイアログ・ドット調テーブルを組み合わせ、ヘッダーの `FC | GB` ボタンでファミコン風ダーク（`#111318`）とゲームボーイ風グリーン液晶（`#0f380f`）を 1 クリックで切り替え可能（`JPN | ENG` 完全バイリンガル対応）。
@@ -90,7 +90,7 @@ npm run build
 
 Solavatar is a retro 8-bit Web application built on Solana that turns any wallet's on-chain history into deterministic pixel & **3D-default voxel avatars**, paired with a beginner-friendly **6-Check Token Safety Companion, 60-Second Rug Detective Quiz (`/companion`), and live market-weather 3D Arena battles (`/playground`)**.
 
-### Key Highlights (Ver1.0.1)
+### Key Highlights (Ver1.0.2)
 
 - **Hybrid `8bitcn-ui × NES.css` Retro UI & Dual `FC | GB` Themes**: Sharp pixel-notched frames, 20-segment health/progress gauges, RPG dialogue boxes, bordered 8-bit status tables, and instant switching between **Famicom Dark (`FC`)** and **Game Boy Green LCD (`GB`)** plus full **ENG / JPN** localization.
 - **3D-Default Voxel Avatars Everywhere (with Manual 2D Toggle)**: `/`, `/w/[address]`, `/avatar`, `/companion`, `/playground`, and `/playground/[p1]/[p2]` launch in interactive Three.js 3D voxel mode by default, with one-click manual 2D pixel switching and automatic WebGL fallback.

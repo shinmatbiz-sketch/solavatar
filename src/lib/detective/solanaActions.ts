@@ -126,7 +126,8 @@ export function buildBlinkMetadata(
     `Sell Money: ${ev.trades.sellVolumePct.toFixed(0)}% | ` +
     `${mintStatus}, ${freezeStatus} | ` +
     `Top Owner: ${top1Text}. ` +
-    `Spot the trap and stamp your verdict on Solana Devnet!`;
+    `Spot the trap and stamp your verdict on Solana Devnet! ` +
+    `Data by CoinGecko API & GeckoTerminal (verdicts by Solavatar).`;
 
   const verdicts: VerdictType[] = [
     'FRESH_POOL_RUG',

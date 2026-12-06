@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import {
   buildOnchainUrl,
+  isFamilySafeTokenLabel,
   normalizeTrendingTokens,
   resolveCoinGeckoConfig,
 } from './coingecko';
@@ -82,5 +83,64 @@ describe('coingecko client helpers', () => {
     expect(tokens[0].symbol).toBe('JUP');
     expect(tokens[0].dex).toBe('Orca');
     expect(tokens[0].change24hPct).toBeCloseTo(8.5);
+  });
+
+  test('filters explicit NSFW/profane labels while keeping normal tokens', () => {
+    expect(isFamilySafeTokenLabel('P=NIS', 'P=NIS Token')).toBe(false);
+    expect(isFamilySafeTokenLabel('F*CK', 'Bad Coin')).toBe(false);
+    expect(isFamilySafeTokenLabel('CUM', 'CumCoin')).toBe(false);
+    expect(isFamilySafeTokenLabel('PEPE', 'Pepe')).toBe(true);
+    expect(isFamilySafeTokenLabel('BONK', 'Bonk')).toBe(true);
+    expect(isFamilySafeTokenLabel('SOL', 'Wrapped SOL')).toBe(true);
+    expect(isFamilySafeTokenLabel('COMP', 'Compass')).toBe(true);
+
+    const payload = {
+      data: [
+        {
+          id: 'solana_bad',
+          attributes: {
+            name: 'P=NIS / SOL',
+            base_token_price_usd: '0.01',
+            reserve_in_usd: '50000',
+            volume_usd: { h24: '100000' },
+            price_change_percentage: { h24: '-73.9' },
+          },
+          relationships: {
+            base_token: { data: { id: 'solana_badmint' } },
+            dex: { data: { id: 'pumpswap' } },
+          },
+        },
+        {
+          id: 'solana_good',
+          attributes: {
+            name: 'BONK / SOL',
+            base_token_price_usd: '0.00003',
+            reserve_in_usd: '2500000',
+            volume_usd: { h24: '5000000' },
+            price_change_percentage: { h24: '14.2' },
+          },
+          relationships: {
+            base_token: { data: { id: 'solana_DezXAZ8z' } },
+            dex: { data: { id: 'raydium' } },
+          },
+        },
+      ],
+      included: [
+        {
+          id: 'solana_badmint',
+          type: 'token',
+          attributes: { symbol: 'P=NIS', name: 'P=NIS', address: 'BadMint1111111111111111111111111111111111' },
+        },
+        {
+          id: 'solana_DezXAZ8z',
+          type: 'token',
+          attributes: { symbol: 'BONK', name: 'Bonk', address: 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263' },
+        },
+      ],
+    };
+
+    const tokens = normalizeTrendingTokens(payload);
+    expect(tokens).toHaveLength(1);
+    expect(tokens[0].symbol).toBe('BONK');
   });
 });

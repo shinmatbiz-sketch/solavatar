@@ -82,6 +82,9 @@ describe('detective solanaActions', () => {
     const meta = buildBlinkMetadata(sample, 'https://solavatar.example');
     expect(meta.type).toBe('action');
     expect(meta.links.actions).toHaveLength(4);
+    expect(meta.description).toContain('CoinGecko API');
+    expect(meta.description).toContain('GeckoTerminal');
+    expect(meta.description).toContain('verdicts by Solavatar');
     const raw = JSON.stringify(meta);
     expect(raw).not.toContain(sample.reveal.tokenName);
     expect(raw).not.toContain(sample.reveal.tokenSymbol);
