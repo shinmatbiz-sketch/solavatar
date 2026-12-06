@@ -1,8 +1,9 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   COMPANION_PRESET_TOKENS,
+  formatFriendlyApiError,
   type DataSourceMode,
   type FiatCurrency,
   type MarketPulse,
@@ -10,20 +11,41 @@ import {
   type TokenOnchainSnapshot,
   WRAPPED_SOL_MINT,
 } from '@/lib/coingecko';
+import { generateAvatarSvg, generateCharacterData } from '@/lib/skinGenerator';
+import { AvatarViewer3D } from '../AvatarViewer3D';
+import type { TokenForensicsExtra } from '@/lib/detective/types';
 import { getCompanionMessages } from '@/lib/i18n/companionMessages';
 import { estimateQuickBuy, type TokenSafetyReport } from '@/lib/tokenSafety';
 import { useLanguage } from '../i18n/LanguageProvider';
+import {
+  BitAlert,
+  BitBadge,
+  type BitBadgeTone,
+  BitButton,
+  BitCard,
+  BitDialogue,
+  BitInput,
+  BitTabButton,
+} from '../ui/8bit';
+import { DetectiveQuizPanel } from './DetectiveQuizPanel';
 import { SparklineChart } from './SparklineChart';
+
+type CompanionTab = 'check' | 'quiz';
 
 interface CheckPayload {
   snapshot: TokenOnchainSnapshot;
   authorities: MintAuthorityInfo;
   report: TokenSafetyReport;
+  forensicsExtra: TokenForensicsExtra | null;
   rates: Record<FiatCurrency, number>;
   checkedAt: string;
 }
 
-function formatFiat(usd: number, currency: FiatCurrency, rates: Record<FiatCurrency, number>): string {
+function formatFiat(
+  usd: number,
+  currency: FiatCurrency,
+  rates: Record<FiatCurrency, number>,
+): string {
   const val = usd * (rates[currency] || 1);
   const symbol = currency === 'JPY' ? '¥' : currency === 'EUR' ? '€' : '$';
   if (val === 0) return `${symbol}0`;
@@ -43,10 +65,16 @@ function sourceBadgeText(mode: DataSourceMode): string {
   return 'GeckoTerminal Public API';
 }
 
-function signalColors(signal: 'safe' | 'caution' | 'danger'): string {
-  if (signal === 'safe') return 'border-accent bg-accent/10 text-accent';
-  if (signal === 'caution') return 'border-amber bg-amber/10 text-amber';
-  return 'border-danger bg-danger/10 text-danger';
+function signalToTone(signal: 'safe' | 'caution' | 'danger'): BitBadgeTone {
+  if (signal === 'safe') return 'success';
+  if (signal === 'caution') return 'warning';
+  return 'danger';
+}
+
+function signalToAlertTone(signal: 'safe' | 'caution' | 'danger') {
+  if (signal === 'safe') return 'success' as const;
+  if (signal === 'caution') return 'warning' as const;
+  return 'danger' as const;
 }
 
 function signalDot(signal: 'safe' | 'caution' | 'danger'): string {
@@ -55,9 +83,20 @@ function signalDot(signal: 'safe' | 'caution' | 'danger'): string {
   return '🔴';
 }
 
-export function CompanionClient({ initialMint }: { initialMint?: string }) {
+export function CompanionClient({
+  initialMint,
+  initialTab = 'check',
+  initialPool,
+}: {
+  initialMint?: string;
+  initialTab?: CompanionTab;
+  initialPool?: string;
+}) {
   const { locale } = useLanguage();
   const t = getCompanionMessages(locale);
+
+  const [activeTab, setActiveTab] = useState<CompanionTab>(initialTab);
+  const [quizPool, setQuizPool] = useState<string | undefined>(initialPool);
 
   const [currency, setCurrency] = useState<FiatCurrency>('USD');
   const [pulse, setPulse] = useState<MarketPulse | null>(null);
@@ -70,6 +109,9 @@ export function CompanionClient({ initialMint }: { initialMint?: string }) {
   const [checkError, setCheckError] = useState<string | null>(null);
 
   const [spendInput, setSpendInput] = useState<string>('100');
+  const [avatarMode, setAvatarMode] = useState<'3D' | '2D'>('3D');
+  const [copiedChallenge, setCopiedChallenge] = useState<boolean>(false);
+  const [copiedBlink, setCopiedBlink] = useState<boolean>(false);
 
   const handleCurrencyChange = (next: FiatCurrency) => {
     setCurrency(next);
@@ -145,6 +187,39 @@ export function CompanionClient({ initialMint }: { initialMint?: string }) {
     };
   }, [initialMint]);
 
+  const handleOpenQuizForPool = (poolAddress: string) => {
+    setQuizPool(poolAddress);
+    setActiveTab('quiz');
+  };
+
+  const handleInspectMintFromQuiz = (mint: string) => {
+    setActiveTab('check');
+    void runTokenCheck(mint);
+  };
+
+  const handleCopyChallenge = async (poolAddress: string) => {
+    const url = `${window.location.origin}/companion?tab=quiz&pool=${encodeURIComponent(poolAddress)}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopiedChallenge(true);
+      window.setTimeout(() => setCopiedChallenge(false), 2200);
+    } catch {
+      setCopiedChallenge(false);
+    }
+  };
+
+  const handleCopyBlink = async (poolAddress: string) => {
+    const actionUrl = `${window.location.origin}/api/actions/case/${poolAddress}`;
+    const dialUrl = `https://dial.to/?action=solana-action:${encodeURIComponent(actionUrl)}&cluster=devnet`;
+    try {
+      await navigator.clipboard.writeText(dialUrl);
+      setCopiedBlink(true);
+      window.setTimeout(() => setCopiedBlink(false), 2200);
+    } catch {
+      setCopiedBlink(false);
+    }
+  };
+
   const rates: Record<FiatCurrency, number> =
     checkData?.rates ?? pulse?.rates ?? { USD: 1, JPY: 150, EUR: 0.92 };
   const dataSource: DataSourceMode =
@@ -163,337 +238,484 @@ export function CompanionClient({ initialMint }: { initialMint?: string }) {
   const moodInfo = pulse ? t.moodLabels[pulse.mood] : t.moodLabels.calm;
   const moodEmoji =
     pulse?.mood === 'sunny' ? '☀️' : pulse?.mood === 'stormy' ? '⛈️' : '🌤️';
+  const companionStage =
+    pulse?.mood === 'sunny' ? 5 : pulse?.mood === 'stormy' ? 2 : 3;
+  const companionChar = useMemo(
+    () => generateCharacterData(activeMint || WRAPPED_SOL_MINT, companionStage),
+    [activeMint, companionStage],
+  );
+  const companionAvatarSvg = useMemo(
+    () => generateAvatarSvg(activeMint || WRAPPED_SOL_MINT, companionStage),
+    [activeMint, companionStage],
+  );
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6">
-      {/* Top Banner: Market Mood & Currency Switch */}
-      <section className="pixel-frame pixel-frame--accent mb-6 p-5">
+    <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6">
+      {/* Top Banner: 8bitcn BitCard + 2 Mode Tabs + BitDialogue RPG Speech Box */}
+      <BitCard title={t.title} tone="accent" className="mb-6 p-5">
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="font-arcade text-base tracking-wider text-ink sm:text-lg">
-                {t.title}
-              </h1>
-              <span className="border border-accent/50 bg-accent/10 px-2 py-0.5 text-[11px] text-accent">
-                {sourceBadgeText(dataSource)}
-              </span>
+              <BitBadge tone="success">{sourceBadgeText(dataSource)}</BitBadge>
             </div>
-            <p className="mt-1.5 text-sm text-muted">{t.subtitle}</p>
+            <p className="mt-2.5 text-sm text-muted">{t.subtitle}</p>
           </div>
 
-          <div className="flex items-center gap-2 self-start md:self-auto">
-            {(['USD', 'JPY', 'EUR'] as const).map((cur) => (
-              <button
-                key={cur}
-                type="button"
-                onClick={() => handleCurrencyChange(cur)}
-                className={`border px-3 py-1.5 font-arcade text-[10px] transition cursor-pointer ${
-                  currency === cur
-                    ? 'border-accent bg-accent text-[#06281a] font-bold'
-                    : 'border-line bg-bg/70 text-muted hover:text-ink'
-                }`}
-              >
-                {cur}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Market Pulse Speech Bubble */}
-        <div className="mt-4 flex flex-col gap-3 border-t border-line/60 pt-4 sm:flex-row sm:items-center">
-          <div className="flex items-center gap-3">
-            <div className="pet-screen flex h-12 w-12 shrink-0 items-center justify-center border-2 border-line text-2xl">
-              {moodEmoji}
-            </div>
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="font-arcade text-[10px] text-amber">
-                  {moodInfo.badge}
-                </span>
-                {pulse && pulse.solPriceUsd > 0 && (
-                  <span className="text-xs text-ink">
-                    SOL {formatFiat(pulse.solPriceUsd, currency, rates)} (
-                    <span
-                      className={
-                        pulse.solChange24hPct >= 0 ? 'text-accent' : 'text-danger'
-                      }
-                    >
-                      {pulse.solChange24hPct >= 0 ? '+' : ''}
-                      {pulse.solChange24hPct.toFixed(1)}% 24h
-                    </span>
-                    )
-                  </span>
-                )}
-              </div>
-              <p className="mt-0.5 text-xs text-muted">
-                {pulseError ? t.loadingPulse : moodInfo.bubble}
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Step 1: Search & 1-Tap Presets + Trending */}
-      <section className="pixel-frame mb-6 p-5">
-        <label className="mb-2 block text-xs font-bold tracking-wider text-accent">
-          {t.searchLabel}
-        </label>
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            void runTokenCheck(mintInput);
-          }}
-          className="flex flex-col gap-2 sm:flex-row"
-        >
-          <input
-            type="text"
-            value={mintInput}
-            onChange={(e) => setMintInput(e.target.value)}
-            placeholder={t.searchPlaceholder}
-            className="flex-1 border-2 border-line bg-bg px-3 py-2 text-sm text-ink placeholder:text-muted/60 focus:border-accent focus:outline-none"
-          />
-          <button
-            type="submit"
-            disabled={checkLoading}
-            className="pixel-btn px-5 py-2 text-xs tracking-wider"
-          >
-            {t.searchBtn}
-          </button>
-        </form>
-
-        <div className="mt-4">
-          <div className="mb-1.5 text-[11px] text-muted">{t.presetsHeading}</div>
-          <div className="flex flex-wrap gap-2">
-            {COMPANION_PRESET_TOKENS.map((tok) => (
-              <button
-                key={tok.mint}
-                type="button"
-                onClick={() => void runTokenCheck(tok.mint)}
-                className={`border px-3 py-1 text-xs transition cursor-pointer ${
-                  activeMint === tok.mint
-                    ? 'border-accent bg-accent/15 text-accent font-bold'
-                    : 'border-line bg-bg/70 text-ink hover:border-accent/60'
-                }`}
-              >
-                {tok.symbol}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {pulse && pulse.trendingTokens.length > 0 && (
-          <div className="mt-4 border-t border-line/50 pt-3">
-            <div className="mb-1.5 text-[11px] text-muted">{t.trendingHeading}</div>
-            <div className="flex flex-wrap gap-2">
-              {pulse.trendingTokens.map((tr) => (
-                <button
-                  key={tr.mint}
-                  type="button"
-                  onClick={() => void runTokenCheck(tr.mint)}
-                  className={`flex items-center gap-1.5 border px-2.5 py-1 text-xs transition cursor-pointer ${
-                    activeMint === tr.mint
-                      ? 'border-accent bg-accent/15 text-accent'
-                      : 'border-line bg-surface-2 text-ink hover:border-accent/60'
-                  }`}
+          <div className="flex flex-wrap items-center gap-2 self-start md:self-auto">
+            {activeTab === 'check' &&
+              (['USD', 'JPY', 'EUR'] as const).map((cur) => (
+                <BitButton
+                  key={cur}
+                  size="xs"
+                  variant={currency === cur ? 'success' : 'default'}
+                  onClick={() => handleCurrencyChange(cur)}
+                  className="font-arcade text-[10px]"
                 >
-                  <span className="font-bold">{tr.symbol}</span>
-                  <span
-                    className={
-                      tr.change24hPct >= 0 ? 'text-accent' : 'text-danger'
-                    }
-                  >
-                    {tr.change24hPct >= 0 ? '+' : ''}
-                    {tr.change24hPct.toFixed(1)}%
-                  </span>
-                </button>
+                  {cur}
+                </BitButton>
               ))}
-            </div>
           </div>
-        )}
-      </section>
-
-      {checkError && (
-        <div className="pixel-frame mb-6 border-danger p-4 text-sm text-danger">
-          {checkError}
         </div>
-      )}
 
-      {checkLoading && (
-        <div className="pixel-frame mb-6 p-8 text-center text-sm text-muted">
-          {t.loadingCheck}
+        {/* 2-Mode Switcher: Token Check vs 60s Scam Quiz */}
+        <div
+          className="mt-4 grid grid-cols-1 gap-3 border-t-2 border-line-dim pt-4 sm:grid-cols-2"
+          role="tablist"
+          aria-label="Token Companion Mode"
+        >
+          <BitTabButton
+            active={activeTab === 'check'}
+            onClick={() => setActiveTab('check')}
+          >
+            🛡️ {t.tabCheck}
+          </BitTabButton>
+
+          <BitTabButton
+            active={activeTab === 'quiz'}
+            onClick={() => setActiveTab('quiz')}
+          >
+            🔍 {t.tabQuiz}
+          </BitTabButton>
         </div>
-      )}
 
-      {!checkLoading && checkData && (
-        <>
-          {/* Step 2: 3-Color Signal + Avatar Advice + 24h Sparkline */}
-          <section className="pixel-frame mb-6 p-5">
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-              <div className="lg:col-span-7">
-                <div className="flex flex-wrap items-center gap-3">
-                  {checkData.snapshot.imageUrl && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={checkData.snapshot.imageUrl}
-                      alt={checkData.snapshot.symbol}
-                      className="h-11 w-11 border-2 border-line object-cover"
-                    />
-                  )}
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <h2 className="text-xl font-bold text-ink">
-                        {checkData.snapshot.name} ({checkData.snapshot.symbol})
-                      </h2>
-                    </div>
-                    <div className="text-sm text-muted">
-                      {formatFiat(checkData.snapshot.priceUsd, currency, rates)}{' '}
+        {/* RPG Character Dialogue (8bitcn BitDialogue) */}
+        {activeTab === 'check' && (
+          <div className="mt-4 border-t-2 border-line-dim pt-4">
+            <BitDialogue
+              portrait={
+                avatarMode === '3D' ? (
+                  <AvatarViewer3D
+                    name={companionChar.name}
+                    element={companionChar.element}
+                    colors={companionChar.colors}
+                    skinPixels={companionChar.skinPixels}
+                    stage={companionStage}
+                    rarity={pulse?.mood === 'sunny' ? 'legend' : 'rare'}
+                    onWebGLUnavailable={() => setAvatarMode('2D')}
+                  />
+                ) : (
+                  <div
+                    className="h-full w-full p-0.5 flex items-center justify-center [&>svg]:h-full [&>svg]:w-full"
+                    aria-hidden="true"
+                    dangerouslySetInnerHTML={{ __html: companionAvatarSvg }}
+                  />
+                )
+              }
+              speaker={`${moodEmoji} ${moodInfo.badge}`}
+              tone={
+                pulse?.mood === 'sunny'
+                  ? 'success'
+                  : pulse?.mood === 'stormy'
+                    ? 'danger'
+                    : 'info'
+              }
+              meta={
+                <span className="inline-flex flex-wrap items-center gap-2">
+                  {pulse && pulse.solPriceUsd > 0 && (
+                    <span>
+                      SOL {formatFiat(pulse.solPriceUsd, currency, rates)} (
                       <span
                         className={
-                          checkData.snapshot.change24hPct >= 0
-                            ? 'text-accent'
-                            : 'text-danger'
+                          pulse.solChange24hPct >= 0 ? 'text-accent' : 'text-danger'
                         }
                       >
-                        ({checkData.snapshot.change24hPct >= 0 ? '+' : ''}
-                        {checkData.snapshot.change24hPct.toFixed(2)}% 24h)
+                        {pulse.solChange24hPct >= 0 ? '+' : ''}
+                        {pulse.solChange24hPct.toFixed(1)}% 24h
                       </span>
-                      {checkData.snapshot.topDexName && (
-                        <span className="ml-2 text-xs text-muted">
-                          · Top Pool: {checkData.snapshot.topDexName}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                <div
-                  className={`mt-4 border-2 p-4 ${signalColors(checkData.report.overall)}`}
-                >
-                  <div className="flex items-center gap-2 font-arcade text-xs">
-                    <span>{signalDot(checkData.report.overall)}</span>
-                    <span>{t.signalHeadlines[checkData.report.overall].label}</span>
-                  </div>
-                  <p className="mt-2 text-sm text-ink">
-                    {t.signalHeadlines[checkData.report.overall].advice}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex flex-col justify-between lg:col-span-5">
-                <div className="mb-1.5 flex items-center justify-between text-xs text-muted">
-                  <span>{t.chartTitle}</span>
-                  <span>
-                    24h Vol: $
-                    {Math.round(checkData.snapshot.volume24hUsd).toLocaleString('en-US')}
-                  </span>
-                </div>
-                <SparklineChart
-                  points={checkData.snapshot.sparkline24h}
-                  positive={checkData.snapshot.change24hPct >= 0}
-                  emptyLabel={t.chartNoData}
-                />
-              </div>
-            </div>
-          </section>
-
-          {/* Step 3: 4 Plain-English Safety Cards + Beginner Quick Calculator */}
-          <section className="mb-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-7">
-              {checkData.report.checks.map((item) => {
-                const copy = t.cards[item.id];
-                const desc =
-                  item.status === 'safe'
-                    ? copy.descSafe
-                    : item.status === 'caution'
-                      ? copy.descWarn
-                      : copy.descDanger;
-
-                return (
-                  <div
-                    key={item.id}
-                    className={`pixel-frame p-4 ${
-                      item.status === 'danger' ? 'border-danger/80' : ''
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-bold text-muted">
-                        {copy.title}
-                      </span>
-                      <span
-                        className={`border px-2 py-0.5 text-[11px] font-bold ${signalColors(
-                          item.status,
-                        )}`}
-                      >
-                        {signalDot(item.status)} {item.metricValue}
-                      </span>
-                    </div>
-                    <p className="mt-2.5 text-xs leading-relaxed text-ink/90">
-                      {desc}
-                    </p>
-                  </div>
-                );
-              })}
-            </div>
-
-            <div className="pixel-frame p-5 lg:col-span-5">
-              <h3 className="font-arcade text-xs tracking-wider text-accent">
-                {t.calculatorTitle}
-              </h3>
-              <p className="mt-1.5 text-xs text-muted">{t.calculatorDesc}</p>
-
-              <div className="mt-4">
-                <label className="mb-1 block text-xs text-muted">
-                  {t.calculatorInputLabel} ({currency})
-                </label>
-                <div className="flex items-center gap-2">
-                  <input
-                    type="number"
-                    min="0"
-                    step="any"
-                    value={spendInput}
-                    onChange={(e) => setSpendInput(e.target.value)}
-                    className="w-full border-2 border-line bg-bg px-3 py-2 text-base font-bold text-ink focus:border-accent focus:outline-none"
-                  />
-                  <span className="font-arcade text-xs text-muted">{currency}</span>
-                </div>
-              </div>
-
-              {buyEstimate && (
-                <div className="mt-4 border-2 border-line bg-bg/70 p-4">
-                  <div className="text-xs text-muted">{t.calculatorOutputLabel}</div>
-                  <div className="mt-1 text-2xl font-bold text-accent">
-                    {buyEstimate.estimatedTokens >= 1000
-                      ? buyEstimate.estimatedTokens.toLocaleString('en-US', {
-                          maximumFractionDigits: 1,
-                        })
-                      : buyEstimate.estimatedTokens >= 1
-                        ? buyEstimate.estimatedTokens.toFixed(3)
-                        : buyEstimate.estimatedTokens.toPrecision(4)}{' '}
-                    <span className="text-sm text-ink">{checkData.snapshot.symbol}</span>
-                  </div>
-                  <div className="mt-2 text-xs text-muted">
-                    {t.calculatorImpactPrefix}{' '}
-                    <span
-                      className={
-                        buyEstimate.impactLevel === 'low'
-                          ? 'text-accent'
-                          : buyEstimate.impactLevel === 'medium'
-                            ? 'text-amber'
-                            : 'text-danger'
-                      }
-                    >
-                      {t.impactLabels[buyEstimate.impactLevel]}
+                      )
                     </span>
+                  )}
+                  <span
+                    role="group"
+                    aria-label={locale === 'en' ? 'Avatar display mode' : 'アバター表示切替'}
+                    className="inline-flex items-center border border-line bg-bg p-0.5"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setAvatarMode('3D')}
+                      aria-pressed={avatarMode === '3D'}
+                      className={`px-1.5 py-0 text-[9px] font-arcade ${
+                        avatarMode === '3D'
+                          ? 'bg-accent text-bg font-bold'
+                          : 'text-muted hover:text-ink'
+                      }`}
+                    >
+                      3D
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setAvatarMode('2D')}
+                      aria-pressed={avatarMode === '2D'}
+                      className={`px-1.5 py-0 text-[9px] font-arcade ${
+                        avatarMode === '2D'
+                          ? 'bg-accent text-bg font-bold'
+                          : 'text-muted hover:text-ink'
+                      }`}
+                    >
+                      2D
+                    </button>
+                  </span>
+                </span>
+              }
+            >
+              {pulseError ? t.loadingPulse : moodInfo.bubble}
+            </BitDialogue>
+          </div>
+        )}
+      </BitCard>
+
+      {/* Tab 2: 60-Second Rug Detective Quiz */}
+      {activeTab === 'quiz' ? (
+        <DetectiveQuizPanel
+          initialPool={quizPool}
+          onClearInitialPool={() => setQuizPool(undefined)}
+          onInspectMint={handleInspectMintFromQuiz}
+        />
+      ) : (
+        <>
+          {/* Tab 1 Step 1: Search & Presets + Trending */}
+          <BitCard className="mb-6 p-5">
+            <label
+              htmlFor="companion-mint-input"
+              className="mb-2.5 block text-xs font-bold tracking-wider text-amber"
+            >
+              ▸ {t.searchLabel}
+            </label>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                void runTokenCheck(mintInput);
+              }}
+              className="flex flex-col gap-3 sm:flex-row sm:items-center"
+            >
+              <BitInput
+                id="companion-mint-input"
+                name="mintAddress"
+                type="text"
+                value={mintInput}
+                onChange={(e) => setMintInput(e.target.value)}
+                placeholder={t.searchPlaceholder}
+                wrapperClassName="flex-1"
+              />
+              <BitButton
+                type="submit"
+                disabled={checkLoading}
+                variant="success"
+                size="md"
+              >
+                {t.searchBtn}
+              </BitButton>
+            </form>
+
+            <div className="mt-4">
+              <div className="mb-2 text-[11px] text-muted">{t.presetsHeading}</div>
+              <div className="flex flex-wrap gap-2.5">
+                {COMPANION_PRESET_TOKENS.map((tok) => (
+                  <BitButton
+                    key={tok.mint}
+                    size="xs"
+                    variant={activeMint === tok.mint ? 'primary' : 'default'}
+                    onClick={() => void runTokenCheck(tok.mint)}
+                  >
+                    {tok.symbol}
+                  </BitButton>
+                ))}
+              </div>
+            </div>
+
+            {pulse && pulse.trendingTokens.length > 0 && (
+              <div className="mt-4 border-t-2 border-line-dim pt-3">
+                <div className="mb-2 text-[11px] text-muted">{t.trendingHeading}</div>
+                <div className="flex flex-wrap gap-2.5">
+                  {pulse.trendingTokens.map((tr) => (
+                    <BitButton
+                      key={tr.mint}
+                      size="xs"
+                      variant={activeMint === tr.mint ? 'primary' : 'outline'}
+                      onClick={() => void runTokenCheck(tr.mint)}
+                    >
+                      <span className="font-bold">{tr.symbol}</span>
+                      <span
+                        className={
+                          tr.change24hPct >= 0 ? 'text-accent' : 'text-danger'
+                        }
+                      >
+                        {tr.change24hPct >= 0 ? '+' : ''}
+                        {tr.change24hPct.toFixed(1)}%
+                      </span>
+                    </BitButton>
+                  ))}
+                </div>
+              </div>
+            )}
+          </BitCard>
+
+          {checkError && (
+            <BitAlert tone="danger" className="mb-6 text-sm">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <span>{formatFriendlyApiError(checkError, locale)}</span>
+                <BitButton
+                  type="button"
+                  size="xs"
+                  variant="warning"
+                  onClick={() => void runTokenCheck(activeMint)}
+                >
+                  {locale === 'en' ? 'Retry' : 'やり直す'}
+                </BitButton>
+              </div>
+            </BitAlert>
+          )}
+
+          {checkLoading && (
+            <BitCard className="mb-6 p-8 text-center">
+              <p className="text-sm text-accent">
+                {t.loadingCheck}
+                <span className="loading-dot">.</span>
+                <span className="loading-dot">.</span>
+                <span className="loading-dot">.</span>
+              </p>
+            </BitCard>
+          )}
+
+          {!checkLoading && checkData && (
+            <>
+              {/* Tab 1 Step 2: 3-Color Signal + Quiz Handoff + 24h Sparkline */}
+              <BitCard className="mb-6 p-5">
+                <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+                  <div className="lg:col-span-7">
+                    <div className="flex flex-wrap items-center gap-3">
+                      {checkData.snapshot.imageUrl && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={checkData.snapshot.imageUrl}
+                          alt={checkData.snapshot.symbol}
+                          className="h-11 w-11 border-2 border-line bg-bg object-cover"
+                        />
+                      )}
+                      <div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h2 className="text-xl font-bold text-ink">
+                            {checkData.snapshot.name} ({checkData.snapshot.symbol})
+                          </h2>
+                          {checkData.report.gtScore !== null &&
+                            checkData.report.gtScore !== undefined && (
+                              <BitBadge tone="warning">
+                                {t.gtScoreLabel}: {checkData.report.gtScore.toFixed(0)}/100
+                              </BitBadge>
+                            )}
+                        </div>
+                        <div className="mt-1 text-sm text-muted">
+                          {formatFiat(checkData.snapshot.priceUsd, currency, rates)}{' '}
+                          <span
+                            className={
+                              checkData.snapshot.change24hPct >= 0
+                                ? 'text-accent'
+                                : 'text-danger'
+                            }
+                          >
+                            ({checkData.snapshot.change24hPct >= 0 ? '+' : ''}
+                            {checkData.snapshot.change24hPct.toFixed(2)}% 24h)
+                          </span>
+                          {checkData.snapshot.topDexName && (
+                            <span className="ml-2 text-xs text-muted">
+                              · {checkData.snapshot.topDexName}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    <BitAlert
+                      tone={signalToAlertTone(checkData.report.overall)}
+                      className="mt-4"
+                    >
+                      <div className="flex items-center gap-2 font-arcade text-xs text-ink">
+                        <span>{signalDot(checkData.report.overall)}</span>
+                        <span>{t.signalHeadlines[checkData.report.overall].label}</span>
+                      </div>
+                      <p className="mt-2 text-sm text-ink">
+                        {t.signalHeadlines[checkData.report.overall].advice}
+                      </p>
+                    </BitAlert>
+
+                    {/* Seamless Quiz + Friend Challenge + Blink Links */}
+                    {checkData.snapshot.topPoolAddress && (
+                      <div className="mt-4 flex flex-wrap gap-2.5">
+                        <BitButton
+                          variant="primary"
+                          size="sm"
+                          onClick={() =>
+                            handleOpenQuizForPool(checkData.snapshot.topPoolAddress!)
+                          }
+                        >
+                          🔍 {t.quizFromTokenBtn}
+                        </BitButton>
+
+                        <BitButton
+                          variant="default"
+                          size="sm"
+                          onClick={() =>
+                            void handleCopyChallenge(checkData.snapshot.topPoolAddress!)
+                          }
+                        >
+                          {copiedChallenge ? t.copiedChallengeBtn : t.copyChallengeBtn}
+                        </BitButton>
+
+                        <BitButton
+                          variant="warning"
+                          size="sm"
+                          onClick={() =>
+                            void handleCopyBlink(checkData.snapshot.topPoolAddress!)
+                          }
+                        >
+                          {copiedBlink ? t.copiedBlinkBtn : t.copyBlinkBtn}
+                        </BitButton>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex flex-col justify-between lg:col-span-5">
+                    <div className="mb-1.5 flex items-center justify-between text-xs text-muted">
+                      <span>{t.chartTitle}</span>
+                      <span>
+                        24h: $
+                        {Math.round(checkData.snapshot.volume24hUsd).toLocaleString('en-US')}
+                      </span>
+                    </div>
+                    <SparklineChart
+                      points={checkData.snapshot.sparkline24h}
+                      positive={checkData.snapshot.change24hPct >= 0}
+                      emptyLabel={t.chartNoData}
+                    />
                   </div>
                 </div>
-              )}
-            </div>
-          </section>
+              </BitCard>
+
+              {/* Tab 1 Step 3: 6 Plain-Language Safety Cards + Quick Calculator */}
+              <section className="mb-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-7">
+                  {checkData.report.checks.map((item) => {
+                    const copy = t.cards[item.id];
+                    const desc =
+                      item.status === 'safe'
+                        ? copy.descSafe
+                        : item.status === 'caution'
+                          ? copy.descWarn
+                          : copy.descDanger;
+
+                    return (
+                      <BitCard
+                        key={item.id}
+                        tone={item.status === 'danger' ? 'danger' : 'default'}
+                        className="p-4"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <span className="text-xs font-bold text-ink">
+                            {copy.title}
+                          </span>
+                          <BitBadge
+                            tone={signalToTone(item.status)}
+                            className="shrink-0"
+                          >
+                            {signalDot(item.status)} {item.metricValue}
+                          </BitBadge>
+                        </div>
+                        <p className="mt-2.5 text-xs leading-relaxed text-muted">
+                          {desc}
+                        </p>
+                      </BitCard>
+                    );
+                  })}
+                </div>
+
+                <BitCard
+                  title={t.calculatorTitle}
+                  tone="primary"
+                  className="p-5 lg:col-span-5"
+                >
+                  <p className="text-xs text-muted">{t.calculatorDesc}</p>
+
+                  <div className="mt-4">
+                    <label
+                      htmlFor="companion-spend-input"
+                      className="mb-1.5 block text-xs text-muted"
+                    >
+                      {t.calculatorInputLabel} ({currency})
+                    </label>
+                    <div className="flex items-center gap-2">
+                      <BitInput
+                        id="companion-spend-input"
+                        name="spendAmount"
+                        type="number"
+                        min="0"
+                        step="any"
+                        value={spendInput}
+                        onChange={(e) => setSpendInput(e.target.value)}
+                        wrapperClassName="flex-1"
+                        className="text-base font-bold"
+                      />
+                      <span className="font-arcade text-xs text-amber">{currency}</span>
+                    </div>
+                  </div>
+
+                  {buyEstimate && (
+                    <BitAlert tone="default" className="mt-4">
+                      <div className="text-xs text-muted">{t.calculatorOutputLabel}</div>
+                      <div className="mt-1 text-2xl font-bold text-accent">
+                        {buyEstimate.estimatedTokens >= 1000
+                          ? buyEstimate.estimatedTokens.toLocaleString('en-US', {
+                              maximumFractionDigits: 1,
+                            })
+                          : buyEstimate.estimatedTokens >= 1
+                            ? buyEstimate.estimatedTokens.toFixed(3)
+                            : buyEstimate.estimatedTokens.toPrecision(4)}{' '}
+                        <span className="text-sm text-ink">{checkData.snapshot.symbol}</span>
+                      </div>
+                      <div className="mt-2 text-xs text-muted">
+                        {t.calculatorImpactPrefix}{' '}
+                        <span
+                          className={
+                            buyEstimate.impactLevel === 'low'
+                              ? 'text-accent'
+                              : buyEstimate.impactLevel === 'medium'
+                                ? 'text-amber'
+                                : 'text-danger'
+                          }
+                        >
+                          {t.impactLabels[buyEstimate.impactLevel]}
+                        </span>
+                      </div>
+                    </BitAlert>
+                  )}
+                </BitCard>
+              </section>
+            </>
+          )}
         </>
       )}
 
       {/* Attribution Footer */}
-      <footer className="border-t border-line/60 pt-4 text-center text-xs text-muted">
+      <footer className="border-t-2 border-line-dim pt-4 text-center text-xs text-muted">
         {t.attributionPrefix}{' '}
         <a
           href="https://www.geckoterminal.com?utm_source=solavatar&utm_medium=referral"

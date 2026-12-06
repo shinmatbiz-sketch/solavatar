@@ -45,7 +45,7 @@ export function BottomNav() {
             {tab.active && (
               <span
                 aria-hidden="true"
-                className="absolute top-0 inset-x-6 h-[2px] bg-accent"
+                className="absolute top-0 inset-x-4 h-[3px] bg-accent"
               />
             )}
             {tab.disabled ? (

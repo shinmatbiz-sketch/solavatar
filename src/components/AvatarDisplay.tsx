@@ -1,13 +1,14 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import { ANCIENT_STAGE } from '@/lib/skinGenerator';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ANCIENT_STAGE, colorToStyle, computeFrontView } from '@/lib/skinGenerator';
 import type { SkinRecipe } from '@/lib/skin/catalog/types';
 import {
   startAvatarAnimation,
   downloadSkinPng,
   downloadCanvasPng,
   downloadAvatarPng,
+  elementGradient,
 } from './avatarCanvas';
 import { AvatarViewer3D } from './AvatarViewer3D';
 import { useLanguage } from './i18n/LanguageProvider';
@@ -40,8 +41,14 @@ export function AvatarDisplay({
 }: Props) {
   const { locale } = useLanguage();
   const t = getMessages(locale).avatarDisplay;
-  const [mode, setMode] = useState<'2D' | '3D'>('2D');
+  const [mode, setMode] = useState<'3D' | '2D'>('3D');
   const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  const fallbackView = useMemo(
+    () => computeFrontView(skinPixels, stage),
+    [skinPixels, stage],
+  );
+  const bgGradient = useMemo(() => elementGradient(element), [element]);
 
   useEffect(() => {
     if (mode !== '2D' || !canvasRef.current) return;
@@ -78,24 +85,12 @@ export function AvatarDisplay({
           </span>
         </div>
 
-        {/* 2D / 3D Toggle */}
+        {/* 3D / 2D Toggle */}
         <div
           role="group"
           aria-label={locale === 'en' ? 'Switch display mode' : '表示モード切替'}
           className="flex items-center border border-line bg-bg p-0.5"
         >
-          <button
-            type="button"
-            onClick={() => setMode('2D')}
-            aria-pressed={mode === '2D'}
-            className={`px-2.5 py-0.5 text-[9px] font-pixel transition-colors ${
-              mode === '2D'
-                ? 'bg-accent text-bg font-bold shadow-sm'
-                : 'text-muted hover:text-ink'
-            }`}
-          >
-            2D
-          </button>
           <button
             type="button"
             onClick={() => setMode('3D')}
@@ -108,6 +103,18 @@ export function AvatarDisplay({
           >
             3D
           </button>
+          <button
+            type="button"
+            onClick={() => setMode('2D')}
+            aria-pressed={mode === '2D'}
+            className={`px-2.5 py-0.5 text-[9px] font-pixel transition-colors ${
+              mode === '2D'
+                ? 'bg-accent text-bg font-bold shadow-sm'
+                : 'text-muted hover:text-ink'
+            }`}
+          >
+            2D
+          </button>
         </div>
       </div>
 
@@ -116,16 +123,51 @@ export function AvatarDisplay({
         className={`w-56 h-56 sm:w-64 sm:h-64 border-4 border-line relative overflow-hidden pet-screen shadow-2xl flex items-center justify-center ${glowClasses}`}
       >
         {mode === '2D' ? (
-          <canvas
-            ref={canvasRef}
-            width={128}
-            height={128}
-            style={{
-              width: '100%',
-              height: '100%',
-              imageRendering: 'pixelated',
-            }}
-          />
+          <>
+            {/* SSR & zero-flicker SVG fallback layer behind live 2D canvas */}
+            <svg
+              viewBox="0 0 16 32"
+              width={128}
+              height={128}
+              aria-hidden="true"
+              shapeRendering="crispEdges"
+              style={{
+                position: 'absolute',
+                inset: 0,
+                width: '100%',
+                height: '100%',
+                background: `linear-gradient(135deg, ${bgGradient[0]}, ${bgGradient[1]})`,
+              }}
+            >
+              {fallbackView.map((row, y) =>
+                row.map((c, x) =>
+                  c ? (
+                    <rect
+                      key={`${x}-${y}`}
+                      x={x}
+                      y={y}
+                      width={1}
+                      height={1}
+                      fill={colorToStyle(c)}
+                    />
+                  ) : null,
+                ),
+              )}
+            </svg>
+            <canvas
+              ref={canvasRef}
+              width={128}
+              height={128}
+              aria-label={`${name} avatar`}
+              style={{
+                position: 'relative',
+                zIndex: 1,
+                width: '100%',
+                height: '100%',
+                imageRendering: 'pixelated',
+              }}
+            />
+          </>
         ) : (
           <AvatarViewer3D
             name={name}

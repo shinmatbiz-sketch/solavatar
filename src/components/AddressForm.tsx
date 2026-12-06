@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { BASE58_ADDRESS } from '@/lib/address';
 import { useLanguage } from './i18n/LanguageProvider';
 import { getMessages } from '@/lib/i18n/messages';
+import { BitButton, BitInput } from './ui/8bit';
 
 export function AddressForm() {
   const router = useRouter();
@@ -26,18 +27,18 @@ export function AddressForm() {
 
   return (
     <form onSubmit={submit} className="w-full max-w-xl">
-      <div className="flex gap-3">
-        <input
-          className="pixel-input flex-1 px-4 py-3 text-sm"
+      <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+        <BitInput
+          wrapperClassName="flex-1"
           placeholder={t.placeholder}
           value={value}
           onChange={(e) => setValue(e.target.value)}
           spellCheck={false}
           aria-label={t.label}
         />
-        <button type="submit" className="pixel-btn px-6 py-3 text-sm">
+        <BitButton type="submit" variant="success" size="lg">
           {t.submit}
-        </button>
+        </BitButton>
       </div>
       {error && <p className="mt-2 text-sm text-danger">{t.invalid}</p>}
     </form>

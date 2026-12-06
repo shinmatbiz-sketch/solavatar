@@ -6,14 +6,21 @@ import { ArenaScene3D } from './ArenaScene3D';
 import { ArenaHud } from './ArenaHud';
 import { BattleResultPanel } from './BattleResultPanel';
 import { createSoundEngine, type SoundEngine } from './soundEngine';
+import { useLanguage } from '@/components/i18n/LanguageProvider';
+import { getMarketConditionCopy } from '@/lib/marketBuff';
+import { BitBadge, BitCard } from '@/components/ui/8bit';
 
 interface ArenaBattleClientProps {
   payload: BattlePayload;
 }
 
 export function ArenaBattleClient({ payload }: ArenaBattleClientProps) {
+  const { locale } = useLanguage();
   const { result } = payload;
-  const { p1, p2, events } = result;
+  const { p1, p2, events, marketCondition } = result;
+  const marketCopy = marketCondition
+    ? getMarketConditionCopy(marketCondition, locale)
+    : null;
 
   const [stepIndex, setStepIndex] = useState(-1);
   const [isPlaying, setIsPlaying] = useState(true);
@@ -160,6 +167,39 @@ export function ArenaBattleClient({ payload }: ArenaBattleClientProps) {
 
   return (
     <div className="w-full max-w-5xl mx-auto px-4 py-6 flex flex-col gap-6">
+      {/* 0. Realtime Market Weather Bar (CoinGecko / GeckoTerminal) */}
+      {marketCondition && marketCopy && (
+        <BitCard
+          tone={
+            marketCondition.mood === 'sunny'
+              ? 'accent'
+              : marketCondition.mood === 'stormy'
+                ? 'danger'
+                : 'default'
+          }
+          className="px-4 py-2.5"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-arcade text-[10px] text-amber">
+                {marketCopy.icon} {marketCopy.title}
+              </span>
+              <span className="text-accent font-bold">{marketCopy.effect}</span>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 text-[11px]">
+              {marketCondition.solPriceUsd > 0 && (
+                <span className="border border-line-dim bg-bg px-2 py-0.5 text-ink">
+                  SOL ${marketCondition.solPriceUsd.toFixed(2)} (
+                  {marketCondition.solChange24hPct >= 0 ? '+' : ''}
+                  {marketCondition.solChange24hPct.toFixed(1)}%)
+                </span>
+              )}
+              <BitBadge tone="primary">{marketCopy.sourceLabel}</BitBadge>
+            </div>
+          </div>
+        </BitCard>
+      )}
+
       {/* 1. HUD & Controls (Top) */}
       <ArenaHud
         p1={p1}

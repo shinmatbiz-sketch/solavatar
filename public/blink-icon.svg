@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" shape-rendering="crispEdges" fill="none">
+  <rect width="256" height="256" fill="#111318"/>
+  <rect x="8" y="8" width="240" height="240" fill="#212529" stroke="#ffffff" stroke-width="8"/>
+  <rect x="32" y="28" width="192" height="32" fill="#111318" stroke="#f7d51d" stroke-width="4"/>
+  <text x="128" y="50" text-anchor="middle" fill="#f7d51d" font-family="monospace" font-size="16" font-weight="bold">MYSTERY COIN</text>
+  <rect x="44" y="84" width="168" height="128" fill="#111318" stroke="#92cc41" stroke-width="6"/>
+  <rect x="64" y="156" width="24" height="36" fill="#92cc41"/>
+  <rect x="98" y="132" width="24" height="60" fill="#92cc41"/>
+  <rect x="132" y="116" width="24" height="76" fill="#f7d51d"/>
+  <rect x="166" y="172" width="24" height="20" fill="#e76e55"/>
+</svg>

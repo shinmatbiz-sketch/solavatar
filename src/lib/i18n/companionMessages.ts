@@ -1,10 +1,12 @@
 import type { MarketMood } from '../coingecko';
-import type { SafetySignal } from '../tokenSafety';
 import type { Locale } from './types';
+import type { SafetySignal } from '../tokenSafety';
 
 export interface CompanionMessages {
   title: string;
   subtitle: string;
+  tabCheck: string;
+  tabQuiz: string;
   sourceLabel: string;
   moodLabels: Record<MarketMood, { badge: string; bubble: string }>;
   searchLabel: string;
@@ -23,7 +25,20 @@ export interface CompanionMessages {
     poolAge: { title: string; descSafe: string; descWarn: string; descDanger: string };
     tradeBalance: { title: string; descSafe: string; descWarn: string; descDanger: string };
     authorities: { title: string; descSafe: string; descWarn: string; descDanger: string };
+    holderConcentration: {
+      title: string;
+      descSafe: string;
+      descWarn: string;
+      descDanger: string;
+    };
+    recentDump: { title: string; descSafe: string; descWarn: string; descDanger: string };
   };
+  gtScoreLabel: string;
+  quizFromTokenBtn: string;
+  copyChallengeBtn: string;
+  copiedChallengeBtn: string;
+  copyBlinkBtn: string;
+  copiedBlinkBtn: string;
   chartTitle: string;
   chartNoData: string;
   calculatorTitle: string;
@@ -38,183 +53,223 @@ export interface CompanionMessages {
 const EN: CompanionMessages = {
   title: 'SOLAVATAR TOKEN CHECK',
   subtitle:
-    'Check any Solana token in plain English before you swap — no jargon, no guesswork.',
-  sourceLabel: 'Data Source:',
+    'Check any Solana coin in plain English before you buy — or play the 60s scam detective quiz!',
+  tabCheck: 'Safety Check (6 Checks)',
+  tabQuiz: '60s Scam Quiz',
+  sourceLabel: 'Data:',
   moodLabels: {
     sunny: {
       badge: 'SUNNY MARKET',
       bubble:
-        'SOL is climbing today! Great energy, but always double-check new tokens before jumping in.',
+        'SOL is climbing today! Great energy — still double-check any new coin before jumping in.',
     },
     calm: {
       badge: 'CALM MARKET',
       bubble:
-        'Solana is moving steadily today. Tap any token below for an instant safety check.',
+        'Solana prices are steady today. Pick any coin below for an instant 6-step safety check!',
     },
     stormy: {
       badge: 'STORMY MARKET',
       bubble:
-        'Prices are swinging hard today. Stick to liquid pools and check slippage carefully!',
+        'Prices are swinging hard today. Stick to coins with deep pool cash and careful orders!',
     },
   },
-  searchLabel: '1. Pick or paste any Solana token address',
-  searchPlaceholder: 'Paste Solana token mint address (e.g. JUPyiwrY...)',
-  searchBtn: 'Check Token',
-  presetsHeading: 'Popular Solana Tokens',
-  trendingHeading: 'Trending on Solana Now',
-  loadingPulse: 'Reading Solana market pulse...',
-  loadingCheck: 'Checking on-chain liquidity & mint safety...',
+  searchLabel: '1. Pick a popular coin or paste its Solana ID',
+  searchPlaceholder: 'Paste Solana coin ID (e.g. JUPyiwrY...)',
+  searchBtn: 'Check Coin',
+  presetsHeading: 'Popular Coins',
+  trendingHeading: 'Hot on Solana Now',
+  loadingPulse: 'Checking today’s Solana mood...',
+  loadingCheck: 'Running 6 live safety checks on this coin...',
   signalHeadlines: {
     safe: {
-      label: 'Looks Healthy',
+      label: 'Looks Safe & Healthy',
       badge: 'GREEN SIGNAL',
       advice:
-        'Deep liquidity, an established pool, and safe token permissions. Beginners can trade this with low friction.',
+        'Deep pool cash, older coin history, switches turned OFF, and no obvious dump trap.',
     },
     caution: {
-      label: 'Proceed with Caution',
+      label: 'Be Careful (Check Clues)',
       badge: 'YELLOW SIGNAL',
       advice:
-        'Tradeable, but keep an eye on pool depth or recent trading balance. Avoid oversized swaps at once.',
+        'Tradeable, but watch out for pool size, heavy selling, or big holders. Start small if you swap.',
     },
     danger: {
-      label: 'High Risk — Think Twice',
+      label: 'High Risk — Watch Out!',
       badge: 'RED SIGNAL',
       advice:
-        'Warning signs detected (thin liquidity, very new pool, or active token controls). Research carefully first.',
+        'Big warning signs found (tiny cash, brand-new coin, creator switches ON, or hoarding/crash). Check clues closely!',
     },
   },
   cards: {
     liquidity: {
-      title: 'Easy to Sell? (Liquidity)',
-      descSafe: 'Deep pool ($1M+). Small everyday swaps should go through smoothly.',
-      descWarn: 'Moderate pool ($100k–$1M). Large orders may move the price.',
-      descDanger: 'Shallow pool (<$100k). High risk of steep price impact when selling.',
+      title: '1. Pool Cash (Easy to Sell?)',
+      descSafe: 'Lots of cash in the pool ($1M+). Normal swaps should stay steady.',
+      descWarn: 'Medium pool cash ($100K–$1M). Big orders can move the price.',
+      descDanger: 'Very little pool cash (<$100K). You may lose a lot when selling.',
     },
     poolAge: {
-      title: 'Track Record (Pool Age)',
-      descSafe: 'Established pool running for 30+ days.',
-      descWarn: 'Relatively young pool (3–29 days) or unverified age.',
-      descDanger: 'Brand-new pool (<3 days). Newly launched pools carry higher rug risk.',
+      title: '2. Coin Age',
+      descSafe: 'Running for 30+ days with an established track record.',
+      descWarn: 'Still fairly young (3–29 days) or age unknown.',
+      descDanger: 'Brand-new (<3 days)! Newly made coins carry high rug-pull risk.',
     },
     tradeBalance: {
-      title: '24h Buy vs Sell Balance',
-      descSafe: 'Balanced two-way trading activity over the last 24 hours.',
-      descWarn: 'Somewhat one-sided flow — watch price momentum.',
-      descDanger: 'Heavily skewed flow (<30% or >88% buys). High volatility warning.',
+      title: '3. 24h Buying vs. Selling',
+      descSafe: 'Healthy mix of buyers and sellers over the last 24 hours.',
+      descWarn: 'Slightly one-sided trading — keep an eye on the chart.',
+      descDanger: 'Very skewed (<30% or >88% buys). Sudden swings are likely.',
     },
     authorities: {
-      title: 'Creator Permissions (RPC)',
-      descSafe: 'Supply cannot be minted arbitrarily and accounts cannot be frozen (or regulated stablecoin).',
-      descWarn: 'Could not verify on-chain permissions via Solana RPC right now.',
-      descDanger: 'Creator still holds Mint or Freeze authority on Solana Mainnet.',
+      title: '4. Creator Safety Switches',
+      descSafe: 'Both Print Coins & Freeze Wallets switches are OFF (or trusted dollar coin).',
+      descWarn: 'Could not reach Solana public ledger right now to verify switches.',
+      descDanger: 'Creator kept a Print or Freeze switch ON — risky!',
+    },
+    holderConcentration: {
+      title: '5. Biggest Single Owner',
+      descSafe: 'No single owner holds a scary chunk that could crash the coin.',
+      descWarn: 'Top wallet holds 25%–39% (or top 10 hold 65%+), or details limited.',
+      descDanger: 'One single non-pool wallet holds 40%+ and could dump anytime!',
+    },
+    recentDump: {
+      title: '6. Recent 4h Drop & Big Sells',
+      descSafe: 'Steady recent 4-hour price action with normal trade sizes.',
+      descWarn: 'Noticeable pullback (-20%+) or heavy recent sell money.',
+      descDanger: 'Sharp 4h crash (-45%+) or multiple extra-large sell orders detected!',
     },
   },
-  chartTitle: '24-Hour Price Trend',
-  chartNoData: '24h hourly candles unavailable for this pool.',
-  calculatorTitle: 'How much do I get?',
+  gtScoreLabel: 'Safety Score',
+  quizFromTokenBtn: 'Play 60s Quiz on This Coin',
+  copyChallengeBtn: 'Send Quiz to Friend',
+  copiedChallengeBtn: 'Link Copied!',
+  copyBlinkBtn: 'Copy Solana Blink',
+  copiedBlinkBtn: 'Blink Copied!',
+  chartTitle: 'Last 24 Hours Price Trend',
+  chartNoData: 'No 24-hour chart bars available for this coin.',
+  calculatorTitle: 'How Many Coins Would I Get?',
   calculatorDesc:
-    'Enter an amount in your local currency to see roughly how many tokens you would receive right now.',
+    'Type an amount in USD, JPY, or EUR to estimate how many coins you get and how much it moves the pool.',
   calculatorInputLabel: 'Spend amount',
-  calculatorOutputLabel: 'Estimated tokens received',
-  calculatorImpactPrefix: 'Pool size impact:',
+  calculatorOutputLabel: 'Estimated coins received',
+  calculatorImpactPrefix: 'Pool price push:',
   impactLabels: {
     low: 'Tiny (<0.5% of pool) — smooth swap',
-    medium: 'Noticeable (0.5%–2% of pool) — some slippage',
-    high: 'Heavy (>2% of pool) — split your order',
+    medium: 'Medium (0.5%–2% of pool) — price may wiggle',
+    high: 'Too Big (>2% of pool) — split into smaller trades',
   },
-  attributionPrefix: 'On-chain data powered by',
+  attributionPrefix: 'Live coin data powered by',
 };
 
 const JA: CompanionMessages = {
-  title: 'SOLAVATAR トークン診断',
+  title: 'SOLAVATAR 安全チェック & 探偵クイズ',
   subtitle:
-    '専門用語なしで、買う前にそのSolanaトークンが安全かどうか1タップで確認できます。',
-  sourceLabel: 'データ取得元:',
+    '買う前に6項目でかんたん安全チェック！60秒あやしいコイン見分けクイズでも遊べるよ。',
+  tabCheck: '安全チェック (6項目)',
+  tabQuiz: '60秒見分けクイズ',
+  sourceLabel: 'データ:',
   moodLabels: {
     sunny: {
       badge: '快晴マーケット',
       bubble:
-        '今日のSOLは好調！勢いがある日こそ、新しいトークンは買う前に安全診断しよう。',
+        'きょうのSOLは好調！イケイケの日ほど、買う前に安全チェックを忘れずにね。',
     },
     calm: {
       badge: 'おだやか相場',
       bubble:
-        '今日のSolanaは落ち着いた値動きです。気になるトークンを1タップでチェックできます。',
+        'きょうのSolanaは落ち着いた動きだよ。下のボタンから1タップで安全チェック！',
     },
     stormy: {
       badge: '荒れ模様の相場',
       bubble:
-        '今日は値動きが激しい日です。流動性が厚いプールを選んで慎重に取引しよう！',
+        'きょうは値段のアップダウンが大きい日！あずけられたお金が多いコインを選ぼう。',
     },
   },
-  searchLabel: '1. 調べたいSolanaトークンを選ぶかアドレスを入力',
-  searchPlaceholder: 'Solana トークンMintアドレスを貼り付け...',
-  searchBtn: '安全チェック',
-  presetsHeading: '定番トークン',
-  trendingHeading: 'いまSolanaで話題',
-  loadingPulse: 'Solana市場のムードを取得中...',
-  loadingCheck: '流動性とオンチェーン権限を診断中...',
+  searchLabel: '1. 気になるコインを選ぶか、IDを貼り付けよう',
+  searchPlaceholder: 'Solana のコインIDを貼り付け (例: JUPyiwrY...)',
+  searchBtn: 'しらべる',
+  presetsHeading: '定番コイン',
+  trendingHeading: 'いま人気のコイン',
+  loadingPulse: 'きょうの市場ムードを読み込み中...',
+  loadingCheck: '6つの安全ポイントをチェックしています...',
   signalHeadlines: {
     safe: {
-      label: '安心レベル（健全）',
+      label: 'あんしんレベル（健全）',
       badge: 'GREEN SIGNAL',
       advice:
-        '十分な流動性・実績のあるプール・安全な権限設定です。初心者でも比較的スムーズに売買できます。',
+        'お金がたっぷりあり、歴史も長く、危険なスイッチはOFF！買い占めの心配も少なめです。',
     },
     caution: {
-      label: 'ちょい注意（確認推奨）',
+      label: 'ちょい注意（確認しよう）',
       badge: 'YELLOW SIGNAL',
       advice:
-        '売買は可能ですが、プールの深さや直近の売買偏りにやや注意が必要です。少額から試すのが安全です。',
+        '売買できるけど、お金の少なさ・売り多め・持ち主の偏りに少し注意。最初は少額が安全だよ。',
     },
     danger: {
-      label: '要注意（高リスク）',
+      label: 'キケン信号！（立ち止まろう）',
       badge: 'RED SIGNAL',
       advice:
-        '流動性が非常に薄い・できたてプール・または発行/凍結権限が残っています。購入前に十分な確認が必要です。',
+        'お金が少なすぎ・できたて3日以内・危険スイッチON・買い占めや急落など、危険サインが出ています！',
     },
   },
   cards: {
     liquidity: {
-      title: '売りやすさ（流動性）',
-      descSafe: 'プールが厚く（$1M以上）、通常の売買で価格が崩れにくいです。',
-      descWarn: '中程度の深さ（$100k〜$1M）。大きな金額だと価格が動きやすいです。',
-      descDanger: 'プールが薄く（$100k未満）、売る時に大きく不利なレートになりやすいです。',
+      title: '1. あずけられたお金（売りやすさ）',
+      descSafe: 'お金がたっぷり（$1M以上）あるので、ふつうの売買で値段が崩れにくいよ。',
+      descWarn: 'まあまあの量（$100K〜$1M）。大きな金額だと値段が動きやすいよ。',
+      descDanger: 'お金が少なすぎ（$100K未満）！売るときに大きく損するおそれがあるよ。',
     },
     poolAge: {
-      title: 'プールの運営期間',
-      descSafe: '30日以上稼働している実績のあるプールです。',
-      descWarn: '開設から3〜29日の新しいプール、または期間未確認です。',
-      descDanger: '開設3日未満のできたてプールです。急落・ラグプルに強い警戒が必要です。',
+      title: '2. コインが生まれてから',
+      descSafe: '30日以上つづいている実績のあるコインだよ。',
+      descWarn: '生まれて3〜29日とまだ新しめ、または年齢が確認できなかったよ。',
+      descDanger: '生まれて3日未満！できたてのコインは運営の売り逃げワナに超注意。',
     },
     tradeBalance: {
-      title: '24時間の買い vs 売りバランス',
-      descSafe: '過去24時間の買いと売りがバランス良く成立しています。',
-      descWarn: '売買がやや片側に寄っています。値動きに注意してください。',
-      descDanger: '買い比率が極端に偏っています（30%未満または88%超）。急変動に注意。',
+      title: '3. 24時間の買う人 vs 売る人',
+      descSafe: '買う人と売る人のバランスがとれているよ。',
+      descWarn: '売買がどちらか片方に少し寄っているよ。値動きを見てね。',
+      descDanger: '売買が極端に片寄っているよ（買い30%未満または88%超）。急変に注意！',
     },
     authorities: {
-      title: '運営による権限（Mainnet RPC）',
-      descSafe: '勝手な追加発行や口座凍結ができない設定（または規制準拠ステーブルコイン）です。',
-      descWarn: '現在 Solana RPC から権限情報を取得できませんでした。',
-      descDanger: '運営側に Mint（追加発行）または Freeze（凍結）権限が残っています。',
+      title: '4. 作った人の「危険スイッチ」',
+      descSafe: '増やす・止めるスイッチは両方OFF！（または公認のドル連動コイン）',
+      descWarn: 'いまSolanaの公開台帳からスイッチ状態を確認できなかったよ。',
+      descDanger: 'コインを勝手に増やす／取引を止めるスイッチがONのまま！キケンだよ。',
+    },
+    holderConcentration: {
+      title: '5. 1人の買い占めチェック',
+      descSafe: '1人が買い占めている危険は見られないよ。',
+      descWarn: '上位1人が25〜39%保有（または上位10人で65%以上）、もしくはデータ少なめ。',
+      descDanger: 'たった1人が全体の40%以上を独占中！その人が売ると大暴落の危険あり。',
+    },
+    recentDump: {
+      title: '6. さいきん4時間の急落・大口売り',
+      descSafe: '直近4時間で大きな急落や不審な大口売りは見られないよ。',
+      descWarn: '4時間で20%以上の値下がり、または売り金額が多めになっているよ。',
+      descDanger: '4時間で-45%以上の急落、または異常な大口売りが連発しているよ！',
     },
   },
-  chartTitle: '直近24時間の値動き',
-  chartNoData: 'このプールの24時間時間足データは取得できませんでした。',
+  gtScoreLabel: '安心スコア',
+  quizFromTokenBtn: 'このコインで60秒クイズを遊ぶ',
+  copyChallengeBtn: '友だちに問題をおくる',
+  copiedChallengeBtn: 'リンクをコピーしたよ！',
+  copyBlinkBtn: 'SNSで遊べるBlinkをコピー',
+  copiedBlinkBtn: 'Blinkをコピーしたよ！',
+  chartTitle: 'さいきん24時間の値動き',
+  chartNoData: 'このコインの24時間グラフデータは見つかりませんでした。',
   calculatorTitle: 'いくら分で何枚買える？',
   calculatorDesc:
-    '日本円・ドル・ユーロで金額を入れると、今のレートで買えるおおよその枚数と市場への影響がわかります。',
-  calculatorInputLabel: '購入したい金額',
-  calculatorOutputLabel: '受け取れる目安の枚数',
-  calculatorImpactPrefix: 'プールへの影響度:',
+    '日本円・ドル・ユーロで金額を入れると、買えるおおよその枚数と値段への影響がわかるよ。',
+  calculatorInputLabel: '使いたい金額',
+  calculatorOutputLabel: '手に入る目安の枚数',
+  calculatorImpactPrefix: '値段への影響:',
   impactLabels: {
-    low: '極小（プールの0.5%未満）— スムーズに交換可能',
-    medium: 'やや大きめ（0.5%〜2%）— 少し価格が動く可能性',
-    high: '大きすぎ（2%超）— 分割購入を推奨',
+    low: 'ごく小（0.5%未満）— スムーズに買えるよ',
+    medium: 'ちょい大きめ（0.5%〜2%）— 少し値段が動くかも',
+    high: '大きすぎ（2%超）— 何回かに分けて買うのが安全！',
   },
-  attributionPrefix: 'オンチェーンデータ提供:',
+  attributionPrefix: '実際のコインデータ提供:',
 };
 
 export function getCompanionMessages(locale: Locale): CompanionMessages {

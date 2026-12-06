@@ -4,6 +4,8 @@ import { getWalletReport } from '@/lib/report';
 import { generateCharacterData } from '@/lib/skinGenerator';
 import { getServerLocale } from '@/lib/i18n/server';
 import { getMessages } from '@/lib/i18n/messages';
+import { getMarketPulseSafe } from '@/lib/coingecko';
+import { deriveMarketCondition } from '@/lib/marketBuff';
 
 interface Props {
   searchParams: Promise<{ p1?: string; p2?: string }>;
@@ -19,7 +21,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function PlaygroundPage({ searchParams }: Props) {
-  const [params, locale] = await Promise.all([searchParams, getServerLocale()]);
+  const [params, locale, pulse] = await Promise.all([
+    searchParams,
+    getServerLocale(),
+    getMarketPulseSafe(),
+  ]);
+  const marketCondition = deriveMarketCondition(pulse);
   const demoTargets = getMessages(locale).arena.demoChars;
 
   const demoSummaries: Record<string, DemoProfileSummary> = {};
@@ -37,7 +44,9 @@ export default async function PlaygroundPage({ searchParams }: Props) {
           level: report.stats.level,
           total: report.stats.total,
           stage: report.stats.stage,
+          rarity: report.stats.rarity,
           skill: charData.skill,
+          colors: charData.colors,
           skinPixels: charData.skinPixels,
         };
       } catch {
@@ -52,6 +61,7 @@ export default async function PlaygroundPage({ searchParams }: Props) {
         initialP1={params.p1 || 'demo:degen'}
         initialP2={params.p2 || 'demo:og'}
         demoProfiles={demoSummaries}
+        marketCondition={marketCondition}
       />
     </main>
   );

@@ -59,6 +59,40 @@ export interface SparklinePoint {
   priceUsd: number;
 }
 
+export interface SimpleTokenPrice {
+  mint: string;
+  priceUsd: number;
+  change24hPct: number | null;
+  volume24hUsd: number | null;
+}
+
+export function formatFriendlyApiError(raw: string, locale: 'ja' | 'en' = 'ja'): string {
+  const lower = raw.toLowerCase();
+  if (lower.includes('429') || lower.includes('rate limit')) {
+    return locale === 'en'
+      ? 'CoinGecko / GeckoTerminal API is temporarily busy (rate limit). Please wait a few seconds and try again.'
+      : 'データ取得が混み合っています（APIの回数制限）。数秒待ってから「やり直す」を押してください。';
+  }
+  if (lower.includes('timeout') || lower.includes('abort')) {
+    return locale === 'en'
+      ? 'Data request timed out. Please try again in a moment.'
+      : 'データの読み込みに時間がかかりすぎました。もう一度お試しください。';
+  }
+  if (lower.includes('404') || lower.includes('not found')) {
+    return locale === 'en'
+      ? 'Token was not found on Solana DEX pools. Check the mint address.'
+      : 'このアドレスのトークンが Solana DEX で見つかりませんでした。アドレスを確認してください。';
+  }
+  if (lower.includes('http 5') || lower.includes('502') || lower.includes('503')) {
+    return locale === 'en'
+      ? 'Market data server is temporarily unavailable. Please retry shortly.'
+      : '相場データサーバーが一時的に応答できません。少し待ってから再度お試しください。';
+  }
+  return locale === 'en'
+    ? 'Could not load live market data. Please try again.'
+    : 'リアルタイム相場データの取得に失敗しました。もう一度お試しください。';
+}
+
 export interface TokenOnchainSnapshot {
   dataSource: DataSourceMode;
   mint: string;
@@ -85,6 +119,7 @@ export interface MintAuthorityInfo {
   rpcReachable: boolean;
   decimals: number | null;
   supplyFormatted: string | null;
+  rawSupply?: string | null;
   mintAuthority: string | null;
   freezeAuthority: string | null;
   error?: string;
@@ -96,6 +131,11 @@ interface CacheEntry {
 }
 
 const cache = new Map<string, CacheEntry>();
+const inFlight = new Map<string, Promise<unknown>>();
+
+function delayMs(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
 
 export function resolveCoinGeckoConfig(
   env: Record<string, string | undefined> = process.env,
@@ -150,7 +190,7 @@ function stripNetworkPrefix(idStr: unknown): string {
 async function fetchJsonCached<T>(
   url: string,
   headers: Record<string, string>,
-  ttlSeconds = 90,
+  ttlSeconds = 180,
 ): Promise<T> {
   const now = Date.now();
   const hit = cache.get(url);
@@ -158,18 +198,44 @@ async function fetchJsonCached<T>(
     return hit.data as T;
   }
 
-  const res = await fetch(url, {
-    method: 'GET',
-    headers,
-    signal: AbortSignal.timeout(10_000),
-  });
-  if (!res.ok) {
-    const text = await res.text().catch(() => '');
-    throw new Error(`CoinGecko API HTTP ${res.status}: ${text.slice(0, 160)}`);
+  const pending = inFlight.get(url);
+  if (pending) {
+    return pending as Promise<T>;
   }
-  const json = (await res.json()) as T;
-  cache.set(url, { expiresAt: now + ttlSeconds * 1000, data: json });
-  return json;
+
+  const reqPromise = (async () => {
+    let lastStatus = 0;
+    let lastText = '';
+
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const res = await fetch(url, {
+        method: 'GET',
+        headers,
+        signal: AbortSignal.timeout(10_000),
+      });
+      if (res.ok) {
+        const json = (await res.json()) as T;
+        cache.set(url, { expiresAt: Date.now() + ttlSeconds * 1000, data: json });
+        return json;
+      }
+      lastStatus = res.status;
+      lastText = await res.text().catch(() => '');
+      if (res.status !== 429 || attempt === 1) {
+        break;
+      }
+      await delayMs(800);
+    }
+
+    if (hit) {
+      return hit.data as T;
+    }
+    throw new Error(`CoinGecko API HTTP ${lastStatus}: ${lastText.slice(0, 160)}`);
+  })().finally(() => {
+    inFlight.delete(url);
+  });
+
+  inFlight.set(url, reqPromise);
+  return reqPromise;
 }
 
 interface RawJsonApiItem {
@@ -283,7 +349,7 @@ export async function getMarketPulse(): Promise<MarketPulse> {
           eur?: number;
           usd_24h_change?: number;
         };
-      }>(url, config.headers, 90);
+      }>(url, config.headers, 180);
       const s = data?.solana;
       if (s && typeof s.usd === 'number' && s.usd > 0) {
         solPriceUsd = s.usd;
@@ -303,7 +369,7 @@ export async function getMarketPulse(): Promise<MarketPulse> {
   );
 
   const [trendingPayload, fallbackRates] = await Promise.all([
-    fetchJsonCached<unknown>(trendingUrl, config.headers, 90),
+    fetchJsonCached<unknown>(trendingUrl, config.headers, 180),
     solPriceUsd > 0 ? Promise.resolve(rates) : getFiatRates(),
   ]);
   rates = fallbackRates;
@@ -333,6 +399,162 @@ export async function getMarketPulse(): Promise<MarketPulse> {
     trendingTokens: normalizeTrendingTokens(trendingPayload).slice(0, 6),
     updatedAt: new Date().toISOString(),
   };
+}
+
+/**
+ * Batch-fetch realtime USD price, 24h change (%), and 24h volume for up to 30
+ * Solana token mints in a single CoinGecko Onchain / GeckoTerminal request.
+ */
+export async function getSimpleTokenPrices(
+  mints: string[],
+): Promise<Map<string, SimpleTokenPrice>> {
+  const unique = Array.from(
+    new Set(mints.map((m) => m.trim()).filter((m) => m.length >= 32)),
+  ).slice(0, 30);
+  const out = new Map<string, SimpleTokenPrice>();
+  if (unique.length === 0) return out;
+
+  const config = resolveCoinGeckoConfig();
+  const path = `/onchain/simple/networks/solana/token_price/${encodeURIComponent(
+    unique.join(','),
+  )}?include_24hr_price_change=true&include_24hr_vol=true`;
+  const url = buildOnchainUrl(config, path);
+
+  try {
+    const res = await fetchJsonCached<{
+      data?: {
+        attributes?: {
+          token_prices?: Record<string, string | number | null>;
+          h24_price_change_percentage?: Record<string, string | number | null>;
+          h24_volume_usd?: Record<string, string | number | null>;
+        };
+      };
+    }>(url, config.headers, 120);
+
+    const attr = res?.data?.attributes;
+    const prices = attr?.token_prices ?? {};
+    const changes = attr?.h24_price_change_percentage ?? {};
+    const vols = attr?.h24_volume_usd ?? {};
+
+    // Response keys may be lowercased or exact-cased depending on upstream tier
+    const keyMap = new Map<string, string>();
+    for (const k of Object.keys(prices)) {
+      keyMap.set(k.toLowerCase(), k);
+    }
+
+    for (const mint of unique) {
+      const actualKey = keyMap.get(mint.toLowerCase()) ?? mint;
+      const rawPrice = prices[actualKey];
+      const priceUsd = toNum(rawPrice, -1);
+      if (priceUsd <= 0) continue;
+
+      const rawChange = changes[actualKey];
+      const change24hPct =
+        rawChange !== undefined && rawChange !== null
+          ? toNum(rawChange, Number.NaN)
+          : Number.NaN;
+      const rawVol = vols[actualKey];
+      const volume24hUsd =
+        rawVol !== undefined && rawVol !== null
+          ? toNum(rawVol, Number.NaN)
+          : Number.NaN;
+
+      out.set(mint, {
+        mint,
+        priceUsd,
+        change24hPct: Number.isFinite(change24hPct) ? change24hPct : null,
+        volume24hUsd: Number.isFinite(volume24hUsd) ? volume24hUsd : null,
+      });
+    }
+  } catch {
+    // Graceful degradation: caller falls back to existing values
+  }
+
+  return out;
+}
+
+export async function getMarketPulseSafe(): Promise<MarketPulse | null> {
+  try {
+    return await getMarketPulse();
+  } catch {
+    return null;
+  }
+}
+
+const SOLANA_BASE58_RE = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+
+/**
+ * Resolve flexible user input (mint address, GeckoTerminal/Solscan URL,
+ * pool address, or token symbol/name like "JUP" or "BONK") into a valid
+ * Solana token mint address.
+ */
+export async function resolveSolanaMintInput(
+  rawInput: string,
+): Promise<string | null> {
+  const trimmed = rawInput.trim();
+  if (!trimmed) return null;
+
+  // 1. Direct preset symbol / name match (case-insensitive)
+  const upper = trimmed.toUpperCase();
+  const preset = COMPANION_PRESET_TOKENS.find(
+    (t) =>
+      t.symbol.toUpperCase() === upper || t.name.toUpperCase() === upper,
+  );
+  if (preset) return preset.mint;
+  if (upper === 'USDT') return 'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB';
+
+  // 2. Extract address from GeckoTerminal / Solscan / Birdeye URLs
+  const tokenUrlMatch = trimmed.match(/\/tokens?\/([1-9A-HJ-NP-Za-km-z]{32,44})/i);
+  if (tokenUrlMatch) return tokenUrlMatch[1];
+
+  const poolUrlMatch = trimmed.match(/\/pools?\/([1-9A-HJ-NP-Za-km-z]{32,44})/i);
+  const config = resolveCoinGeckoConfig();
+
+  if (poolUrlMatch) {
+    try {
+      const poolAddr = poolUrlMatch[1];
+      const poolUrl = buildOnchainUrl(
+        config,
+        `/onchain/networks/solana/pools/${encodeURIComponent(poolAddr)}`,
+      );
+      const poolRes = await fetchJsonCached<{ data?: RawJsonApiItem }>(
+        poolUrl,
+        config.headers,
+        180,
+      );
+      const baseId = poolRes?.data?.relationships?.base_token?.data?.id ?? '';
+      const mint = stripNetworkPrefix(baseId);
+      if (SOLANA_BASE58_RE.test(mint)) return mint;
+    } catch {
+      // fall through
+    }
+  }
+
+  // 3. Direct Base58 address — return as-is (mint address)
+  if (SOLANA_BASE58_RE.test(trimmed)) {
+    return trimmed;
+  }
+
+  // 4. Symbol / name search on Solana DEX pools via CoinGecko Onchain / GeckoTerminal
+  try {
+    const searchUrl = buildOnchainUrl(
+      config,
+      `/onchain/search/pools?query=${encodeURIComponent(trimmed)}&network=solana&page=1`,
+    );
+    const searchRes = await fetchJsonCached<{ data?: RawJsonApiItem[] }>(
+      searchUrl,
+      config.headers,
+      120,
+    );
+    const firstPool = searchRes?.data?.[0];
+    const baseId = firstPool?.relationships?.base_token?.data?.id ?? '';
+    const mint = stripNetworkPrefix(baseId);
+    if (SOLANA_BASE58_RE.test(mint)) return mint;
+  } catch {
+    // fall through
+  }
+
+  return null;
 }
 
 const TRUSTED_QUOTES = new Set([
@@ -528,7 +750,11 @@ export async function inspectSolanaMintAuthorities(
 ): Promise<MintAuthorityInfo> {
   const clean = mint.trim();
   const isKnownStablecoin = KNOWN_STABLECOIN_MINTS.has(clean);
-  const rpcUrl = (process.env.SOLANA_MAINNET_RPC_URL || DEFAULT_MAINNET_RPC).trim();
+  const rpcUrl = (
+    process.env.SOLANA_MAINNET_RPC_URL ||
+    process.env.SOLANA_RPC_URL ||
+    DEFAULT_MAINNET_RPC
+  ).trim();
 
   try {
     const res = await fetch(rpcUrl, {
@@ -573,6 +799,7 @@ export async function inspectSolanaMintAuthorities(
         rpcReachable: true,
         decimals: null,
         supplyFormatted: null,
+        rawSupply: null,
         mintAuthority: null,
         freezeAuthority: null,
         error: 'Mint metadata unavailable on Mainnet RPC',
@@ -580,8 +807,9 @@ export async function inspectSolanaMintAuthorities(
     }
 
     const decimals = typeof info.decimals === 'number' ? info.decimals : null;
+    const rawSupply = typeof info.supply === 'string' ? info.supply : null;
     const supplyFormatted =
-      info.supply && decimals !== null ? formatSupply(info.supply, decimals) : null;
+      rawSupply && decimals !== null ? formatSupply(rawSupply, decimals) : null;
 
     return {
       mint: clean,
@@ -589,6 +817,7 @@ export async function inspectSolanaMintAuthorities(
       rpcReachable: true,
       decimals,
       supplyFormatted,
+      rawSupply,
       mintAuthority: info.mintAuthority ?? null,
       freezeAuthority: info.freezeAuthority ?? null,
     };
@@ -599,6 +828,7 @@ export async function inspectSolanaMintAuthorities(
       rpcReachable: false,
       decimals: null,
       supplyFormatted: null,
+      rawSupply: null,
       mintAuthority: null,
       freezeAuthority: null,
       error: err instanceof Error ? err.message : 'Solana RPC unreachable',

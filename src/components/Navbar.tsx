@@ -1,6 +1,7 @@
 'use client';
 
 import { useLanguage } from './i18n/LanguageProvider';
+import { useRetroTheme } from './theme/RetroThemeProvider';
 import { getMessages } from '@/lib/i18n/messages';
 
 import Link from 'next/link';
@@ -67,6 +68,7 @@ export function Navbar() {
   };
 
   const { locale, setLocale } = useLanguage();
+  const { theme, setTheme } = useRetroTheme();
   const t = getMessages(locale).nav;
 
   const homeHref = connectedAddress ? `/w/${connectedAddress}` : '/';
@@ -75,7 +77,7 @@ export function Navbar() {
   const companionActive = pathname.startsWith('/companion');
 
   return (
-    <nav className="sticky top-0 z-40 h-[var(--nav-h)] flex items-center justify-between px-4 sm:px-6 bg-[rgba(11,14,29,0.72)] backdrop-blur-md border-b-2 border-line/80">
+    <nav className="sticky top-0 z-40 h-[var(--nav-h)] flex items-center justify-between px-4 sm:px-6 bg-surface border-b-4 border-line">
       <div className="flex items-center gap-6 sm:gap-8">
         <Link
           href={homeHref}
@@ -124,16 +126,50 @@ export function Navbar() {
       <div className="flex items-center gap-2 sm:gap-3">
         <div
           role="group"
+          aria-label="8-bit Palette Theme"
+          className="inline-flex items-center gap-1 border-2 border-line bg-bg p-1 font-arcade text-[10px]"
+        >
+          <button
+            type="button"
+            onClick={() => setTheme('famicom')}
+            aria-pressed={theme === 'famicom'}
+            title="Famicom Dark"
+            className={`px-2 py-1 cursor-pointer ${
+              theme === 'famicom'
+                ? 'bg-primary text-[#111318] font-bold'
+                : 'text-muted hover:text-ink'
+            }`}
+          >
+            FC
+          </button>
+          <span className="text-line/70 select-none" aria-hidden="true">|</span>
+          <button
+            type="button"
+            onClick={() => setTheme('gameboy')}
+            aria-pressed={theme === 'gameboy'}
+            title="Game Boy Green"
+            className={`px-2 py-1 cursor-pointer ${
+              theme === 'gameboy'
+                ? 'bg-accent text-[#111318] font-bold'
+                : 'text-muted hover:text-ink'
+            }`}
+          >
+            GB
+          </button>
+        </div>
+
+        <div
+          role="group"
           aria-label={t.langSwitchAria}
-          className="inline-flex items-center border border-line bg-bg/80 p-0.5 font-arcade text-[10px]"
+          className="inline-flex items-center gap-1.5 border-2 border-line bg-bg p-1 font-arcade text-[10px]"
         >
           <button
             type="button"
             onClick={() => setLocale('ja')}
             aria-pressed={locale === 'ja'}
-            className={`px-2 py-1 transition-colors cursor-pointer ${
+            className={`px-2 py-1 cursor-pointer ${
               locale === 'ja'
-                ? 'bg-accent text-[#06281a] font-bold'
+                ? 'bg-accent text-[#111318] font-bold'
                 : 'text-muted hover:text-ink'
             }`}
           >
@@ -144,9 +180,9 @@ export function Navbar() {
             type="button"
             onClick={() => setLocale('en')}
             aria-pressed={locale === 'en'}
-            className={`px-2 py-1 transition-colors cursor-pointer ${
+            className={`px-2 py-1 cursor-pointer ${
               locale === 'en'
-                ? 'bg-accent text-[#06281a] font-bold'
+                ? 'bg-accent text-[#111318] font-bold'
                 : 'text-muted hover:text-ink'
             }`}
           >

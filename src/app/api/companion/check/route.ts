@@ -3,19 +3,30 @@ import {
   getFiatRates,
   getTokenOnchainSnapshot,
   inspectSolanaMintAuthorities,
+  resolveSolanaMintInput,
 } from '@/lib/coingecko';
+import { fetchPoolForensicsExtra } from '@/lib/detective/caseLoader';
 import { evaluateTokenSafety } from '@/lib/tokenSafety';
 
 export const dynamic = 'force-dynamic';
 
-const BASE58_RE = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
-
 export async function GET(request: NextRequest) {
-  const mint = request.nextUrl.searchParams.get('mint')?.trim() ?? '';
-  if (!mint || !BASE58_RE.test(mint)) {
+  const rawInput = request.nextUrl.searchParams.get('mint')?.trim() ?? '';
+  if (!rawInput) {
     return NextResponse.json(
-      { error: 'Valid Solana token mint address is required (?mint=...)' },
+      { error: 'Valid Solana token mint address or symbol is required (?mint=...)' },
       { status: 400 },
+    );
+  }
+
+  const mint = await resolveSolanaMintInput(rawInput);
+  if (!mint) {
+    return NextResponse.json(
+      {
+        error:
+          'Token not found on Solana. Enter a mint address, token symbol (e.g. SOL, JUP, BONK), or GeckoTerminal URL.',
+      },
+      { status: 404 },
     );
   }
 
@@ -25,12 +36,22 @@ export async function GET(request: NextRequest) {
       inspectSolanaMintAuthorities(mint),
       getFiatRates(),
     ]);
-    const report = evaluateTokenSafety(snapshot, authorities);
+
+    const forensicsExtra = snapshot.topPoolAddress
+      ? await fetchPoolForensicsExtra(
+          mint,
+          snapshot.topPoolAddress,
+          authorities.rawSupply,
+        ).catch(() => undefined)
+      : undefined;
+
+    const report = evaluateTokenSafety(snapshot, authorities, forensicsExtra);
 
     return NextResponse.json({
       snapshot,
       authorities,
       report,
+      forensicsExtra: forensicsExtra ?? null,
       rates,
       checkedAt: new Date().toISOString(),
     });

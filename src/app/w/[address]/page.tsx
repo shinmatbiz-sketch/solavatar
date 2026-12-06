@@ -15,7 +15,13 @@ import {
 } from '@/lib/labels';
 import { buildMonthlySeries } from '@/lib/metrics';
 import { getTokenPortfolio, type TokenPortfolio } from '@/lib/portfolio';
+import { getMarketPulseSafe } from '@/lib/coingecko';
+import {
+  deriveMarketCondition,
+  getMarketConditionCopy,
+} from '@/lib/marketBuff';
 import { getWalletReport, ReportError } from '@/lib/report';
+import { BitBadge, BitCard } from '@/components/ui/8bit';
 import { TokenList } from '@/components/TokenList';
 import { MintButton } from '@/components/MintButton';
 import { getServerLocale } from '@/lib/i18n/server';
@@ -61,10 +67,12 @@ export default async function WalletPage({ params }: Props) {
 
   let report;
   let portfolio: TokenPortfolio;
+  let marketPulse = null;
   try {
-    [report, portfolio] = await Promise.all([
+    [report, portfolio, marketPulse] = await Promise.all([
       getWalletReport(decoded),
-      getTokenPortfolio(decoded),
+      getTokenPortfolio(decoded, { enrichDemoLivePrices: true }),
+      getMarketPulseSafe(),
     ]);
   } catch (e) {
     // Render (not throw) so the ReportError message survives: a production
@@ -103,6 +111,8 @@ export default async function WalletPage({ params }: Props) {
     .sort(([, a], [, b]) => b - a)
     .slice(0, 5);
   const maxTypeCount = Math.max(1, ...topTypes.map(([, c]) => c));
+  const marketCondition = deriveMarketCondition(marketPulse);
+  const marketCopy = getMarketConditionCopy(marketCondition, locale);
 
   return (
     <main className="flex-1 w-full max-w-6xl mx-auto px-5 py-8 flex flex-col gap-6">
@@ -147,6 +157,97 @@ export default async function WalletPage({ params }: Props) {
 
         {/* Right Column: Stats & Chronicles */}
         <div className="flex flex-col gap-6 w-full">
+
+          {/* Realtime Market Condition Banner (CoinGecko / GeckoTerminal) */}
+          <BitCard
+            tone={
+              marketCondition.mood === 'sunny'
+                ? 'accent'
+                : marketCondition.mood === 'stormy'
+                  ? 'danger'
+                  : 'default'
+            }
+            className="p-4 fade-in"
+          >
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-arcade text-[10px] text-amber">
+                    {marketCopy.icon} {marketCopy.title}
+                  </span>
+                  <BitBadge
+                    tone={
+                      marketCondition.mood === 'sunny'
+                        ? 'success'
+                        : marketCondition.mood === 'stormy'
+                          ? 'danger'
+                          : 'primary'
+                    }
+                  >
+                    {marketCopy.sourceLabel}
+                  </BitBadge>
+                </div>
+                <p className="mt-1.5 text-xs text-ink">
+                  {locale === 'en' ? 'Arena Market Buff: ' : '現在の相場バフ: '}
+                  <span className="text-accent font-bold">{marketCopy.effect}</span>
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-3 text-xs">
+                {marketCondition.solPriceUsd > 0 && (
+                  <div className="border-2 border-line-dim bg-bg px-3 py-1.5">
+                    <span className="text-muted">SOL </span>
+                    <span className="font-bold text-ink">
+                      ${marketCondition.solPriceUsd.toFixed(2)}
+                    </span>{' '}
+                    <span
+                      className={
+                        marketCondition.solChange24hPct >= 0
+                          ? 'text-accent'
+                          : 'text-danger'
+                      }
+                    >
+                      ({marketCondition.solChange24hPct >= 0 ? '+' : ''}
+                      {marketCondition.solChange24hPct.toFixed(1)}% 24h)
+                    </span>
+                  </div>
+                )}
+                {marketCondition.trendingTopSymbol && (
+                  <Link
+                    href="/companion"
+                    className="border-2 border-line-dim bg-bg px-3 py-1.5 text-amber hover:border-amber"
+                  >
+                    🔥 {marketCondition.trendingTopSymbol}
+                    {marketCondition.trendingTopChange24hPct !== null && (
+                      <span className="ml-1 text-accent">
+                        {marketCondition.trendingTopChange24hPct >= 0 ? '+' : ''}
+                        {marketCondition.trendingTopChange24hPct.toFixed(0)}%
+                      </span>
+                    )}
+                  </Link>
+                )}
+              </div>
+            </div>
+            <p className="mt-2 border-t border-line-dim/40 pt-2 text-[10px] text-muted">
+              Realtime market feed:{' '}
+              <a
+                href="https://www.geckoterminal.com/?utm_source=solavatar&utm_medium=referral"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-accent underline"
+              >
+                GeckoTerminal
+              </a>{' '}
+              &amp;{' '}
+              <a
+                href="https://www.coingecko.com/en/api?utm_source=solavatar&utm_medium=referral"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-accent underline"
+              >
+                Powered by CoinGecko API
+              </a>
+            </p>
+          </BitCard>
 
           {/* Chronicle Card */}
           <div

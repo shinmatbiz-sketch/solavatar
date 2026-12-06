@@ -1,5 +1,8 @@
-import Link from 'next/link';
 import { AddressForm } from '@/components/AddressForm';
+import {
+  HomeDemoAvatars,
+  type HomeDemoAvatarItem,
+} from '@/components/HomeDemoAvatars';
 import { generateAvatarSvg, generateCharacterData } from '@/lib/skinGenerator';
 import {
   DEMO_METRIC_PROFILES,
@@ -15,35 +18,41 @@ import { getLocalizedElement } from '@/lib/skin/data';
 export default async function Home() {
   const locale = await getServerLocale();
   const msg = getMessages(locale);
-  const isDev = process.env.NODE_ENV === 'development';
 
-  const demos = isDev
-    ? [
-        ...Object.entries(DEMO_PROFILES).map(([address, profile]) => ({
-          address,
-          label:
-            msg.home.demos.find((d) => d.addr === address)?.title ??
-            profile.label,
-          stats: computeStats(
-            aggregateMetrics(makeDemoHistory(address), new Date()),
-          ),
-        })),
-        ...Object.entries(DEMO_METRIC_PROFILES).map(([address, profile]) => ({
-          address,
-          label:
-            msg.home.demos.find((d) => d.addr === address)?.title ??
-            profile.label,
-          stats: computeStats(profile.metrics),
-        })),
-      ].map((d) => {
-        const charData = generateCharacterData(d.address, d.stats.stage);
-        return {
-          ...d,
-          charData,
-          svg: generateAvatarSvg(d.address, d.stats.stage),
-        };
-      })
-    : [];
+  const demos: HomeDemoAvatarItem[] = [
+    ...Object.entries(DEMO_PROFILES).map(([address, profile]) => ({
+      address,
+      label:
+        msg.home.demos.find((d) => d.addr === address)?.title ??
+        profile.label,
+      stats: computeStats(
+        aggregateMetrics(makeDemoHistory(address), new Date()),
+      ),
+    })),
+    ...Object.entries(DEMO_METRIC_PROFILES).map(([address, profile]) => ({
+      address,
+      label:
+        msg.home.demos.find((d) => d.addr === address)?.title ??
+        profile.label,
+      stats: computeStats(profile.metrics),
+    })),
+  ].map((d) => {
+    const charData = generateCharacterData(d.address, d.stats.stage);
+    return {
+      address: d.address,
+      label: d.label,
+      level: d.stats.level,
+      stage: d.stats.stage,
+      rarity: d.stats.rarity,
+      name: charData.name,
+      element: charData.element,
+      elementLabel: getLocalizedElement(charData.element, locale),
+      className: charData.className,
+      colors: charData.colors,
+      skinPixels: charData.skinPixels,
+      svg: generateAvatarSvg(d.address, d.stats.stage),
+    };
+  });
 
   return (
     <main className="flex-1 flex flex-col items-center justify-center px-6 py-16 gap-12">
@@ -61,32 +70,12 @@ export default async function Home() {
 
       <AddressForm />
 
-      {isDev && demos.length > 0 && (
-        <section className="w-full max-w-3xl fade-in">
-          <h2 className="text-center text-muted text-xs tracking-[0.3em] mb-5">
-            — {msg.home.demoHeading} (LOCAL ONLY) —
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {demos.map((d) => (
-              <Link
-                key={d.address}
-                href={`/w/${d.address}`}
-                className="pixel-glass-card pixel-glass-card--link p-4 flex flex-col items-center gap-3"
-              >
-                <div
-                  className="pet-screen w-24 h-24 p-2 flex items-center justify-center"
-                  dangerouslySetInnerHTML={{ __html: d.svg }}
-                />
-                <div className="text-center">
-                  <p className="text-xs text-accent">
-                    Lv.{d.stats.level} {getLocalizedElement(d.charData.element, locale)} {d.charData.className}
-                  </p>
-                  <p className="text-xs text-muted mt-1 leading-5">{d.label}</p>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </section>
+      {demos.length > 0 && (
+        <HomeDemoAvatars
+          heading={msg.home.demoHeading}
+          demos={demos}
+          locale={locale}
+        />
       )}
     </main>
   );

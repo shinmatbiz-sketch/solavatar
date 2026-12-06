@@ -19,15 +19,24 @@ interface AvatarViewer3DProps {
   onWebGLUnavailable?: () => void;
 }
 
+let cachedWebGLSupport: boolean | null = null;
+
 function checkWebGL(): boolean {
   if (typeof window === 'undefined') return false;
+  if (cachedWebGLSupport !== null) return cachedWebGLSupport;
   try {
     const canvas = document.createElement('canvas');
-    return !!(
+    const gl =
       window.WebGLRenderingContext &&
-      (canvas.getContext('webgl') || canvas.getContext('experimental-webgl'))
-    );
+      (canvas.getContext('webgl') || canvas.getContext('experimental-webgl'));
+    cachedWebGLSupport = !!gl;
+    if (gl && 'getExtension' in gl) {
+      const loseExt = (gl as WebGLRenderingContext).getExtension('WEBGL_lose_context');
+      loseExt?.loseContext();
+    }
+    return cachedWebGLSupport;
   } catch {
+    cachedWebGLSupport = false;
     return false;
   }
 }
@@ -43,6 +52,13 @@ export function AvatarViewer3D({
   const { locale } = useLanguage();
   const containerRef = useRef<HTMLDivElement>(null);
   const [webglSupported, setWebglSupported] = useState(true);
+  const onWebGLUnavailableRef = useRef(onWebGLUnavailable);
+  useEffect(() => {
+    onWebGLUnavailableRef.current = onWebGLUnavailable;
+  }, [onWebGLUnavailable]);
+
+  const secondaryColorHex = colors.secondary || '#38bdf8';
+  const accentColorHex = colors.accent || '#62e6a8';
 
   // Drag interaction state
   const dragRef = useRef({
@@ -57,12 +73,12 @@ export function AvatarViewer3D({
   });
 
   useEffect(() => {
-    // 1. Synchronous WebGL support check
+    // 1. Cached WebGL support check (zero leaked contexts)
     const supported = checkWebGL();
     if (!supported) {
       setTimeout(() => {
         setWebglSupported(false);
-        onWebGLUnavailable?.();
+        onWebGLUnavailableRef.current?.();
       }, 0);
       return;
     }
@@ -104,15 +120,22 @@ export function AvatarViewer3D({
       renderer = new THREE.WebGLRenderer({
         antialias: true,
         alpha: false,
-        powerPreference: 'high-performance',
+        powerPreference: 'default',
       });
     } catch {
       setTimeout(() => {
         setWebglSupported(false);
-        onWebGLUnavailable?.();
+        onWebGLUnavailableRef.current?.();
       }, 0);
       return;
     }
+
+    const handleContextLost = (event: Event) => {
+      event.preventDefault();
+      setWebglSupported(false);
+      onWebGLUnavailableRef.current?.();
+    };
+    renderer.domElement.addEventListener('webglcontextlost', handleContextLost, false);
 
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -136,12 +159,12 @@ export function AvatarViewer3D({
     fillLight.position.set(-4, 4, 3);
     scene.add(fillLight);
 
-    const secondaryColor = new THREE.Color(colors.secondary || '#38bdf8');
+    const secondaryColor = new THREE.Color(secondaryColorHex);
     const rimLeft = new THREE.PointLight(secondaryColor, 2.2, 12);
     rimLeft.position.set(-4, 3, -2);
     scene.add(rimLeft);
 
-    const accentColor = new THREE.Color(colors.accent || '#62e6a8');
+    const accentColor = new THREE.Color(accentColorHex);
     const rimRight = new THREE.PointLight(accentColor, 2.2, 12);
     rimRight.position.set(4, 3, -2);
     scene.add(rimRight);
@@ -313,10 +336,11 @@ export function AvatarViewer3D({
 
     animate();
 
-    // 9. Complete Resource Cleanup
+    // 9. Complete Resource & WebGL Context Cleanup
     return () => {
       cancelAnimationFrame(animId);
       resizeObserver.disconnect();
+      domElement.removeEventListener('webglcontextlost', handleContextLost, false);
       domElement.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', onPointerUp);
@@ -328,11 +352,12 @@ export function AvatarViewer3D({
       sceneMaterials.forEach((m) => m.dispose());
 
       renderer.dispose();
+      renderer.forceContextLoss();
       if (domElement.parentElement) {
         domElement.parentElement.removeChild(domElement);
       }
     };
-  }, [name, colors, skinPixels, stage, rarity, onWebGLUnavailable]);
+  }, [name, secondaryColorHex, accentColorHex, skinPixels, stage, rarity]);
 
   if (!webglSupported) {
     return (

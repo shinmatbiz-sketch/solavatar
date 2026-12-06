@@ -1,4 +1,5 @@
 import { DEMO_USD_JPY, getDemoHoldings, isDemoAddress } from './fixtures';
+import { getFiatRates, getSimpleTokenPrices } from './coingecko';
 import { fetchChange4h, fetchChanges4hBirdeye } from './prices';
 import { fetchUsdJpy } from './fx';
 import {
@@ -15,19 +16,60 @@ const MAX_CHANGE_LOOKUPS = 4;
 const priceMint = (h: TokenHolding): string =>
   h.mint === 'native' ? WRAPPED_SOL_MINT : h.mint;
 
-
 export interface TokenPortfolio {
   holdings: TokenHolding[];
   usdJpy: number | null;
   error: string | null;
+  livePriceUpdated?: boolean;
+}
+
+export interface PortfolioOptions {
+  /** Enrich demo holdings with live CoinGecko / GeckoTerminal prices */
+  enrichDemoLivePrices?: boolean;
+}
+
+async function applyCoinGeckoBatchPrices(
+  holdings: TokenHolding[],
+): Promise<boolean> {
+  if (holdings.length === 0) return false;
+  const mints = holdings.map((h) => priceMint(h));
+  const liveMap = await getSimpleTokenPrices(mints);
+  if (liveMap.size === 0) return false;
+
+  let updatedAny = false;
+  for (const h of holdings) {
+    const live = liveMap.get(priceMint(h));
+    if (!live) continue;
+    h.priceUsd = live.priceUsd;
+    h.valueUsd = h.amount * live.priceUsd;
+    if (live.change24hPct !== null) {
+      h.change4hPct = live.change24hPct;
+    }
+    updatedAny = true;
+  }
+  return updatedAny;
 }
 
 export async function getTokenPortfolio(
   address: string,
+  options: PortfolioOptions = {},
 ): Promise<TokenPortfolio> {
   if (isDemoAddress(address)) {
+    const holdings = getDemoHoldings(address).map((h) => ({ ...h }));
+    if (options.enrichDemoLivePrices) {
+      const [liveUpdated, rates] = await Promise.all([
+        applyCoinGeckoBatchPrices(holdings),
+        getFiatRates().catch(() => null),
+      ]);
+      return {
+        holdings,
+        usdJpy: rates?.JPY ?? DEMO_USD_JPY,
+        error: null,
+        livePriceUpdated: liveUpdated,
+      };
+    }
     return {
-      holdings: getDemoHoldings(address),
+      holdings,
       usdJpy: DEMO_USD_JPY,
       error: null,
     };
@@ -44,27 +86,30 @@ export async function getTokenPortfolio(
       fetchUsdJpy(),
     ]);
     const holdings = all.slice(0, MAX_ROWS);
-    const birdeyeKey = process.env.BIRDEYE_API_KEY;
-    if (birdeyeKey) {
-      // One batched request covers every priced holding.
-      const priced = holdings.filter((h) => h.valueUsd !== null);
-      const mints = priced.map((h) => priceMint(h));
-      const changes = await fetchChanges4hBirdeye(mints, birdeyeKey);
-      for (const h of priced) {
-        h.change4hPct =
-          changes.get(priceMint(h)) ?? null;
-      }
-    } else {
-      // GeckoTerminal fallback. Sequential on purpose: parallel bursts trip
-      // its rate limit, so also cap how many holdings get enriched.
-      const priced = holdings
-        .filter((h) => h.valueUsd !== null)
-        .slice(0, MAX_CHANGE_LOOKUPS);
-      for (const h of priced) {
-        h.change4hPct = await fetchChange4h(priceMint(h));
+
+    // Primary realtime enrichment: single-call CoinGecko / GeckoTerminal batch price API
+    const liveUpdated = await applyCoinGeckoBatchPrices(holdings);
+
+    if (!liveUpdated) {
+      const birdeyeKey = process.env.BIRDEYE_API_KEY;
+      if (birdeyeKey) {
+        const priced = holdings.filter((h) => h.valueUsd !== null);
+        const mints = priced.map((h) => priceMint(h));
+        const changes = await fetchChanges4hBirdeye(mints, birdeyeKey);
+        for (const h of priced) {
+          h.change4hPct = changes.get(priceMint(h)) ?? null;
+        }
+      } else {
+        const priced = holdings
+          .filter((h) => h.valueUsd !== null)
+          .slice(0, MAX_CHANGE_LOOKUPS);
+        for (const h of priced) {
+          h.change4hPct = await fetchChange4h(priceMint(h));
+        }
       }
     }
-    return { holdings, usdJpy, error: null };
+
+    return { holdings, usdJpy, error: null, livePriceUpdated: liveUpdated };
   } catch (e) {
     return {
       holdings: [],

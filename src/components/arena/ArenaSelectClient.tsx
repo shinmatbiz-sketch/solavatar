@@ -10,6 +10,12 @@ import { getLocalizedElement } from '@/lib/skin/data';
 import { useWallet } from '@/components/wallet/WalletProvider';
 import { useLanguage } from '@/components/i18n/LanguageProvider';
 import { getMessages } from '@/lib/i18n/messages';
+import {
+  getMarketConditionCopy,
+  type MarketCondition,
+} from '@/lib/marketBuff';
+import { BitBadge, BitCard } from '@/components/ui/8bit';
+import { AvatarViewer3D } from '@/components/AvatarViewer3D';
 
 export interface DemoProfileSummary {
   id: string;
@@ -20,7 +26,13 @@ export interface DemoProfileSummary {
   level: number;
   total: number;
   stage: number;
+  rarity?: string;
   skill: string;
+  colors?: {
+    primary: string;
+    secondary: string;
+    accent: string;
+  };
   skinPixels: number[];
 }
 
@@ -28,6 +40,7 @@ interface ArenaSelectClientProps {
   initialP1?: string;
   initialP2?: string;
   demoProfiles?: Record<string, DemoProfileSummary>;
+  marketCondition?: MarketCondition;
 }
 
 const DEMO_CHAR_IDS = [
@@ -61,14 +74,19 @@ export function ArenaSelectClient({
   initialP1 = 'demo:degen',
   initialP2 = 'demo:og',
   demoProfiles = {},
+  marketCondition,
 }: ArenaSelectClientProps) {
   const router = useRouter();
   const { connectedAddress } = useWallet();
   const { locale } = useLanguage();
   const t = getMessages(locale).arena;
+  const marketCopy = marketCondition
+    ? getMarketConditionCopy(marketCondition, locale)
+    : null;
 
   const [p1, setP1] = useState(initialP1);
   const [p2, setP2] = useState(initialP2);
+  const [avatarMode, setAvatarMode] = useState<'3D' | '2D'>('3D');
 
   const p1Valid = isValidAddress(p1);
   const p2Valid = isValidAddress(p2);
@@ -107,7 +125,15 @@ export function ArenaSelectClient({
           element: summary.element,
           level: summary.level,
           total: summary.total,
+          stage: summary.stage,
+          rarity: summary.rarity ?? 'rare',
           skill: summary.skill,
+          colors: summary.colors ?? {
+            primary: '#209cee',
+            secondary: '#38bdf8',
+            accent: '#92cc41',
+          },
+          skinPixels: summary.skinPixels,
           view,
         };
       }
@@ -122,7 +148,11 @@ export function ArenaSelectClient({
           element: data.element,
           level: data.stats.hp,
           total: Math.round((data.stats.hp + data.stats.atk + data.stats.def + data.stats.spd) / 4),
+          stage,
+          rarity: 'rare',
           skill: data.skill,
+          colors: data.colors,
+          skinPixels: data.skinPixels,
           view,
         };
       } catch {
@@ -181,6 +211,81 @@ export function ArenaSelectClient({
         </p>
       </div>
 
+      {/* Realtime Market Arena Weather (CoinGecko / GeckoTerminal) */}
+      {marketCondition && marketCopy && (
+        <BitCard
+          tone={
+            marketCondition.mood === 'sunny'
+              ? 'accent'
+              : marketCondition.mood === 'stormy'
+                ? 'danger'
+                : 'default'
+          }
+          className="p-4"
+        >
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-arcade text-[10px] text-amber">
+                  {marketCopy.icon} {marketCopy.title}
+                </span>
+                <BitBadge
+                  tone={
+                    marketCondition.mood === 'sunny'
+                      ? 'success'
+                      : marketCondition.mood === 'stormy'
+                        ? 'danger'
+                        : 'primary'
+                  }
+                >
+                  {marketCopy.sourceLabel}
+                </BitBadge>
+              </div>
+              <p className="mt-1 text-xs text-ink">
+                {locale === 'en' ? 'Active Battle Effect: ' : 'バトル適用効果: '}
+                <span className="font-bold text-accent">{marketCopy.effect}</span>
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              {marketCondition.solPriceUsd > 0 && (
+                <span className="border-2 border-line-dim bg-bg px-2.5 py-1">
+                  SOL{' '}
+                  <strong className="text-ink">
+                    ${marketCondition.solPriceUsd.toFixed(2)}
+                  </strong>{' '}
+                  <span
+                    className={
+                      marketCondition.solChange24hPct >= 0
+                        ? 'text-accent'
+                        : 'text-danger'
+                    }
+                  >
+                    ({marketCondition.solChange24hPct >= 0 ? '+' : ''}
+                    {marketCondition.solChange24hPct.toFixed(1)}% 24h)
+                  </span>
+                </span>
+              )}
+              <a
+                href="https://www.geckoterminal.com/?utm_source=solavatar&utm_medium=referral"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[10px] text-muted underline hover:text-accent"
+              >
+                GeckoTerminal
+              </a>
+              <a
+                href="https://www.coingecko.com/en/api?utm_source=solavatar&utm_medium=referral"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[10px] text-muted underline hover:text-accent"
+              >
+                CoinGecko API
+              </a>
+            </div>
+          </div>
+        </BitCard>
+      )}
+
       {/* Recommended Match Cards (1-Click Direct Fight Links) */}
       <div className="flex flex-col gap-3">
         <span className="text-[10px] font-arcade text-muted uppercase tracking-wider">
@@ -209,6 +314,40 @@ export function ArenaSelectClient({
       </div>
 
       {/* Main Fighter Selection Box (2 Columns) */}
+      <div className="flex items-center justify-end">
+        <div
+          role="group"
+          aria-label={locale === 'en' ? 'Fighter preview mode' : 'ファイター表示モード切替'}
+          className="flex items-center gap-1 border-2 border-line bg-bg p-0.5"
+        >
+          <span className="px-2 text-[10px] text-muted font-arcade">AVATAR</span>
+          <button
+            type="button"
+            onClick={() => setAvatarMode('3D')}
+            aria-pressed={avatarMode === '3D'}
+            className={`px-2.5 py-0.5 text-[10px] font-arcade transition-colors ${
+              avatarMode === '3D'
+                ? 'bg-accent text-bg font-bold'
+                : 'text-muted hover:text-ink'
+            }`}
+          >
+            3D
+          </button>
+          <button
+            type="button"
+            onClick={() => setAvatarMode('2D')}
+            aria-pressed={avatarMode === '2D'}
+            className={`px-2.5 py-0.5 text-[10px] font-arcade transition-colors ${
+              avatarMode === '2D'
+                ? 'bg-accent text-bg font-bold'
+                : 'text-muted hover:text-ink'
+            }`}
+          >
+            2D
+          </button>
+        </div>
+      </div>
+
       <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-4 items-center">
         {/* P1 Column */}
         <div className="pixel-frame p-5 bg-surface flex flex-col gap-4">
@@ -265,17 +404,31 @@ export function ArenaSelectClient({
           </div>
 
           {/* Fighter Preview */}
-          <div className="h-32 pet-screen border border-line flex items-center justify-center p-2 shadow-inner">
+          <div className="min-h-32 pet-screen border border-line flex items-center justify-center p-3 shadow-inner">
             {p1Preview ? (
-              <div className="flex items-center gap-3 w-full">
-                {renderSmallAvatar(p1Preview.view)}
-                <div className="flex flex-col gap-0.5 truncate">
-                  <div className="flex items-center gap-1.5 truncate">
-                    <p className="text-xs font-arcade text-ink truncate">{p1Preview.name}</p>
-                    <span className="text-[9px] text-amber font-mono">Lv.{p1Preview.level}</span>
+              <div className="flex items-center gap-3 w-full min-w-0">
+                {avatarMode === '3D' ? (
+                  <div className="w-24 h-24 shrink-0 border-2 border-line overflow-hidden">
+                    <AvatarViewer3D
+                      name={p1Preview.name}
+                      element={p1Preview.element}
+                      colors={p1Preview.colors}
+                      skinPixels={p1Preview.skinPixels}
+                      stage={p1Preview.stage}
+                      rarity={p1Preview.rarity}
+                      onWebGLUnavailable={() => setAvatarMode('2D')}
+                    />
                   </div>
-                  <p className="text-[10px] text-accent font-pixel">{t.classPrefix} {p1Preview.className}</p>
-                  <p className="text-[10px] text-muted font-pixel">{t.elementPrefix} {getLocalizedElement(p1Preview.element, locale)}</p>
+                ) : (
+                  renderSmallAvatar(p1Preview.view)
+                )}
+                <div className="flex flex-col gap-1 min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <p className="text-xs font-arcade text-ink truncate leading-relaxed py-0.5">{p1Preview.name}</p>
+                    <span className="text-[9px] text-amber font-mono shrink-0">Lv.{p1Preview.level}</span>
+                  </div>
+                  <p className="text-[10px] text-accent font-pixel truncate">{t.classPrefix} {p1Preview.className}</p>
+                  <p className="text-[10px] text-muted font-pixel truncate">{t.elementPrefix} {getLocalizedElement(p1Preview.element, locale)}</p>
                   <p className="text-[9px] text-amber font-mono">{t.scorePrefix} {p1Preview.total} {t.scoreUnit}</p>
                 </div>
               </div>
@@ -365,19 +518,33 @@ export function ArenaSelectClient({
           </div>
 
           {/* Fighter Preview */}
-          <div className="h-32 pet-screen border border-line flex items-center justify-center p-2 shadow-inner">
+          <div className="min-h-32 pet-screen border border-line flex items-center justify-center p-3 shadow-inner">
             {p2Preview ? (
-              <div className="flex items-center gap-3 w-full">
-                <div style={{ transform: 'scaleX(-1)' }}>
-                  {renderSmallAvatar(p2Preview.view)}
-                </div>
-                <div className="flex flex-col gap-0.5 truncate">
-                  <div className="flex items-center gap-1.5 truncate">
-                    <p className="text-xs font-arcade text-ink truncate">{p2Preview.name}</p>
-                    <span className="text-[9px] text-amber font-mono">Lv.{p2Preview.level}</span>
+              <div className="flex items-center gap-3 w-full min-w-0">
+                {avatarMode === '3D' ? (
+                  <div className="w-24 h-24 shrink-0 border-2 border-line overflow-hidden">
+                    <AvatarViewer3D
+                      name={p2Preview.name}
+                      element={p2Preview.element}
+                      colors={p2Preview.colors}
+                      skinPixels={p2Preview.skinPixels}
+                      stage={p2Preview.stage}
+                      rarity={p2Preview.rarity}
+                      onWebGLUnavailable={() => setAvatarMode('2D')}
+                    />
                   </div>
-                  <p className="text-[10px] text-danger font-pixel">{t.classPrefix} {p2Preview.className}</p>
-                  <p className="text-[10px] text-muted font-pixel">{t.elementPrefix} {getLocalizedElement(p2Preview.element, locale)}</p>
+                ) : (
+                  <div className="shrink-0" style={{ transform: 'scaleX(-1)' }}>
+                    {renderSmallAvatar(p2Preview.view)}
+                  </div>
+                )}
+                <div className="flex flex-col gap-1 min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <p className="text-xs font-arcade text-ink truncate leading-relaxed py-0.5">{p2Preview.name}</p>
+                    <span className="text-[9px] text-amber font-mono shrink-0">Lv.{p2Preview.level}</span>
+                  </div>
+                  <p className="text-[10px] text-danger font-pixel truncate">{t.classPrefix} {p2Preview.className}</p>
+                  <p className="text-[10px] text-muted font-pixel truncate">{t.elementPrefix} {getLocalizedElement(p2Preview.element, locale)}</p>
                   <p className="text-[9px] text-amber font-mono">{t.scorePrefix} {p2Preview.total} {t.scoreUnit}</p>
                 </div>
               </div>

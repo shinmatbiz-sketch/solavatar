@@ -1,30 +1,42 @@
+@layer theme, base, nes, components, utilities;
+
+@import "nes.css/css/nes.min.css" layer(nes);
 @import "tailwindcss";
 
 :root {
-  --bg: #0b0e1d;
-  --surface: #141830;
-  --surface-2: #1b2140;
-  --line: #2b3157;
-  --ink: #eef1ff;
-  --muted: #98a1cb;
-  --accent: #62e6a8;
-  --accent-dim: #2f7a5c;
-  --amber: #ffc46b;
-  --danger: #ff7d92;
+  --bg: #111318;
+  --surface: #212529;
+  --surface-2: #181b1f;
+  --line: #ffffff;
+  --line-dim: #6f778a;
+  --ink: #ffffff;
+  --muted: #b8c0cc;
+  --accent: #92cc41;
+  --accent-dim: #4aa52e;
+  --primary: #209cee;
+  --amber: #f7d51d;
+  --danger: #e76e55;
   --nav-h: 72px;
   --bottom-nav-h: 60px;
 }
 
-/*
- * z-index map:
- *   z-50 — CRT scanline overlay (body::before). Always on top so the whole
- *          UI, nav included, sits "inside" the CRT. pointer-events: none.
- *   z-40 — Navbar / BottomNav / wallet dropdown.
- *   z-0+ — page content. Future modals belong in the z-40 range too.
- */
+:root[data-retro-theme='gameboy'] {
+  --bg: #0f380f;
+  --surface: #1b4d1b;
+  --surface-2: #245c24;
+  --line: #9bbc0f;
+  --line-dim: #6f9416;
+  --ink: #e0f8d0;
+  --muted: #a9cc58;
+  --accent: #9bbc0f;
+  --accent-dim: #6f9416;
+  --primary: #8bac0f;
+  --amber: #f2e86d;
+  --danger: #ff8e6e;
+}
 
 @theme {
-  --font-pixel: "DotGothic16", "MS Gothic", monospace;
+  --font-pixel: "DotGothic16", "Press Start 2P", "MS Gothic", monospace;
   --font-arcade: "Press Start 2P", "DotGothic16", "MS Gothic", monospace;
 }
 
@@ -37,74 +49,341 @@
   --color-muted: var(--muted);
   --color-accent: var(--accent);
   --color-accent-dim: var(--accent-dim);
+  --color-primary: var(--primary);
   --color-amber: var(--amber);
   --color-danger: var(--danger);
 }
 
-body {
-  /* Pixel starfield: tiled 1px dots at three densities over the base color */
-  background-image:
-    radial-gradient(rgba(238, 241, 255, 0.14) 1px, transparent 1.5px),
-    radial-gradient(rgba(98, 230, 168, 0.1) 1px, transparent 1.5px),
-    radial-gradient(rgba(238, 241, 255, 0.06) 1px, transparent 1.5px);
-  background-size: 260px 260px, 380px 380px, 150px 150px;
-  background-position: 0 0, 90px 130px, 50px 70px;
-  background-color: var(--bg);
-  color: var(--ink);
-  font-family: var(--font-pixel);
-  position: relative;
-  min-height: 100vh;
+@layer components {
+  html,
+  body {
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-pixel);
+    cursor: auto;
+    min-height: 100vh;
+    position: relative;
+  }
+
+  body {
+    /* Pure 8bit crisp pixel dot sky — zero blur, zero neon glow */
+    background-image:
+      radial-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 1px),
+      radial-gradient(rgba(146, 204, 65, 0.14) 1px, transparent 1px);
+    background-size: 192px 192px, 288px 288px;
+    background-position: 0 0, 96px 96px;
+  }
+
+  button,
+  input,
+  select,
+  textarea,
+  a {
+    font-family: var(--font-pixel);
+  }
+
+  .nes-container,
+  .nes-balloon,
+  .nes-btn,
+  .nes-input,
+  .nes-textarea,
+  .nes-select,
+  .nes-table {
+    font-family: var(--font-pixel);
+  }
+
+  .nes-balloon.is-dark {
+    background-color: var(--bg);
+    color: var(--ink);
+    border-image-source: url('data:image/svg+xml;utf8,<?xml version="1.0" encoding="UTF-8" ?><svg version="1.1" width="8" height="8" xmlns="http://www.w3.org/2000/svg"><path d="M3 1 h1 v1 h-1 z M4 1 h1 v1 h-1 z M2 2 h1 v1 h-1 z M5 2 h1 v1 h-1 z M1 3 h1 v1 h-1 z M6 3 h1 v1 h-1 z M1 4 h1 v1 h-1 z M6 4 h1 v1 h-1 z M2 5 h1 v1 h-1 z M5 5 h1 v1 h-1 z M3 6 h1 v1 h-1 z M4 6 h1 v1 h-1 z" fill="rgb(255,255,255)" /></svg>');
+  }
+
+  .nes-balloon.is-dark.from-left::before {
+    background-color: var(--bg);
+    border-right-color: var(--ink);
+    border-left-color: var(--ink);
+  }
+
+  .nes-balloon.is-dark.from-left::after {
+    color: var(--ink);
+    background-color: var(--bg);
+    box-shadow: -4px 0, 4px 0, -4px 4px var(--bg), 0 4px, -8px 4px, -4px 8px, -8px 8px;
+  }
+
+  a,
+  button,
+  .nes-btn {
+    cursor: pointer;
+  }
+
+  .nes-container.is-dark.with-title > .title {
+    background-color: var(--surface);
+    color: var(--amber);
+    font-size: 0.875rem;
+    padding: 0 0.5rem;
+  }
+
+  .nes-container.is-dark {
+    margin: 0;
+  }
+
+  .nes-progress.nes-progress--sm {
+    height: 20px;
+    margin: 0;
+  }
+
+  .nes-progress.nes-progress--xs {
+    height: 14px;
+    margin: 0;
+  }
+
+  .nes-progress.is-dark-track::-webkit-progress-bar {
+    background-color: var(--bg);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .retro-pixel-font {
+    font-family: "DotGothic16", "Press Start 2P", "MS Gothic", monospace;
+  }
+
+  .nes-table.is-dark {
+    background-color: var(--bg);
+    color: var(--ink);
+  }
+
+  .nes-table.is-dark td,
+  .nes-table.is-dark th,
+  .nes-table.is-bordered.is-dark {
+    border-color: var(--line-dim);
+  }
+
+  /* Hard 8bit Famicom window frames (zero blur, zero glassmorphism) */
+  .pixel-frame {
+    background: var(--surface);
+    border: 4px solid var(--line);
+    box-shadow: 4px 4px 0 #000000;
+    image-rendering: pixelated;
+  }
+
+  .pixel-frame--accent {
+    border-color: var(--accent);
+    box-shadow: 4px 4px 0 #000000;
+  }
+
+  .pixel-glass-card {
+    background: var(--surface);
+    border: 4px solid var(--line-dim);
+    box-shadow: 4px 4px 0 #000000;
+    position: relative;
+  }
+
+  .pixel-glass-card--link {
+    transition: transform 80ms steps(2), border-color 80ms steps(2);
+  }
+
+  .pixel-glass-card--link:hover {
+    border-color: var(--accent);
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 #000000;
+  }
+
+  /* 8bit Character Viewport */
+  .pet-screen {
+    background-color: var(--surface-2);
+    border: 3px solid var(--line-dim);
+  }
+
+  .pet-screen svg {
+    image-rendering: pixelated;
+  }
+
+  .stat-bar-track {
+    background: var(--bg);
+    border: 2px solid var(--line-dim);
+    height: 14px;
+  }
+
+  .stat-bar-fill {
+    height: 100%;
+    background: repeating-linear-gradient(
+      90deg,
+      var(--accent) 0px,
+      var(--accent) 6px,
+      var(--accent-dim) 6px,
+      var(--accent-dim) 8px
+    );
+  }
+
+  input.pixel-input {
+    background: var(--surface-2);
+    border: 4px solid var(--line);
+    color: var(--ink);
+    font-family: var(--font-pixel);
+    box-shadow: 3px 3px 0 #000000;
+  }
+
+  input.pixel-input:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  .pixel-btn {
+    font-family: var(--font-pixel);
+    background: var(--accent);
+    color: #111318;
+    border: 4px solid #ffffff;
+    box-shadow: 4px 4px 0 #000000;
+    cursor: pointer;
+    font-weight: 700;
+  }
+
+  .pixel-btn:hover {
+    background: #a9df56;
+  }
+
+  .pixel-btn:active {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 #000000;
+  }
+
+  .pixel-btn--ghost {
+    background: var(--surface-2);
+    color: var(--ink);
+    border-color: var(--line-dim);
+    box-shadow: 4px 4px 0 #000000;
+  }
+
+  .pixel-btn--ghost:hover {
+    background: var(--surface);
+    border-color: var(--ink);
+  }
+
+  /* Navigation */
+  .nav-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 12px;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    border: 2px solid transparent;
+  }
+
+  .nav-link:hover {
+    color: var(--ink);
+    border-color: var(--line-dim);
+    background: var(--surface-2);
+  }
+
+  .nav-link--active {
+    color: var(--amber);
+    border-color: var(--amber);
+    background: var(--surface-2);
+  }
+
+  .nav-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 9px 12px;
+    font-family: var(--font-pixel);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    color: var(--ink);
+    text-align: left;
+    cursor: pointer;
+    border: 2px solid transparent;
+    background: transparent;
+  }
+
+  .nav-menu-item:hover {
+    background: var(--surface-2);
+    border-color: var(--accent);
+  }
+
+  .nav-menu-item--danger:hover {
+    background: var(--surface-2);
+    border-color: var(--danger);
+    color: var(--danger);
+  }
+
+  .bottom-nav {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 40;
+    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--surface);
+    border-top: 4px solid var(--line);
+  }
+
+  .pixel-btn:focus-visible,
+  .nav-link:focus-visible,
+  .nav-menu-item:focus-visible,
+  .pixel-glass-card--link:focus-visible,
+  input.pixel-input:focus-visible {
+    outline: 3px dashed var(--amber);
+    outline-offset: 3px;
+  }
+
+  /* Rarity Badges */
+  .rarity-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-arcade);
+    font-size: 9px;
+    padding: 4px 7px 3px;
+    border-style: solid;
+    border-width: 2px;
+    image-rendering: pixelated;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    line-height: 1;
+    vertical-align: middle;
+  }
+
+  .rarity-badge--common {
+    background-color: var(--surface-2);
+    border-color: #adafbc;
+    color: #d0d2dc;
+  }
+
+  .rarity-badge--rare {
+    background-color: #162b40;
+    border-color: var(--primary);
+    color: #93d5ff;
+  }
+
+  .rarity-badge--epic {
+    background-color: #2f1b3f;
+    border-color: #ce7eff;
+    color: #f0d4ff;
+  }
+
+  .rarity-badge--legend {
+    background-color: #3a300e;
+    border-color: var(--amber);
+    color: #fff2a6;
+  }
+
+  .neon-glow-accent {
+    border-color: var(--accent);
+    box-shadow: 4px 4px 0 #000000;
+  }
+
+  .neon-glow-secondary {
+    border-color: var(--primary);
+    box-shadow: 4px 4px 0 #000000;
+  }
 }
 
-/* CRT scanline + vignette atmosphere (lightened for bright & fun retro arcade feel) */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 50;
-  background:
-    repeating-linear-gradient(
-      0deg,
-      rgba(0, 0, 0, 0.06) 0px,
-      rgba(0, 0, 0, 0.06) 1px,
-      transparent 1px,
-      transparent 3px
-    ),
-    radial-gradient(ellipse at center, transparent 65%, rgba(10, 14, 34, 0.10) 100%);
-}
-
-/* Chunky pixel frame used for panels */
-.pixel-frame {
-  background: var(--surface);
-  border: 3px solid var(--line);
-  box-shadow:
-    0 0 0 3px var(--bg),
-    0 0 0 5px var(--line),
-    0 10px 30px rgba(0, 0, 0, 0.45);
-  image-rendering: pixelated;
-}
-
-.pixel-frame--accent {
-  border-color: var(--accent-dim);
-  box-shadow:
-    0 0 0 3px var(--bg),
-    0 0 0 5px var(--accent-dim),
-    0 0 26px rgba(98, 230, 168, 0.18);
-}
-
-/* Character viewport: vibrant pastel indigo LCD glow */
-.pet-screen {
-  background:
-    radial-gradient(ellipse at 50% 35%, rgba(98, 230, 168, 0.22), transparent 75%),
-    #1e264f;
-}
-
-.pet-screen svg {
-  image-rendering: pixelated;
-  filter: drop-shadow(0 6px 0 rgba(0, 0, 0, 0.35));
-}
-
+/* Stepped 8bit animations */
 @keyframes pet-idle {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-4px); }
@@ -123,77 +402,30 @@ body::before {
   animation: blink-cursor 1.1s steps(1) infinite;
 }
 
-.stat-bar-track {
-  background: var(--bg);
-  border: 2px solid var(--line);
-  height: 14px;
+@keyframes declassifyPop {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-.stat-bar-fill {
-  height: 100%;
-  background: repeating-linear-gradient(
-    90deg,
-    var(--accent) 0px,
-    var(--accent) 6px,
-    var(--accent-dim) 6px,
-    var(--accent-dim) 8px
-  );
+.animate-declassify {
+  animation: declassifyPop 240ms steps(4, end) both;
 }
 
-input.pixel-input {
-  background: var(--bg);
-  border: 3px solid var(--line);
-  color: var(--ink);
-  font-family: var(--font-pixel);
-}
-
-input.pixel-input:focus {
-  outline: none;
-  border-color: var(--accent);
-}
-
-.pixel-btn {
-  font-family: var(--font-pixel);
-  background: var(--accent);
-  color: #06281a;
-  border: 3px solid #0a3a26;
-  box-shadow: inset -3px -3px 0 rgba(0, 0, 0, 0.25), inset 3px 3px 0 rgba(255, 255, 255, 0.25);
-  cursor: pointer;
-  transition: transform 60ms steps(1);
-}
-
-.pixel-btn:hover {
-  filter: brightness(1.08);
-}
-
-.pixel-btn:active {
-  transform: translateY(2px);
-  box-shadow: inset 3px 3px 0 rgba(0, 0, 0, 0.2);
-}
-
-.pixel-btn--ghost {
-  background: var(--surface-2);
-  color: var(--ink);
-  border-color: var(--line);
-  box-shadow: inset -3px -3px 0 rgba(0, 0, 0, 0.3), inset 3px 3px 0 rgba(255, 255, 255, 0.06);
-}
-
-/* ─── Skeleton / Loading shimmer ─── */
 @keyframes skeleton-shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
+  0%, 100% { background-color: var(--surface-2); }
+  50% { background-color: #2c3138; }
 }
 
 .skeleton {
-  background: linear-gradient(
-    90deg,
-    var(--surface-2) 25%,
-    var(--line) 37%,
-    var(--surface-2) 63%
-  );
-  background-size: 200% 100%;
-  animation: skeleton-shimmer 1.8s ease-in-out infinite;
-  border-radius: 4px;
+  background-color: var(--surface-2);
+  border: 2px solid var(--line-dim);
+  animation: skeleton-shimmer 1.2s steps(2, end) infinite;
 }
 
 .skeleton-text {
@@ -206,7 +438,6 @@ input.pixel-input:focus {
   width: 60%;
 }
 
-/* ─── Loading dot animation ─── */
 @keyframes loading-dots {
   0%, 20% { opacity: 0; }
   50% { opacity: 1; }
@@ -214,48 +445,25 @@ input.pixel-input:focus {
 }
 
 .loading-dot {
-  animation: loading-dots 1.4s infinite ease-in-out;
+  animation: loading-dots 1.4s steps(1) infinite;
 }
-
 .loading-dot:nth-child(2) { animation-delay: 0.2s; }
 .loading-dot:nth-child(3) { animation-delay: 0.4s; }
 
-/* ─── Character entrance / evolution effects ─── */
 @keyframes char-entrance {
-  0% {
-    opacity: 0;
-    transform: scale(0.3) translateY(20px);
-    filter: brightness(2.5) saturate(0);
-  }
-  40% {
-    opacity: 1;
-    transform: scale(1.15) translateY(-8px);
-    filter: brightness(1.6) saturate(0.5);
-  }
-  70% {
-    transform: scale(0.95) translateY(2px);
-    filter: brightness(1) saturate(1);
-  }
-  100% {
-    transform: scale(1) translateY(0);
-    filter: brightness(1) saturate(1);
-  }
+  0% { opacity: 0; transform: scale(0.6) translateY(12px); }
+  50% { opacity: 1; transform: scale(1.08) translateY(-4px); }
+  100% { transform: scale(1) translateY(0); }
 }
 
 .char-entrance {
-  animation: char-entrance 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-@keyframes glow-pulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(98, 230, 168, 0); }
-  50% { box-shadow: 0 0 32px 8px rgba(98, 230, 168, 0.25); }
+  animation: char-entrance 0.5s steps(4, end) forwards;
 }
 
 .glow-pulse {
-  animation: glow-pulse 2.4s ease-in-out infinite;
+  border-color: var(--accent);
 }
 
-/* ─── Particle burst (evolution flash) ─── */
 @keyframes particle-burst {
   0% {
     opacity: 1;
@@ -273,17 +481,16 @@ input.pixel-input:focus {
   height: 6px;
   background: var(--accent);
   image-rendering: pixelated;
-  animation: particle-burst 0.7s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+  animation: particle-burst 0.6s steps(4, end) forwards;
 }
 
-/* ─── Fade-in utility ─── */
 @keyframes fade-in {
-  from { opacity: 0; transform: translateY(12px); }
+  from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
 .fade-in {
-  animation: fade-in 0.5s ease-out forwards;
+  animation: fade-in 0.3s steps(3, end) forwards;
 }
 
 .fade-in-delay-1 { animation-delay: 0.1s; opacity: 0; }
@@ -291,13 +498,11 @@ input.pixel-input:focus {
 .fade-in-delay-3 { animation-delay: 0.3s; opacity: 0; }
 .fade-in-delay-4 { animation-delay: 0.4s; opacity: 0; }
 
-/* ─── Error page glitch effect ─── */
 @keyframes glitch {
   0%, 100% { transform: translate(0); }
-  20% { transform: translate(-2px, 2px); }
-  40% { transform: translate(2px, -2px); }
-  60% { transform: translate(-1px, -1px); }
-  80% { transform: translate(1px, 1px); }
+  25% { transform: translate(-2px, 2px); }
+  50% { transform: translate(2px, -2px); }
+  75% { transform: translate(-1px, -1px); }
 }
 
 .glitch-text {
@@ -309,305 +514,31 @@ input.pixel-input:focus {
   animation-play-state: running;
 }
 
-/* ─── Rarity Badges ─── */
-.rarity-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-arcade);
-  font-size: 9px;
-  padding: 3px 6px 2px;
-  border-style: solid;
-  border-width: 2px;
-  image-rendering: pixelated;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  line-height: 1;
-  vertical-align: middle;
-}
-
-.rarity-badge--common {
-  background-color: rgba(138, 142, 155, 0.12);
-  border-color: #8a8e9b;
-  color: #b5b8c4;
-}
-
-.rarity-badge--rare {
-  background-color: rgba(59, 130, 246, 0.15);
-  border-color: #3b82f6;
-  color: #93c5fd;
-  box-shadow: 0 0 8px rgba(59, 130, 246, 0.35);
-}
-
-.rarity-badge--epic {
-  background-color: rgba(168, 85, 247, 0.15);
-  border-color: #a855f7;
-  color: #e9d5ff;
-  box-shadow: 0 0 12px rgba(168, 85, 247, 0.45);
-}
-
-.rarity-badge--legend {
-  background-color: rgba(234, 179, 8, 0.15);
-  border-color: #eab308;
-  color: #fef08a;
-  box-shadow: 0 0 16px rgba(234, 179, 8, 0.6);
-  animation: glow-pulse-gold 2s ease-in-out infinite;
-}
-
-@keyframes glow-pulse-gold {
-  0%, 100% { box-shadow: 0 0 6px rgba(234, 179, 8, 0.3); }
-  50% { box-shadow: 0 0 18px rgba(234, 179, 8, 0.7); }
-}
-
-/* ─── Glow / Blink Effect Customizations ─── */
-
-/* 1. Rarity Color Variables */
-.glow-rarity-common {
-  --glow-color: rgba(138, 142, 155, 0.2);
-}
-.glow-rarity-rare {
-  --glow-color: rgba(59, 130, 246, 0.45);
-}
-.glow-rarity-epic {
-  --glow-color: rgba(168, 85, 247, 0.6);
-}
-.glow-rarity-legend {
-  --glow-color: rgba(234, 179, 8, 0.75);
-}
-
-/* 2. Speed Variables */
-.glow-speed-slow {
-  --glow-speed: 3.2s;
-}
-.glow-speed-medium {
-  --glow-speed: 1.6s;
-}
-.glow-speed-fast {
-  --glow-speed: 0.8s;
-}
-
-/* 3. Style Animations */
-.glow-active {
-  position: relative;
-}
-
-/* --- style: strength (炎のような揺らめき) --- */
-.glow-style-strength {
-  animation: glow-style-fire var(--glow-speed) ease-in-out infinite;
-}
-@keyframes glow-style-fire {
-  0%, 100% {
-    box-shadow: 0 0 16px rgba(0,0,0,0.15) inset, 0 -4px 12px var(--glow-color);
-    transform: scale(1) translateY(0);
-  }
-  50% {
-    box-shadow: 0 0 16px rgba(0,0,0,0.15) inset, 0 -16px 36px var(--glow-color);
-    transform: scale(1.005) translateY(-1px);
-  }
-}
-
-/* --- style: charm (ネオングリッチ) --- */
-.glow-style-charm {
-  animation: glow-style-neon var(--glow-speed) steps(1) infinite;
-}
-@keyframes glow-style-neon {
-  0%, 20%, 40%, 60%, 80%, 100% {
-    box-shadow: 0 0 16px rgba(0,0,0,0.15) inset, 0 0 24px var(--glow-color);
-  }
-  10%, 30%, 50%, 70%, 90% {
-    box-shadow: 0 0 16px rgba(0,0,0,0.15) inset, 0 0 8px rgba(0,0,0,0.2);
-    filter: brightness(1.15);
-  }
-}
-
-/* --- style: vitality (心臓の鼓動/ダブルパルス) --- */
-.glow-style-vitality {
-  animation: glow-style-heart var(--glow-speed) ease-in-out infinite;
-}
-@keyframes glow-style-heart {
-  0%, 100% {
-    box-shadow: 0 0 16px rgba(0,0,0,0.15) inset, 0 0 12px var(--glow-color);
-  }
-  20% {
-    box-shadow: 0 0 16px rgba(0,0,0,0.15) inset, 0 0 28px var(--glow-color);
-  }
-  40% {
-    box-shadow: 0 0 16px rgba(0,0,0,0.15) inset, 0 0 16px var(--glow-color);
-  }
-  60% {
-    box-shadow: 0 0 16px rgba(0,0,0,0.15) inset, 0 0 32px var(--glow-color);
-  }
-}
-
-/* --- style: wisdom (賢者の波動) --- */
-.glow-style-wisdom {
-  animation: glow-style-wave var(--glow-speed) cubic-bezier(0.4, 0, 0.2, 1) infinite;
-}
-@keyframes glow-style-wave {
-  0%, 100% {
-    box-shadow: 0 0 16px rgba(0,0,0,0.15) inset, 0 0 10px var(--glow-color);
-  }
-  50% {
-    box-shadow: 0 0 16px rgba(0,0,0,0.15) inset, 0 0 54px 10px var(--glow-color);
-  }
-}
-
-/* --- style: curiosity (カオス・ドリフト) --- */
+/* Kept as simple stepped 8bit borders for AvatarDisplay & Arena skins */
+.glow-rarity-common { --glow-color: #adafbc; }
+.glow-rarity-rare { --glow-color: #209cee; }
+.glow-rarity-epic { --glow-color: #ce7eff; }
+.glow-rarity-legend { --glow-color: #f7d51d; }
+.glow-speed-slow { --glow-speed: 2.4s; }
+.glow-speed-medium { --glow-speed: 1.4s; }
+.glow-speed-fast { --glow-speed: 0.8s; }
+.glow-active { position: relative; }
+.glow-style-strength,
+.glow-style-charm,
+.glow-style-vitality,
+.glow-style-wisdom,
 .glow-style-curiosity {
-  animation: glow-style-chaos var(--glow-speed) linear infinite;
-}
-@keyframes glow-style-chaos {
-  0%, 100% {
-    box-shadow: 0 0 16px rgba(0,0,0,0.15) inset, -8px -8px 24px var(--glow-color);
-  }
-  25% {
-    box-shadow: 0 0 16px rgba(0,0,0,0.15) inset, 8px -8px 24px var(--glow-color);
-  }
-  50% {
-    box-shadow: 0 0 16px rgba(0,0,0,0.15) inset, 8px 8px 24px var(--glow-color);
-  }
-  75% {
-    box-shadow: 0 0 16px rgba(0,0,0,0.15) inset, -8px 8px 24px var(--glow-color);
-  }
+  border-color: var(--glow-color, var(--accent));
 }
 
-/* ─── Retro-Modern Glassmorphism & Neon System ─── */
-
-/*
- * Static panels stay quiet: no hover motion on the base class.
- * Interactive cards opt in via .pixel-glass-card--link.
- */
-.pixel-glass-card {
-  background: rgba(20, 24, 48, 0.6);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 2px solid var(--line);
-  box-shadow:
-    0 0 0 3px var(--bg),
-    0 0 0 5px rgba(43, 49, 87, 0.55),
-    0 10px 30px rgba(0, 0, 0, 0.5);
-  position: relative;
-}
-
-.pixel-glass-card::after {
-  content: '';
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  right: 3px;
-  bottom: 3px;
-  border: 1px dashed rgba(255, 255, 255, 0.06);
-  pointer-events: none;
-}
-
-.pixel-glass-card--link {
-  transition: transform 0.25s cubic-bezier(0.25, 0.8, 0.25, 1),
-    border-color 0.25s ease, box-shadow 0.25s ease;
-}
-
-.pixel-glass-card--link:hover {
-  border-color: rgba(98, 230, 168, 0.45);
-  box-shadow:
-    0 0 0 3px var(--bg),
-    0 0 0 5px rgba(98, 230, 168, 0.18),
-    0 12px 40px rgba(98, 230, 168, 0.12);
-  transform: translateY(-2px);
-}
-
-/* ─── Navigation ─── */
-
-.nav-link {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  padding: 8px 12px;
-  font-size: 13px;
-  letter-spacing: 0.12em;
-  color: var(--muted);
-  transition: color 0.15s ease, background-color 0.15s ease;
-}
-
-.nav-link:hover {
-  color: var(--ink);
-  background: rgba(255, 255, 255, 0.05);
-}
-
-.nav-link--active {
-  color: var(--accent);
-}
-
-.nav-link--active::after {
-  content: '';
-  position: absolute;
-  left: 12px;
-  right: 12px;
-  bottom: 0;
-  height: 2px;
-  background: var(--accent);
-}
-
-.nav-menu-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  padding: 9px 12px;
-  font-family: var(--font-pixel);
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  color: var(--ink);
-  text-align: left;
-  cursor: pointer;
-  border: 1px solid transparent;
-  background: transparent;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
-}
-
-.nav-menu-item:hover {
-  background: rgba(98, 230, 168, 0.08);
-  border-color: var(--accent-dim);
-}
-
-.nav-menu-item--danger:hover {
-  background: rgba(255, 125, 146, 0.08);
-  border-color: var(--danger);
-  color: var(--danger);
-}
-
-.bottom-nav {
-  position: fixed;
-  inset-inline: 0;
-  bottom: 0;
-  z-index: 40;
-  padding-bottom: env(safe-area-inset-bottom);
-  background: rgba(11, 14, 29, 0.85);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-top: 2px solid var(--line);
-}
-
-/* ─── Accessibility ─── */
-
-.pixel-btn:focus-visible,
-.nav-link:focus-visible,
-.nav-menu-item:focus-visible,
-.pixel-glass-card--link:focus-visible,
-input.pixel-input:focus-visible {
-  outline: 2px dashed var(--accent);
-  outline-offset: 3px;
-}
+.arena-hp-bar { transition: width 0.15s steps(4, end); }
+.arena-hp-trail { transition: width 0.4s steps(6, end); }
 
 @media (prefers-reduced-motion: reduce) {
   .pet-idle,
   .blink,
+  .animate-declassify,
   .char-entrance,
-  .glow-pulse,
-  .glow-style-strength,
-  .glow-style-charm,
-  .glow-style-vitality,
-  .glow-style-wisdom,
-  .glow-style-curiosity,
-  .rarity-badge--legend,
   .particle,
   .skeleton,
   .loading-dot,
@@ -626,39 +557,8 @@ input.pixel-input:focus-visible {
   }
 
   .pixel-glass-card--link,
-  .pixel-btn,
   .arena-hp-bar,
   .arena-hp-trail {
     transition: none !important;
   }
-
-  .pixel-glass-card--link:hover {
-    transform: none !important;
-  }
 }
-
-/* Neon glow helpers */
-.neon-glow-accent {
-  box-shadow: 
-    0 0 0 3px var(--bg),
-    0 0 0 5px var(--accent-dim),
-    0 0 20px rgba(98, 230, 168, 0.25);
-  border-color: var(--accent);
-}
-
-.neon-glow-secondary {
-  box-shadow: 
-    0 0 0 3px var(--bg),
-    0 0 0 5px rgba(98, 230, 168, 0.2),
-    0 0 20px rgba(98, 230, 168, 0.15);
-  border-color: var(--accent-dim);
-}
-
-/* ─── 3D VS Arena Utilities ─── */
-.arena-hp-bar {
-  transition: width 0.15s ease-out;
-}
-.arena-hp-trail {
-  transition: width 0.5s cubic-bezier(0.25, 1, 0.5, 1);
-}
-

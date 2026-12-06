@@ -29,15 +29,24 @@ interface Particle {
   maxLife: number;
 }
 
+let cachedArenaWebGL: boolean | null = null;
+
 function checkWebGL(): boolean {
   if (typeof window === 'undefined') return false;
+  if (cachedArenaWebGL !== null) return cachedArenaWebGL;
   try {
     const canvas = document.createElement('canvas');
-    return !!(
+    const gl =
       window.WebGLRenderingContext &&
-      (canvas.getContext('webgl') || canvas.getContext('experimental-webgl'))
-    );
+      (canvas.getContext('webgl') || canvas.getContext('experimental-webgl'));
+    cachedArenaWebGL = !!gl;
+    if (gl && 'getExtension' in gl) {
+      const loseExt = (gl as WebGLRenderingContext).getExtension('WEBGL_lose_context');
+      loseExt?.loseContext();
+    }
+    return cachedArenaWebGL;
   } catch {
+    cachedArenaWebGL = false;
     return false;
   }
 }

@@ -1,10 +1,17 @@
 import type { MintAuthorityInfo, TokenOnchainSnapshot } from './coingecko';
+import type { TokenForensicsExtra } from './detective/types';
 
 export type SafetySignal = 'safe' | 'caution' | 'danger';
 export type AvatarMood = 'happy' | 'careful' | 'alert';
 
 export interface SafetyCheckItem {
-  id: 'liquidity' | 'poolAge' | 'tradeBalance' | 'authorities';
+  id:
+    | 'liquidity'
+    | 'poolAge'
+    | 'tradeBalance'
+    | 'authorities'
+    | 'holderConcentration'
+    | 'recentDump';
   status: SafetySignal;
   metricValue: string;
 }
@@ -13,6 +20,8 @@ export interface TokenSafetyReport {
   overall: SafetySignal;
   avatarMood: AvatarMood;
   buyRatioPct: number | null;
+  gtScore?: number | null;
+  forensicsApplied?: boolean;
   checks: SafetyCheckItem[];
 }
 
@@ -26,6 +35,7 @@ export interface QuickBuyEstimate {
 export function evaluateTokenSafety(
   snapshot: TokenOnchainSnapshot,
   auth: MintAuthorityInfo,
+  forensicsExtra?: TokenForensicsExtra,
 ): TokenSafetyReport {
   const checks: SafetyCheckItem[] = [];
 
@@ -90,18 +100,18 @@ export function evaluateTokenSafety(
   if (auth.rpcReachable) {
     if (auth.isKnownStablecoin) {
       authStatus = 'safe';
-      authLabel = 'Regulated Stablecoin';
+      authLabel = 'Dollar Coin';
     } else if (auth.mintAuthority || auth.freezeAuthority) {
       authStatus = 'danger';
       authLabel =
         auth.mintAuthority && auth.freezeAuthority
-          ? 'Mint & Freeze Active'
+          ? 'Both ON'
           : auth.mintAuthority
-            ? 'Mint Active'
-            : 'Freeze Active';
+            ? 'Print ON'
+            : 'Freeze ON';
     } else {
       authStatus = 'safe';
-      authLabel = 'Revoked (Fixed Supply)';
+      authLabel = 'Both OFF';
     }
   }
   checks.push({
@@ -109,6 +119,60 @@ export function evaluateTokenSafety(
     status: authStatus,
     metricValue: authLabel,
   });
+
+  // Optional 5 & 6: Deep forensics checks from Rug Detective engine
+  if (forensicsExtra) {
+    const mintActive = !auth.isKnownStablecoin && Boolean(auth.mintAuthority);
+    const freezeActive = !auth.isKnownStablecoin && Boolean(auth.freezeAuthority);
+    const isBlueChip =
+      (snapshot.poolAgeDays ?? 0) >= 30 &&
+      snapshot.poolTvlUsd >= 2_000_000 &&
+      (forensicsExtra.gtScore === null || forensicsExtra.gtScore >= 80) &&
+      !mintActive &&
+      !freezeActive &&
+      forensicsExtra.peakDrawdown4hPct < 20 &&
+      snapshot.change24hPct > -25;
+
+    const top1 = forensicsExtra.topNonPoolHolderPct;
+    const top10 = forensicsExtra.top10DistributionPct;
+    let holderStatus: SafetySignal = 'caution';
+    let holderMetric = 'Unknown';
+    if (top1 !== null || top10 !== null) {
+      holderMetric =
+        top1 !== null ? `Top1 ${top1.toFixed(1)}%` : `Top10 ${top10!.toFixed(1)}%`;
+      if (!isBlueChip && top1 !== null && top1 >= 40) {
+        holderStatus = 'danger';
+      } else if (
+        !isBlueChip &&
+        ((top1 !== null && top1 >= 25) || (top10 !== null && top10 >= 65))
+      ) {
+        holderStatus = 'caution';
+      } else {
+        holderStatus = 'safe';
+      }
+    }
+    checks.push({
+      id: 'holderConcentration',
+      status: holderStatus,
+      metricValue: holderMetric,
+    });
+
+    const dd = forensicsExtra.peakDrawdown4hPct;
+    const anom = forensicsExtra.anomalousCount;
+    const sellPct = forensicsExtra.sellVolumePct;
+    const sampled = forensicsExtra.sampledTradesCount;
+    let dumpStatus: SafetySignal = 'safe';
+    if (dd >= 45 || anom >= 2) {
+      dumpStatus = 'danger';
+    } else if (dd >= 20 || (!isBlueChip && sampled >= 10 && sellPct >= 68)) {
+      dumpStatus = 'caution';
+    }
+    checks.push({
+      id: 'recentDump',
+      status: dumpStatus,
+      metricValue: `-${dd.toFixed(1)}% (4h)`,
+    });
+  }
 
   let overall: SafetySignal = 'safe';
   if (checks.some((c) => c.status === 'danger')) {
@@ -120,7 +184,14 @@ export function evaluateTokenSafety(
   const avatarMood: AvatarMood =
     overall === 'safe' ? 'happy' : overall === 'caution' ? 'careful' : 'alert';
 
-  return { overall, avatarMood, buyRatioPct, checks };
+  return {
+    overall,
+    avatarMood,
+    buyRatioPct,
+    gtScore: forensicsExtra?.gtScore ?? null,
+    forensicsApplied: Boolean(forensicsExtra),
+    checks,
+  };
 }
 
 export function estimateQuickBuy(

@@ -91,4 +91,47 @@ describe('tokenSafety', () => {
     expect(heavy.poolImpactPct).toBeCloseTo(10, 5);
     expect(heavy.impactLevel).toBe('high');
   });
+
+  test('appends 2 extra forensics checks when forensicsExtra is provided', () => {
+    const baseReport = evaluateTokenSafety(BASE_SNAPSHOT, SAFE_AUTH, {
+      topNonPoolHolderPct: 30.6,
+      top10DistributionPct: 52,
+      peakDrawdown4hPct: 1.4,
+      sellVolumePct: 68,
+      sampledTradesCount: 100,
+      anomalousCount: 0,
+      gtScore: 90,
+      holdersSource: 'coingecko_top_holders',
+    });
+
+    expect(baseReport.checks).toHaveLength(6);
+    expect(baseReport.forensicsApplied).toBe(true);
+    expect(baseReport.gtScore).toBe(90);
+    // Mature blue-chip SOL is protected from custody false positives
+    expect(baseReport.overall).toBe('safe');
+
+    const riskyReport = evaluateTokenSafety(
+      { ...BASE_SNAPSHOT, poolAgeDays: 4, poolTvlUsd: 150_000 },
+      SAFE_AUTH,
+      {
+        topNonPoolHolderPct: 55.2,
+        top10DistributionPct: 80,
+        peakDrawdown4hPct: 58.4,
+        sellVolumePct: 85,
+        sampledTradesCount: 40,
+        anomalousCount: 2,
+        gtScore: 40,
+        holdersSource: 'coingecko_top_holders',
+      },
+    );
+
+    expect(riskyReport.checks).toHaveLength(6);
+    expect(riskyReport.overall).toBe('danger');
+    expect(
+      riskyReport.checks.find((c) => c.id === 'holderConcentration')?.status,
+    ).toBe('danger');
+    expect(riskyReport.checks.find((c) => c.id === 'recentDump')?.status).toBe(
+      'danger',
+    );
+  });
 });

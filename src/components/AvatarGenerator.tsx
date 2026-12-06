@@ -1,12 +1,21 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import {
   generateCharacterData,
+  computeFrontView,
+  colorToStyle,
   ANCIENT_STAGE,
   type CharacterData,
 } from '@/lib/skinGenerator';
-import { startAvatarAnimation, downloadSkinPng, downloadCanvasPng } from './avatarCanvas';
+import {
+  startAvatarAnimation,
+  downloadSkinPng,
+  downloadCanvasPng,
+  downloadAvatarPng,
+  elementGradient,
+} from './avatarCanvas';
+import { AvatarViewer3D } from './AvatarViewer3D';
 import { StatBar } from './StatBar';
 
 // Helper to generate a random Solana address for demo
@@ -23,36 +32,38 @@ const DEFAULT_ADDR = 'SolavatarPlayDeterminismAddr1111111111111111';
 
 export function AvatarGenerator() {
   const [address, setAddress] = useState(DEFAULT_ADDR);
-  const [charData, setCharData] = useState<CharacterData | null>(null);
-  const [isGenerating, setIsGenerating] = useState(true);
+  const [charData, setCharData] = useState<CharacterData>(() =>
+    generateCharacterData(DEFAULT_ADDR, ANCIENT_STAGE),
+  );
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [mode, setMode] = useState<'3D' | '2D'>('3D');
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  // Initial generation on mount with a default address
-  useEffect(() => {
-    const t = setTimeout(() => {
-      setCharData(generateCharacterData(DEFAULT_ADDR, ANCIENT_STAGE));
-      setIsGenerating(false);
-    }, 600);
-    return () => clearTimeout(t);
-  }, []);
+  const fallbackView = useMemo(
+    () => computeFrontView(charData.skinPixels, ANCIENT_STAGE),
+    [charData.skinPixels],
+  );
+  const bgGradient = useMemo(
+    () => elementGradient(charData.element),
+    [charData.element],
+  );
 
   const handleGenerate = (targetAddr = address) => {
     if (!targetAddr.trim()) return;
     setIsGenerating(true);
-    // Simulate generation delay for visual effect
     setTimeout(() => {
       const data = generateCharacterData(targetAddr, ANCIENT_STAGE);
       setCharData(data);
       setIsGenerating(false);
-    }, 600);
+    }, 250);
   };
 
   // Canvas animation logic — stage 6 for generator preview (fully unlocked + wings)
   useEffect(() => {
-    if (!charData || !canvasRef.current) return;
+    if (mode !== '2D' || !charData || !canvasRef.current) return;
     const { element, skinPixels, colors } = charData;
     return startAvatarAnimation(canvasRef.current, { skinPixels, element, colors, stage: ANCIENT_STAGE });
-  }, [charData]);
+  }, [mode, charData]);
 
   // Downloader for 64x64 Minecraft Skin
   const downloadSkin = () => {
@@ -62,8 +73,20 @@ export function AvatarGenerator() {
 
   // Downloader for 128x128 Avatar
   const downloadAvatar = () => {
-    if (!charData || !canvasRef.current) return;
-    downloadCanvasPng(canvasRef.current, `${charData.name}_avatar.png`);
+    if (!charData) return;
+    if (mode === '2D' && canvasRef.current) {
+      downloadCanvasPng(canvasRef.current, `${charData.name}_avatar.png`);
+    } else {
+      downloadAvatarPng(
+        {
+          skinPixels: charData.skinPixels,
+          element: charData.element,
+          colors: charData.colors,
+          stage: ANCIENT_STAGE,
+        },
+        `${charData.name}_avatar.png`,
+      );
+    }
   };
 
   return (
@@ -119,27 +142,105 @@ export function AvatarGenerator() {
           {/* LEFT COLUMN: Avatar View & Actions */}
           <div className="md:col-span-5 flex flex-col gap-6">
             <div className="p-6 flex flex-col items-center justify-center relative pixel-glass-card">
-              <div className="absolute top-3 left-3 flex gap-2">
-                <span className="text-[10px] bg-bg px-2 py-0.5 border border-line text-muted">
-                  64x64 MC SKIN BASE
-                </span>
-                <span className="text-[10px] bg-accent-dim/40 px-2 py-0.5 border border-accent text-accent">
-                  128x128 RENDER
-                </span>
+              <div className="w-full flex items-center justify-between gap-2 mb-3">
+                <div className="flex gap-2">
+                  <span className="text-[10px] bg-bg px-2 py-0.5 border border-line text-muted">
+                    64x64 MC SKIN BASE
+                  </span>
+                  <span className="text-[10px] bg-accent-dim/40 px-2 py-0.5 border border-accent text-accent">
+                    {mode === '3D' ? '3D VOXEL' : '2D 128x128'}
+                  </span>
+                </div>
+                <div
+                  role="group"
+                  aria-label="Switch avatar view mode"
+                  className="flex items-center border border-line bg-bg p-0.5"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setMode('3D')}
+                    aria-pressed={mode === '3D'}
+                    className={`px-2 py-0.5 text-[10px] font-pixel transition-colors ${
+                      mode === '3D'
+                        ? 'bg-accent text-bg font-bold'
+                        : 'text-muted hover:text-ink'
+                    }`}
+                  >
+                    3D
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMode('2D')}
+                    aria-pressed={mode === '2D'}
+                    className={`px-2 py-0.5 text-[10px] font-pixel transition-colors ${
+                      mode === '2D'
+                        ? 'bg-accent text-bg font-bold'
+                        : 'text-muted hover:text-ink'
+                    }`}
+                  >
+                    2D
+                  </button>
+                </div>
               </div>
 
-              {/* Render Canvas */}
-              <div className="w-64 h-64 border-4 border-line relative mt-4 overflow-hidden pet-screen shadow-2xl flex items-center justify-center">
-                <canvas
-                  ref={canvasRef}
-                  width={128}
-                  height={128}
-                  style={{
-                    width: '100%',
-                    height: '100%',
-                    imageRendering: 'pixelated',
-                  }}
-                />
+              {/* Render 3D Viewer or 2D Canvas */}
+              <div className="w-64 h-64 border-4 border-line relative overflow-hidden pet-screen shadow-2xl flex items-center justify-center">
+                {mode === '3D' ? (
+                  <AvatarViewer3D
+                    name={charData.name}
+                    element={charData.element}
+                    colors={charData.colors}
+                    skinPixels={charData.skinPixels}
+                    stage={ANCIENT_STAGE}
+                    rarity="legend"
+                    onWebGLUnavailable={() => setMode('2D')}
+                  />
+                ) : (
+                  <>
+                    <svg
+                      viewBox="0 0 16 32"
+                      width={128}
+                      height={128}
+                      aria-hidden="true"
+                      shapeRendering="crispEdges"
+                      style={{
+                        position: 'absolute',
+                        inset: 0,
+                        width: '100%',
+                        height: '100%',
+                        background: `linear-gradient(135deg, ${bgGradient[0]}, ${bgGradient[1]})`,
+                      }}
+                    >
+                      {fallbackView.map((row, y) =>
+                        row.map((c, x) =>
+                          c ? (
+                            <rect
+                              key={`${x}-${y}`}
+                              x={x}
+                              y={y}
+                              width={1}
+                              height={1}
+                              fill={colorToStyle(c)}
+                            />
+                          ) : null,
+                        ),
+                      )}
+                    </svg>
+                    <canvas
+                      ref={canvasRef}
+                      width={128}
+                      height={128}
+                      aria-label={`${charData.name} avatar`}
+                      style={{
+                        position: 'relative',
+                        zIndex: 1,
+                        width: '100%',
+                        height: '100%',
+                        imageRendering: 'pixelated',
+                      }}
+                    />
+                  </>
+                )}
               </div>
 
               <div className="w-full flex gap-3 mt-6">

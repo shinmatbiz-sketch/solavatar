@@ -1,5 +1,6 @@
 import type { WalletStats } from './types';
 import type { CharacterData } from './skinGenerator';
+import type { MarketCondition } from './marketBuff';
 import { fnv1a, mulberry32 } from './rng';
 
 export type FighterSide = 'p1' | 'p2';
@@ -114,6 +115,8 @@ export interface BattleResult {
   finalHpPct: { p1: number; p2: number };
   events: BattleTurnEvent[];
   highlights: BattleHighlights;
+  /** Optional realtime market weather condition from CoinGecko / GeckoTerminal */
+  marketCondition?: MarketCondition;
 }
 
 export interface BattlePayload {
@@ -205,6 +208,7 @@ export function resolveDecisionWinner(
 export function simulateBattle(
   p1Input: BattleFighterInput,
   p2Input: BattleFighterInput,
+  marketCondition?: MarketCondition,
 ): BattleResult {
   const seed = fnv1a(
     `${p1Input.address}|${p2Input.address}|${p1Input.stats.total}|${p2Input.stats.total}`,
@@ -213,8 +217,18 @@ export function simulateBattle(
 
   const isMirrorMatch = p1Input.address === p2Input.address;
 
-  const p1Derived = computeDerivedBattleStats(p1Input.stats);
-  const p2Derived = computeDerivedBattleStats(p2Input.stats);
+  const applyMarket = (d: FighterDerivedStats): FighterDerivedStats => {
+    if (!marketCondition) return d;
+    return {
+      ...d,
+      atk: Math.max(10, Math.round(d.atk * marketCondition.atkMultiplier)),
+      def: Math.max(5, Math.round(d.def * marketCondition.defMultiplier)),
+      critRate: Math.min(0.55, d.critRate + marketCondition.critBonus),
+    };
+  };
+
+  const p1Derived = applyMarket(computeDerivedBattleStats(p1Input.stats));
+  const p2Derived = applyMarket(computeDerivedBattleStats(p2Input.stats));
 
   const p1ElementMultiplier = getElementMultiplier(
     p1Input.charData.element,
@@ -298,12 +312,15 @@ export function simulateBattle(
       const actionType: 'attack' | 'skill' = isSkill ? 'skill' : 'attack';
       const skillName = isSkill ? attacker.skill : null;
 
-      // Evade calculation
+      // Evade calculation (with optional realtime market storm bonus)
+      const evadeBonus = marketCondition?.evadeBonus ?? 0;
       const baseEvade = Math.min(
-        0.2,
+        0.28,
         Math.max(
           0.02,
-          0.04 + (defender.derived.spd - attacker.derived.spd) * 0.0015,
+          0.04 +
+            (defender.derived.spd - attacker.derived.spd) * 0.0015 +
+            evadeBonus,
         ),
       );
       const effectiveEvade = isSkill ? baseEvade * 0.5 : baseEvade;
@@ -536,6 +553,7 @@ export function simulateBattle(
     finalHpPct,
     events,
     highlights,
+    ...(marketCondition ? { marketCondition } : {}),
   };
 }
 

@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { formatAmount, formatValue } from '@/lib/format';
 import type { TokenPortfolio } from '@/lib/portfolio';
-import type { TokenHolding } from '@/lib/tokens';
+import { WRAPPED_SOL_MINT, type TokenHolding } from '@/lib/tokens';
 import type { Locale } from '@/lib/i18n/types';
 import { getMessages } from '@/lib/i18n/messages';
 
@@ -66,12 +66,27 @@ function Row({
           <Change pct={h.change4hPct} />
         </p>
       </div>
-      <Link
-        href={`/companion?mint=${encodeURIComponent(h.mint)}`}
-        className="shrink-0 border border-line bg-bg/70 px-2 py-1 text-[11px] text-accent hover:border-accent"
-      >
-        {checkLabel}
-      </Link>
+      <div className="flex shrink-0 items-center gap-1.5">
+        <a
+          href={`https://www.geckoterminal.com/solana/tokens/${encodeURIComponent(
+            h.mint === 'native' ? WRAPPED_SOL_MINT : h.mint,
+          )}?utm_source=solavatar&utm_medium=referral`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="border border-line-dim bg-bg/70 px-2 py-1 text-[10px] text-muted hover:border-ink hover:text-ink"
+          title="Open on GeckoTerminal"
+        >
+          GT ↗
+        </a>
+        <Link
+          href={`/companion?mint=${encodeURIComponent(
+            h.mint === 'native' ? WRAPPED_SOL_MINT : h.mint,
+          )}`}
+          className="border border-line bg-bg/70 px-2 py-1 text-[11px] text-accent hover:border-accent"
+        >
+          {checkLabel}
+        </Link>
+      </div>
     </div>
   );
 }
@@ -84,16 +99,23 @@ export function TokenList({
   locale?: Locale;
 }) {
   const t = getMessages(locale).tokens;
-  const { holdings, usdJpy, error } = portfolio;
+  const { holdings, usdJpy, error, livePriceUpdated } = portfolio;
   const effectiveUsdJpy = locale === 'en' ? null : usdJpy;
   const totalUsd = holdings.reduce((s, h) => s + (h.valueUsd ?? 0), 0);
 
   return (
     <section className="pixel-frame p-6">
-      <div className="flex items-baseline justify-between mb-2">
-        <h2 className="text-sm text-muted tracking-[0.25em]">
-          {t.title}
-        </h2>
+      <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2">
+        <div className="flex items-center gap-2">
+          <h2 className="text-sm text-muted tracking-[0.25em]">
+            {t.title}
+          </h2>
+          {livePriceUpdated && (
+            <span className="border border-accent bg-bg px-1.5 py-0.5 text-[10px] font-arcade text-accent">
+              LIVE 24H
+            </span>
+          )}
+        </div>
         {holdings.length > 0 && (
           <p className="text-accent text-sm">
             {t.totalLabel} {formatValue(totalUsd, effectiveUsdJpy)}
@@ -101,8 +123,12 @@ export function TokenList({
         )}
       </div>
       <p className="text-xs text-muted mb-3">
-        {t.deltaNote}
-        {effectiveUsdJpy !== null && `${t.ratePrefix}${effectiveUsdJpy.toFixed(1)}`}
+        {livePriceUpdated
+          ? locale === 'en'
+            ? 'Live prices & 24h change synced via CoinGecko / GeckoTerminal'
+            : '現在価格と24時間変動率を CoinGecko / GeckoTerminal からリアルタイム取得中'
+          : t.deltaNote}
+        {effectiveUsdJpy !== null && ` (${t.ratePrefix}${effectiveUsdJpy.toFixed(1)})`}
       </p>
 
       {error && <p className="text-danger text-xs">{error}</p>}
