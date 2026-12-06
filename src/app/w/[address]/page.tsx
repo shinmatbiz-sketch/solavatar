@@ -246,6 +246,11 @@ export default async function WalletPage({ params }: Props) {
               >
                 Powered by CoinGecko API
               </a>
+              <span className="ml-2 text-muted/90">
+                {locale === 'en'
+                  ? '— Arena buffs are computed by Solavatar (not official CoinGecko fields).'
+                  : '— ※相場バフは Solavatar 独自のゲーム補正であり、CoinGecko 公式の評価値ではありません。'}
+              </span>
             </p>
           </BitCard>
 

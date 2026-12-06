@@ -714,26 +714,29 @@ export function CompanionClient({
         </>
       )}
 
-      {/* Attribution Footer */}
-      <footer className="border-t-2 border-line-dim pt-4 text-center text-xs text-muted">
-        {t.attributionPrefix}{' '}
-        <a
-          href="https://www.geckoterminal.com?utm_source=solavatar&utm_medium=referral"
-          target="_blank"
-          rel="noreferrer"
-          className="text-accent underline hover:opacity-80"
-        >
-          GeckoTerminal
-        </a>{' '}
-        &amp;{' '}
-        <a
-          href="https://www.coingecko.com/en/api?utm_source=solavatar&utm_medium=referral"
-          target="_blank"
-          rel="noreferrer"
-          className="text-accent underline hover:opacity-80"
-        >
-          Powered by CoinGecko API
-        </a>
+      {/* Attribution & Disclaimer Footer */}
+      <footer className="space-y-1.5 border-t-2 border-line-dim pt-4 text-center text-xs text-muted">
+        <p className="text-[11px] leading-relaxed text-muted">{t.scoreDisclaimer}</p>
+        <p>
+          {t.attributionPrefix}{' '}
+          <a
+            href="https://www.geckoterminal.com?utm_source=solavatar&utm_medium=referral"
+            target="_blank"
+            rel="noreferrer"
+            className="text-accent underline hover:opacity-80"
+          >
+            GeckoTerminal
+          </a>{' '}
+          &amp;{' '}
+          <a
+            href="https://www.coingecko.com/en/api?utm_source=solavatar&utm_medium=referral"
+            target="_blank"
+            rel="noreferrer"
+            className="text-accent underline hover:opacity-80"
+          >
+            Powered by CoinGecko API
+          </a>
+        </p>
       </footer>
     </div>
   );

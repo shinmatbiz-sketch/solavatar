@@ -197,6 +197,31 @@ export function ArenaBattleClient({ payload }: ArenaBattleClientProps) {
               <BitBadge tone="primary">{marketCopy.sourceLabel}</BitBadge>
             </div>
           </div>
+          <p className="mt-2 border-t border-line-dim/40 pt-1.5 text-[10px] text-muted">
+            Data by{' '}
+            <a
+              href="https://www.geckoterminal.com/?utm_source=solavatar&utm_medium=referral"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-accent underline hover:opacity-80"
+            >
+              GeckoTerminal
+            </a>{' '}
+            &amp;{' '}
+            <a
+              href="https://www.coingecko.com/en/api?utm_source=solavatar&utm_medium=referral"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-accent underline hover:opacity-80"
+            >
+              Powered by CoinGecko API
+            </a>
+            <span className="ml-2">
+              {locale === 'en'
+                ? '— Arena buffs are computed by Solavatar (not official CoinGecko fields).'
+                : '— ※相場バフは Solavatar 独自のゲーム補正であり、CoinGecko 公式の評価値ではありません。'}
+            </span>
+          </p>
         </BitCard>
       )}
 

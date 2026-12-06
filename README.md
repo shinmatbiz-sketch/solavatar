@@ -1,27 +1,33 @@
-# Solavatar 🐣 — ウォレットで育つ＆戦うピクセルアバター
+# Solavatar 🐣 — Solana On-Chain Pixel Avatar, Token Safety Companion & 8-bit Detective Quiz
 
 [日本語 (Japanese)](#日本語) | [English](#english)
+
+> **Version**: `v1.0.1` · **Track**: [Long Tail: Consumer Apps with CoinGecko Data](https://superteam.fun/earn/listing/long-tail-consumer-apps-with-coingecko-data)  
+> **UI**: `8bitcn-ui × NES.css` Hybrid 8-bit Retro UI (`FC` Famicom Dark / `GB` Game Boy Green LCD) · **3D-Default Voxel Avatars** (with 2D Pixel Toggle)
 
 ---
 
 ## 日本語
 
-Solanaアドレスを入力すると、オンチェーン活動（トランザクション数、DeFi操作、NFT売買、ステーキングなど）から決定論的にピクセルアバターが生成・育成され、3D空間で閲覧・対戦できるWebアプリケーション。明るい「Daylight Cyber-Pop Arcade」の3D/2D演出とBento Gridレイアウトを備えています。
+Solavatar は、Solana ウォレットのオンチェーン活動から決定論的にピクセル／3D ボクセルアバターを生成・育成・対戦できるだけでなく、初心者でも安全にトークンを見極められる **6項目トークン安全診断＋60秒あやしいコイン見分けクイズ（`/companion`）** を統合した 8-bit レトロゲーム風 Web アプリケーションです。
 
-### 主な機能
+### 主な機能（Ver1.0.1）
 
-- **ステータスシート（2D / 3D表示切替対応） (`/w/[address]`)**:
-  - トランザクション履歴からレベル・5つのステータス・進化段階（7段階）・レア度（★リミットブレイク）を診断。
-  - **2D / 3D表示切替**: 2Dキャンディポップ描画（まばたき＆星パーティクル）と、Three.jsによる3Dボクセルビューア（ドラッグ360°回転・クリックジャンプ＆スパークル・Stage 6黄金翼＆ヘイロー）を1クリックで切り替え可能。128×128アバターPNGおよび64×64スキンPNGをダウンロードできます。
+- **8bit レトロゲーム統一 UI（`8bitcn-ui × NES.css` ハイブリッド ＆ `FC | GB` テーマ切替）**:
+  - ピクセル角欠けカード・20セグメント体力ゲージ・RPG 風ダイアログ・ドット調テーブルを組み合わせ、ヘッダーの `FC | GB` ボタンでファミコン風ダーク（`#111318`）とゲームボーイ風グリーン液晶（`#0f380f`）を 1 クリックで切り替え可能（`JPN | ENG` 完全バイリンガル対応）。
+- **全画面デフォルト 3D ボクセルアバター（手動 2D 切替＆自動フォールバック対応）**:
+  - `/`、`/w/[address]`、`/avatar`、`/companion`、`/playground`、`/playground/[p1]/[p2]` すべてで Three.js による 3D ボクセルアバターを初期表示し、1 クリックで 2D ドット絵モードへ手動切替可能（WebGL 非対応環境では自動で 2D 表示へフォールバック）。
+- **トークン安全チェック ＆ 60秒あやしいコイン見分けクイズ (`/companion`)**:
+  - **タブ 1 — 安全チェック（6項目）**:
+    - コイン名・シンボル（例: `SOL`, `JUP`, `BONK`）、Mint アドレス、GeckoTerminal / Solscan URL のどれを貼っても自動解決し、中学生でもわかるやさしい言葉と信号機（🟢 / 🟡 / 🔴）で 6 項目（あずけられたお金 TVL・生まれてからの日数・売買バランス・Mint/Freeze 権限・安心スコア＆持ち主集中度・直近4時間の急落＆大口売り）を診断。
+    - 今日の相場ムードバナー、24時間スパークライン、USD / JPY / EUR かんたん計算機（値段への影響警告付き）を搭載。
+  - **タブ 2 — 60秒見分けクイズ（Rug Detective 統合）**:
+    - CoinGecko `megafilter` から出題される日替わり 3 問＋任意プール調査モード。
+    - 全幅 8-bit ステータステーブル（お店・経過時間・あずけられたお金・1日の取引額・4時間最大値下がり）＋ 3 つの証拠タブ（5分足チャート・売買の流れ・安全＆持ち主メーター）を見て 60 秒以内に 4 択で判定。黒塗り解除ネタバレ、友だち対戦 URL、**Solana Actions / Blinks**（`/api/actions/case/[pool]`）に対応。
+- **ステータスシート (`/w/[address]`)**:
+  - ウォレットのオンチェーン履歴から Lv・5 ステータス・7 進化段階・★レア度を算出し、**CoinGecko / GeckoTerminal のリアルタイム相場バフバナー**と保有トークン一覧（`LIVE 24H` 価格＆騰落率、`GT ↗` チャートリンク、`診断` 直結ボタン）、Devnet Metaplex Core NFT ミント／更新を提供。
 - **プレイグラウンド：3D VS アリーナ (`/playground`, `/playground/[p1]/[p2]`)**:
-  - 2つのSolanaアドレス（またはデモキャラ）を選び、既存ステータスに基づく**完全決定論的ターン制オートバトル**をThree.js 3Dアリーナで観戦。
-  - **6属性別 3D必殺演出＋カットインバナー**: Cyber / Void / Inferno / Solana / Glitch / Angel（古代神話）ごとの3Dプロシージャル演出を搭載。
-  - **Web Audio 8-bit SE（デフォルトOFF）**: 外部音声ファイルなしの純TypeScript合成チップチューンSE（HUDの `SE: OFF / ON` ボタンで有効化）。
-  - **リザルト・共有**: 5ステータス直接比較表、ハイライト、全ターンログ、同一結果を再現できる対戦URLコピー・動的OGP画像・Xシェアに対応。
-- **オリジナル64×64カタログ＋決定論的2〜3種スキン合成 (`data/skins/v1/`, `GET /api/skin/[address]`)**:
-  - 100%自社オリジナルの12種スタータースキンから、**Rendezvous Hashing（HRW）** により2〜3種のパーツ（頭／胴・腕／脚）を決定論的に選択・肌色統一・パレット調和して合成。`/api/skin/[address]?stage=<0..6>` から64×64 PNGとしても配信。
-- **もちもの（トークン残高）**: Helius DAS API + Birdeye / GeckoTerminal + Frankfurter API（USD/JPY）により保有トークンを評価額順に一覧表示。
-- **NFTミント / 更新（Devnet対応）**: Phantomウォレット接続によりMetaplex Core NFTとしてミント、成長後に最新ステータスへオンチェーン更新可能（サーバーは秘密鍵を保持しません）。
+  - 決定論的ターン制 3D オートバトルに、リアルタイム CoinGecko / GeckoTerminal 相場から決まる **市場天候フィールド効果**（☀️ 強気相場: こうげき+10%/クリティカル+6%、⛈️ 嵐相場: ぼうぎょ+12%/かいひ+5%、🌤️ 凪相場: バランス）を適用。6 属性 3D 必殺演出・8-bit SE・動的 OGP カード共有に対応。
 
 ### ステータス対応表
 
@@ -34,16 +40,13 @@ Solanaアドレスを入力すると、オンチェーン活動（トランザ�
 | ウォレット年齢 | ちえ（WIS） |
 | 触れたプログラムの多様性 | こうきしん（CUR） |
 
-- **進化ステージ（7段階）**: **初心者 → 専門家 → 師範 → 超越者 → 伝説 → 神話 → 古代神話**（Stage 0〜6 / 閾値 5, 50, 110, 135, 160, 185）。Stage 1で頭オーバーレイ、Stage 2で袖・ズボン、Stage 4でジャケット、Stage 5で頭装備、Stage 6で白金パレット＋黄金の翼とヘイローが解禁されます。
-- **レア度（★）**: 5ステータスが100ポイントごとに★を1つ獲得し、合計★数で **コモン(0) / レア(1) / エピック(2〜3) / レジェンド(4+)** が決まります。
-
 ### 3ステップで起動（Run it in 3 steps）
 
 ```bash
 # 1. 依存関係をインストール
 npm install
 
-# 2. 環境変数ファイルを作成（APIキー未設定でもデモモードで全画面動作します）
+# 2. 環境変数ファイルを作成（デモデータおよび公開フォールバックはキーなしでも動作します）
 cp .env.example .env.local
 
 # 3. 開発サーバーを起動
@@ -51,83 +54,52 @@ npm run dev
 ```
 
 起動後、ブラウザで以下にアクセスしてください：
-- 3D VS アリーナ: `http://localhost:3000/playground`（おすすめカードで即対戦）
-- ステータスシート（デモ）: `http://localhost:3000/w/demo:newbie` / `/w/demo:degen` / `/w/demo:og` / `/w/demo:ancient`
-- 合成スキンPNG API: `http://localhost:3000/api/skin/demo:degen?stage=4`
+- トップページ（デモ 3D アバター一覧）: `http://localhost:3000/`
+- 安全チェック＆60秒探偵クイズ: `http://localhost:3000/companion`
+- ステータスシート（デモ）: `http://localhost:3000/w/demo:degen`（`demo:newbie`, `demo:og`, `demo:ancient` も利用可）
+- プレイグラウンド（3D VS アリーナ）: `http://localhost:3000/playground`
+- アバターメーカー: `http://localhost:3000/avatar`
 
 ### 環境変数
 
 | 変数名 | 必須/任意 | 説明 |
 |---|---|---|
-| `HELIUS_API_KEY` | 必須（実アドレス診断時） | Helius APIキー (https://dev.helius.xyz/ で無料取得) |
-| `BIRDEYE_API_KEY` | 任意 | Birdeye APIキー。設定すると4h変動を一括で取得可能。 |
-| `NEXT_PUBLIC_APP_URL` | 任意 | アプリの公開URL（例: `https://solavatar.vercel.app`）。NFT画像URI等に利用。 |
-| `NEXT_PUBLIC_SOLANA_RPC_URL` | 任意 | クライアント側から利用するRPC（既定: devnet公共RPC）。 |
-| `NEXT_PUBLIC_SOLANA_CLUSTER` | 任意 | Explorerリンク等で使用するSolanaクラスター名（既定: devnet）。 |
-
-### プロジェクト構造
-
-```
-data/skins/v1/            # 100%オリジナル64×64スタータースキンPNG (12種) & manifest.json
-scripts/                  # スキン生成・Ingestスクリプト (skins:seed / skins:ingest)
-src/
-├── app/
-│   ├── api/
-│   │   ├── battle/       # GET /api/battle?p1=...&p2=... (決定論バトルJSON API)
-│   │   ├── nft/          # NFTメタデータ・画像生成
-│   │   ├── skin/         # GET /api/skin/[address] (合成64×64 PNG配信API)
-│   │   └── wallet/       # ウォレットレポートAPI
-│   ├── playground/       # 3D VS アリーナロビー & /playground/[p1]/[p2] 対戦・OGP
-│   └── w/[address]/      # ステータスシート (Server Component)
-├── components/
-│   ├── arena/            # Three.js 3Dバトル・属性必殺VFX・8-bit SE・比較UI
-│   ├── wallet/           # Phantomウォレット接続プロバイダ
-│   ├── AvatarDisplay.tsx # 2D/3D切替・レシピ表示・PNGダウンロード
-│   └── AvatarViewer3D.tsx# ステータスシート用Three.js単体3Dビューア
-└── lib/
-    ├── battle.ts         # 決定論バトルエンジン (純関数)
-    ├── battleServer.ts   # バトルペイロード取得オーケストレータ
-    ├── nft/              # Metaplex Core NFT ミント・更新・探索
-    └── skin/             # PNGコーデック・カタログ・HRW 2〜3種合成エンジン
-```
+| `COINGECKO_API_KEY` | 推奨（Analyst/Pro・Demo） | サーバー側専用の CoinGecko API キー（未設定時は GeckoTerminal 公開 API へフォールバック） |
+| `COINGECKO_API_TIER` | 任意 | `pro` / `demo` / `public`（既定: キー設定時は `pro`） |
+| `SOLANA_MAINNET_RPC_URL` | 任意 | トークンの Mint / Freeze 権限確認に使う Mainnet RPC（既定: `https://api.mainnet-beta.solana.com`） |
+| `SOLANA_ACTIONS_RPC_URL` | 任意 | Solana Actions / Blinks の SPL Memo 判定記録用 Devnet RPC（既定: `https://api.devnet.solana.com`） |
+| `HELIUS_API_KEY` | 必須（実アドレスのステータス診断時） | Helius API キー（https://dev.helius.xyz/ で無料取得） |
+| `BIRDEYE_API_KEY` | 任意 | 4h 変動取得の補助用（CoinGecko 一括価格が優先されます） |
+| `NEXT_PUBLIC_APP_URL` | 任意 | 公開オリジン URL（NFT メタデータ / OGP 用） |
+| `NEXT_PUBLIC_SOLANA_RPC_URL` | 任意 | クライアント側 NFT ミント用 RPC（既定: Devnet 公共 RPC） |
+| `NEXT_PUBLIC_SOLANA_CLUSTER` | 任意 | Explorer リンク用クラスター名（既定: `devnet`） |
 
 ### 開発・検証・デプロイ
 
 ```bash
-# スキンカタログの再インデックス（data/skins/v1/*.png 追加・変更時）
 npm run skins:ingest
-
-# ユニットテスト（Vitest）
-npx vitest run
-
-# TypeScript 型チェック・ESLint・本番ビルド
+npm run lint
 npx tsc --noEmit
-npx eslint src
+npm test
 npm run build
-
-# 1コマンドデプロイ（Vercel CLIログイン済み環境）
-npx vercel --prod
 ```
 
 ---
 
 ## English
 
-Solavatar is a Web application that deterministically generates, evolves, renders in 2D/3D, and battles pixel avatars derived from any Solana wallet's on-chain activity (transactions, DeFi swaps, NFT trades, staking, wallet age, and program diversity).
+Solavatar is a retro 8-bit Web application built on Solana that turns any wallet's on-chain history into deterministic pixel & **3D-default voxel avatars**, paired with a beginner-friendly **6-Check Token Safety Companion, 60-Second Rug Detective Quiz (`/companion`), and live market-weather 3D Arena battles (`/playground`)**.
 
-### What it Does
+### Key Highlights (Ver1.0.1)
 
-- **Status Sheet with 2D / 3D Switcher (`/w/[address]`)**:
-  - Analyzes on-chain metrics into Level, 5 core attributes, 7 evolution stages, and ★ rarity tiers.
-  - Toggle between a candy-pop 2D canvas (blink & star particles) and an interactive Three.js 3D voxel viewer (360° drag rotation, click-to-jump sparkles, Stage 6 golden wings & halo), and export `128x128` Avatar PNG or `64x64` Voxel Skin PNG.
-- **Playground: 3D VS Arena (`/playground`, `/playground/[p1]/[p2]`)**:
-  - Pick any two Solana addresses or demo profiles to watch a **fully deterministic turn-based auto-battle** inside a Three.js 3D arena.
-  - **6 Elemental 3D Special VFX + Cut-in Banner**: Unique procedural 3D animations for Cyber, Void, Inferno, Solana, Glitch, and Angel.
-  - **Web Audio 8-bit SE (Default OFF)**: Zero-asset procedural chiptune sound effects toggled from the HUD (`SE: OFF / ON`).
-  - **Results & Sharing**: Side-by-side 5-stat comparison, highlights, collapsible full turn log, deterministic shareable replay URLs, dynamic battle OGP cards, and X (Twitter) sharing.
-- **Original 64×64 Skin Catalog & 2/3-Part Synthesizer (`data/skins/v1/`, `GET /api/skin/[address]`)**:
-  - Uses **Rendezvous Hashing (HRW)** to deterministically pick and harmonize 2–3 parts from 12 original 64×64 skins with skin-tone matching, palette harmonization, and stage-based overlay unlocks.
-- **Token Holdings & Metaplex Core NFT Mint/Update (Devnet)**: View JPY-denominated holdings and mint/update your evolving avatar via Phantom without server-held private keys.
+- **Hybrid `8bitcn-ui × NES.css` Retro UI & Dual `FC | GB` Themes**: Sharp pixel-notched frames, 20-segment health/progress gauges, RPG dialogue boxes, bordered 8-bit status tables, and instant switching between **Famicom Dark (`FC`)** and **Game Boy Green LCD (`GB`)** plus full **ENG / JPN** localization.
+- **3D-Default Voxel Avatars Everywhere (with Manual 2D Toggle)**: `/`, `/w/[address]`, `/avatar`, `/companion`, `/playground`, and `/playground/[p1]/[p2]` launch in interactive Three.js 3D voxel mode by default, with one-click manual 2D pixel switching and automatic WebGL fallback.
+- **Consumer Token Check & 60s Rug Detective (`/companion`)**:
+  - Accepts mint addresses, symbols/names (`SOL`, `JUP`, `BONK`, etc.), or GeckoTerminal/Solscan URLs.
+  - Translates live on-chain DEX & Solana RPC metrics into a 6-step traffic-light report, 24h sparkline, USD/JPY/EUR impact calculator, and a timed 60-second fraud-spotting game with 8-bit telemetry tables, Solana Actions / Blinks, and redacted reveals.
+- **Realtime Market-Linked Status Sheet & 3D VS Arena**:
+  - `/w/[address]` enriches wallet holdings with live 24h CoinGecko/GeckoTerminal prices (`LIVE 24H` + `GT ↗` links) and displays the live Solana market buff.
+  - `/playground` applies live market weather (`Sunny`, `Calm`, `Stormy`) directly to deterministic battle stats and arena HUDs.
 
 ### Run it in 3 Steps
 
@@ -135,35 +107,36 @@ Solavatar is a Web application that deterministically generates, evolves, render
 # 1. Install dependencies
 npm install
 
-# 2. Create environment file (works out of the box in demo mode without API keys)
+# 2. Create environment file (demo profiles & public fallback work out of the box)
 cp .env.example .env.local
 
 # 3. Start the dev server
 npm run dev
 ```
 
-Open `http://localhost:3000/playground` or `http://localhost:3000/w/demo:degen` (`demo:newbie`, `demo:degen`, `demo:og`, `demo:ancient` all work without API keys).
+Open `http://localhost:3000/`, `http://localhost:3000/companion`, `http://localhost:3000/w/demo:degen`, `http://localhost:3000/playground`, or `http://localhost:3000/avatar`.
 
 ### Environment Variables
 
 | Variable | Required/Optional | Description |
 |---|---|---|
-| `COINGECKO_API_KEY` | Optional (Pro/Demo) | Server-side CoinGecko Analyst/Pro or Demo API key (falls back to GeckoTerminal public API if omitted) |
+| `COINGECKO_API_KEY` | Recommended (Analyst/Pro or Demo) | Server-side CoinGecko Analyst/Pro or Demo API key (falls back to GeckoTerminal public API if omitted) |
 | `COINGECKO_API_TIER` | Optional | `pro`, `demo`, or `public` (default: `pro` when key is set) |
 | `SOLANA_MAINNET_RPC_URL` | Optional | Solana Mainnet RPC URL used for Mint/Freeze authority checks (default: `https://api.mainnet-beta.solana.com`) |
-| `HELIUS_API_KEY` | Required (live addresses) | Free key from https://dev.helius.xyz/ |
-| `BIRDEYE_API_KEY` | Optional | Batch-fetches 4h token price changes |
+| `SOLANA_ACTIONS_RPC_URL` | Optional | Solana Devnet RPC URL for Actions / Blinks SPL Memo verdict proofs (default: `https://api.devnet.solana.com`) |
+| `HELIUS_API_KEY` | Required (live wallet profiling) | Free key from https://dev.helius.xyz/ |
+| `BIRDEYE_API_KEY` | Optional | Secondary 4h change fallback when CoinGecko batch prices are unavailable |
 | `NEXT_PUBLIC_APP_URL` | Optional | Public origin URL for NFT metadata/image URIs |
 | `NEXT_PUBLIC_SOLANA_RPC_URL` | Optional | Client-side RPC URL (default: devnet public RPC) |
 | `NEXT_PUBLIC_SOLANA_CLUSTER` | Optional | Cluster name for explorer links (default: `devnet`) |
 
-### Development, Checks & One-Command Deploy
+### Development, Checks & Deploy
 
 ```bash
 npm run skins:ingest
-npx vitest run
+npm run lint
 npx tsc --noEmit
-npx eslint src
+npm test
 npm run build
 
 # Deploy to production on Vercel
@@ -174,57 +147,70 @@ npx vercel --prod
 
 ## What Was Built from 1 Dec Onwards (CoinGecko Long Tail Hackathon — Consumer Apps)
 
-While Solavatar's core avatar generator, 3D VS arena, and skin synthesizer were built prior to Dec 1, the following **clearly separate consumer-facing features** were designed and built from **Dec 1 onwards** specifically for newcomers to crypto:
+While Solavatar's core deterministic avatar generator, skin synthesizer (`data/skins/v1/`), and base wallet reporting existed prior to Dec 1, the following **clearly separate consumer-facing features and integrations** were built from **Dec 1 onwards**:
 
-1. **Solavatar Token Check & Market Companion (`/companion`)**:
-   - Plain-English pre-swap token safety companion built so anyone new to crypto can check a Solana token without jargon or complex trading charts.
-   - **Today's Solana Market Mood**: Pixel-art companion mood banner (`Sunny` / `Calm` / `Stormy`) with instant `USD / JPY / EUR` currency switching.
-   - **1-Tap Token Check & Live Trending**: Search any Solana token mint, tap popular presets (`SOL`, `JUP`, `BONK`, `RAY`, `WIF`, `USDC`), or pick from live CoinGecko Solana trending pools.
-   - **3-Color Traffic Signal & 4 Everyday Checks**: Translates on-chain liquidity (`TVL`), pool age (`pool_created_at`), 24h buyer/seller balance, and Solana Mainnet `Mint` / `Freeze` authorities into `Green` / `Yellow` / `Red` plain-English cards.
-   - **24-Hour Sparkline & Beginner "How much do I get?" Calculator**: Converts `USD` / `JPY` / `EUR` spend into estimated token quantity plus pool-impact warning.
-2. **Wallet Holdings → Instant Safety Check Integration (`TokenList.tsx`)**:
-   - Added one-click `Check` (`診断`) links from every token row in a user's wallet status sheet (`/w/[address]`) directly into `/companion?mint=...`, plus CoinGecko Pro/Demo Onchain routing in `src/lib/prices.ts`.
-3. **Full Bilingual Localization (ENG / JPN)**:
-   - Added complete English/Japanese switching across the Status Sheet, 3D VS Arena, Navigation, and `/companion` (`src/lib/i18n/messages.ts`, `src/lib/i18n/companionMessages.ts`).
+1. **Solavatar Token Check & Market Companion (`/companion` — Tab 1)**:
+   - Flexible input resolver (`resolveSolanaMintInput`) supporting mint addresses, token symbols/names, and GeckoTerminal/Solscan URLs.
+   - Plain-language **6-step safety report** covering Pool TVL, Pool Age, 24h Buy/Sell flow, Solana Mainnet Mint/Freeze authority audit, Safety Score & Top Holder concentration (`top_holders`), and recent 4h drawdown / anomalous sell checks (`trades`).
+   - Today's Solana Market Mood companion dialogue (with live 3D/2D voxel avatar), 24h hourly sparkline, and `USD / JPY / EUR` "How much do I get?" pool-impact calculator.
+2. **60-Second Rug Detective Quiz & Solana Blinks (`/companion` — Tab 2, `/api/companion/cases/*`, `/api/actions/case/[pool]`)**:
+   - Daily 3-case challenge curated via CoinGecko `megafilter` + custom pool investigation mode.
+   - 60-second countdown timer (`BitHealthBar`), full-width 8-bit telemetry status table (`nes-table`), 3 interactive clue tabs (5m OHLCV chart, trade flow table, safety & top-holder concentration meters), 4 verdict options, redacted reveal card, friend challenge links, and Solana Actions / Blinks (`public/actions.json`).
+3. **Realtime Market Integration Across Status Sheet & Playground (`/w/[address]`, `/playground`, `/playground/[p1]/[p2]`)**:
+   - Single-call batch token pricing (`getSimpleTokenPrices`) on Status Sheet holdings (`LIVE 24H` badges + `GT ↗` + 1-click `Check` links).
+   - Live CoinGecko / GeckoTerminal **Arena Market Weather** (`deriveMarketCondition`) modifying battle ATK/DEF/CRIT/EVADE modifiers and rendered in Arena Select & Battle HUDs.
+4. **`8bitcn-ui × NES.css` Hybrid UI, `FC | GB` Theme Switcher & 3D-Default Avatars**:
+   - Custom pixel-notched 8-bit primitives (`src/components/ui/8bit/`), `FC` Famicom Dark / `GB` Game Boy LCD switcher (`src/components/theme/`), complete `ENG / JPN` localization, and WebGL leak-free 3D-default avatars with manual 2D switching across all pages.
 
 ---
 
 ## How Coingecko API is used
 
-All CoinGecko requests execute **strictly server-side** inside Next.js Route Handlers (`src/app/api/companion/*`) and `src/lib/coingecko.ts` with in-memory TTL caching (`60s–300s`):
+All CoinGecko API requests execute **strictly server-side** inside Next.js Route Handlers (`src/app/api/companion/*`, `src/app/api/actions/*`, `src/lib/coingecko.ts`, `src/lib/detective/coingeckoForensics.ts`) with in-memory TTL caching (`60s–300s`) and zero client-side key exposure:
 
-- `GET /simple/price?ids=solana&vs_currencies=usd,jpy,eur&include_24hr_change=true` — Drives the Solana market mood banner and local currency (`USD / JPY / EUR`) conversion.
-- `GET /onchain/networks/solana/trending_pools?include=base_token,quote_token,dex` — Surfaces live trending Solana tokens for 1-tap inspection.
-- `GET /onchain/networks/solana/tokens/{mint}` & `GET /onchain/networks/solana/tokens/{mint}/pools?include=base_token,quote_token,dex` — Retrieves token price, 24h volume, pool TVL (`reserve_in_usd`), pool age (`pool_created_at`), and 24h buy/sell transaction counts.
-- `GET /onchain/networks/solana/pools/{pool}/ohlcv/hour?aggregate=1&limit=24` — Powers both the 24h price trend sparkline in `/companion` and the 4h price change badges in wallet holdings (`src/lib/prices.ts`).
+| Endpoint | Plan | Usage in Solavatar |
+|---|---|---|
+| `GET /simple/price` | All | Live `SOL` USD/JPY/EUR price & 24h change for Market Mood, Status Sheet & Arena Weather; FX rates (`usd-coin`) |
+| `GET /onchain/networks/solana/trending_pools` | All | Live trending Solana tokens for 1-tap safety checks & Status Sheet highlights |
+| `GET /onchain/simple/networks/solana/token_price/{addresses}` | All | Single-request batch live USD price, 24h change & 24h volume for wallet Token Holdings |
+| `GET /onchain/networks/solana/tokens/{mint}` | All | Token metadata, price, FDV, and 24h volume in Token Check |
+| `GET /onchain/networks/solana/tokens/{mint}/info` | All | Token logo, GT Score, Mint/Freeze authority metadata & metadata signals |
+| `GET /onchain/networks/solana/tokens/{mint}/pools` | All | Top DEX pool discovery, pool age (`pool_created_at`), TVL (`reserve_in_usd`), and 24h tx counts |
+| `GET /onchain/networks/solana/pools/{pool}` | All | Pool lookup & base-token mint extraction for quiz cases and URL input |
+| `GET /onchain/networks/solana/pools/{pool}/ohlcv/{timeframe}` | All | 1h candles (24h Token Check sparkline) & 5m candles (60s Detective Quiz evidence chart & 4h drawdown) |
+| `GET /onchain/search/pools` | All | Symbol / token name resolution into Solana mint addresses (`query=...&network=solana`) |
+| `GET /onchain/pools/megafilter` | Analyst+ | Automated daily 3-tier puzzle pool curation (`ROOKIE` / `DETECTIVE` / `VETERAN`) for the 60s quiz |
+| `GET /onchain/networks/solana/tokens/{mint}/top_holders` | Analyst+ | Top holder concentration (`topNonPoolHolderPct`, `top5NonPoolPct`) for Token Check & Clue 3 |
+| `GET /onchain/networks/solana/pools/{pool}/trades` | Paid | Recent pool trade size, buy/sell imbalance & anomalous swap detection for Token Check & Clue 2 |
 
 ---
 
 ## How Solana is used
 
-- **Solana Mainnet JSON-RPC Authority Audit (`src/lib/coingecko.ts`)**: Queries `getAccountInfo` (`encoding: "jsonParsed"`) directly on Solana Mainnet to verify whether `mintAuthority` or `freezeAuthority` remains active (distinguishing regulated stablecoins like USDC/USDT from unrevoked tokens).
-- **Solana On-Chain Wallet Profiling & Helius DAS**: Analyzes wallet transactions, DeFi swaps, NFT trades, staking, and token holdings to deterministically evolve each user's 2D/3D avatar and battle stats.
-- **Phantom Wallet & Metaplex Core NFTs**: Supports one-click Phantom connection and minting/updating evolving avatars as Metaplex Core NFTs on Solana Devnet without server-held private keys.
+- **Solana Mainnet JSON-RPC Authority Audit (`src/lib/coingecko.ts`, `src/lib/detective/coingeckoForensics.ts`)**: Queries `getAccountInfo` (`encoding: "jsonParsed"`) and `getTokenLargestAccounts` directly on Solana Mainnet to verify whether `mintAuthority` / `freezeAuthority` remain active (with known stablecoin awareness) and cross-check holder concentration.
+- **Solana Wallet Profiling & Token Holdings (`src/lib/report.ts`, `src/lib/portfolio.ts`, `src/lib/helius.ts`)**: Analyzes Solana Mainnet / Devnet transaction history and token holdings via Helius DAS + CoinGecko batch pricing to deterministically evolve each user's 3D/2D avatar and battle stats.
+- **Phantom Wallet, Metaplex Core NFTs & Solana Actions / Blinks (`src/components/wallet/`, `src/lib/nft/`, `src/app/api/actions/case/[pool]/`)**: One-click Phantom wallet connection, Devnet Metaplex Core NFT minting/updating without server-held keys, and shareable Solana Actions / Blinks (`public/actions.json`) that build an on-chain SPL Memo verdict transaction.
 
 ---
 
 ## Screenshots
 
-### 1. Solavatar Token Check — Plain-English Safety Signal & 24h Sparkline (`/companion`)
-![Solavatar Token Check Safe Signal](docs/screenshots/01-companion-safe.png)
+### 1. Token Safety Check & Market Companion (`/companion`)
+![Solavatar Token Safety Check](docs/screenshots/01-companion-safe.png)
 
-### 2. Local Currency Calculator (`JPY / USD / EUR`) & Trending Tokens (`/companion`)
-![Solavatar Companion Currency Calculator](docs/screenshots/02-companion-currency.png)
+### 2. 60-Second Rug Detective Quiz & 8-bit Status Table (`/companion?tab=quiz`)
+![Solavatar 60s Rug Detective Quiz](docs/screenshots/02-companion-quiz.png)
 
-### 3. Wallet Status Sheet (2D/3D Avatar + Holdings with 1-Click Token Check)
-![Solavatar Status Sheet and Token Holdings](docs/screenshots/03-status-sheet.png)
+### 3. Wallet Status Sheet — 3D Default Avatar & Live Market Buff (`/w/demo:degen`)
+![Solavatar Status Sheet and Live Market Buff](docs/screenshots/03-status-sheet.png)
 
-### 4. Playground: 3D VS Arena
+### 4. Playground: 3D VS Arena with Live Market Weather (`/playground/demo:degen/demo:og`)
 ![Solavatar 3D VS Arena](docs/screenshots/04-arena-3d.png)
 
 ---
 
-## Data Attribution
+## Data Attribution & Disclaimer
 
-- On-chain Solana DEX data powered by [GeckoTerminal](https://www.geckoterminal.com?utm_source=solavatar&utm_medium=referral)
-- Market & Onchain data [Powered by CoinGecko API](https://www.coingecko.com/en/api?utm_source=solavatar&utm_medium=referral)
+- On-chain Solana DEX & pool data powered by [GeckoTerminal](https://www.geckoterminal.com/?utm_source=solavatar&utm_medium=referral)
+- Market & On-chain data [Powered by CoinGecko API](https://www.coingecko.com/en/api?utm_source=solavatar&utm_medium=referral)
+- **Disclaimer**: Safety signals, composite scores, detective verdict labels, and arena market buffs displayed in Solavatar are computed by Solavatar for educational and entertainment purposes only — they are **not** official CoinGecko fields and do not constitute financial or investment advice.

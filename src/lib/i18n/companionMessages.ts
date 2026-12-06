@@ -48,6 +48,7 @@ export interface CompanionMessages {
   calculatorImpactPrefix: string;
   impactLabels: { low: string; medium: string; high: string };
   attributionPrefix: string;
+  scoreDisclaimer: string;
 }
 
 const EN: CompanionMessages = {
@@ -159,6 +160,8 @@ const EN: CompanionMessages = {
     high: 'Too Big (>2% of pool) — split into smaller trades',
   },
   attributionPrefix: 'Live coin data powered by',
+  scoreDisclaimer:
+    'Safety signals, scores, and market moods are computed by Solavatar for educational purposes — they are not official CoinGecko fields or financial advice.',
 };
 
 const JA: CompanionMessages = {
@@ -270,6 +273,8 @@ const JA: CompanionMessages = {
     high: '大きすぎ（2%超）— 何回かに分けて買うのが安全！',
   },
   attributionPrefix: '実際のコインデータ提供:',
+  scoreDisclaimer:
+    '安全判定・スコア・相場ムードは Solavatar 独自の算出結果であり、CoinGecko 公式の評価値や投資助言ではありません（教育・参考用）。',
 };
 
 export function getCompanionMessages(locale: Locale): CompanionMessages {

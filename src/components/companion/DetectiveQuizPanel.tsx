@@ -737,41 +737,6 @@ export function DetectiveQuizPanel({
                     </div>
                   </div>
                 )}
-
-                {/* Plain Telemetry Badges */}
-                <div className="flex flex-wrap gap-2 pt-1 text-xs tabular-nums">
-                  <BitBadge tone="default">
-                    {dict.dexLabel}: {currentCase.evidence.dexLabel}
-                  </BitBadge>
-                  <BitBadge tone="default">
-                    {dict.poolAgeLabel}:{' '}
-                    {formatAge(
-                      currentCase.evidence.poolAgeHours,
-                      dict.hoursUnit,
-                      dict.daysUnit,
-                      dict.unknownValue,
-                    )}
-                  </BitBadge>
-                  <BitBadge tone="default">
-                    {dict.tvlLabel}: {formatCompactUsd(currentCase.evidence.tvlUsd)}
-                  </BitBadge>
-                  <BitBadge tone="default">
-                    {dict.volume24hLabel}:{' '}
-                    {formatCompactUsd(currentCase.evidence.volume24hUsd)}
-                  </BitBadge>
-                  <BitBadge
-                    tone={
-                      currentCase.evidence.peakDrawdown4hPct >= 45
-                        ? 'danger'
-                        : currentCase.evidence.peakDrawdown4hPct >= 20
-                          ? 'warning'
-                          : 'default'
-                    }
-                  >
-                    {dict.peakDrawdownLabel}: -
-                    {currentCase.evidence.peakDrawdown4hPct.toFixed(1)}%
-                  </BitBadge>
-                </div>
               </div>
 
               {/* 60-Second RPG Clock Box */}
@@ -813,6 +778,126 @@ export function DetectiveQuizPanel({
                 </div>
               </BitAlert>
             </div>
+
+            {/* Full-Width 8-bit Telemetry Status Table */}
+            {(() => {
+              const telemetryRows = [
+                {
+                  key: 'dex',
+                  icon: '🏪',
+                  label: dict.dexLabel,
+                  value: currentCase.evidence.dexLabel,
+                  toneClass: 'text-ink',
+                },
+                {
+                  key: 'age',
+                  icon: '🕒',
+                  label: dict.poolAgeLabel,
+                  value: formatAge(
+                    currentCase.evidence.poolAgeHours,
+                    dict.hoursUnit,
+                    dict.daysUnit,
+                    dict.unknownValue,
+                  ),
+                  toneClass:
+                    currentCase.evidence.poolAgeHours !== null &&
+                    currentCase.evidence.poolAgeHours < 24
+                      ? 'text-amber'
+                      : 'text-ink',
+                },
+                {
+                  key: 'tvl',
+                  icon: '💰',
+                  label: dict.tvlLabel,
+                  value: formatCompactUsd(currentCase.evidence.tvlUsd),
+                  toneClass:
+                    currentCase.evidence.tvlUsd < 25_000
+                      ? 'text-danger'
+                      : currentCase.evidence.tvlUsd < 100_000
+                        ? 'text-amber'
+                        : 'text-accent',
+                },
+                {
+                  key: 'volume',
+                  icon: '📊',
+                  label: dict.volume24hLabel,
+                  value: formatCompactUsd(currentCase.evidence.volume24hUsd),
+                  toneClass: 'text-ink',
+                },
+                {
+                  key: 'drawdown',
+                  icon: '📉',
+                  label: dict.peakDrawdownLabel,
+                  value: `-${currentCase.evidence.peakDrawdown4hPct.toFixed(1)}%`,
+                  toneClass:
+                    currentCase.evidence.peakDrawdown4hPct >= 45
+                      ? 'text-danger'
+                      : currentCase.evidence.peakDrawdown4hPct >= 20
+                        ? 'text-amber'
+                        : 'text-accent',
+                },
+              ];
+
+              return (
+                <div className="mt-4 border-t-2 border-line-dim pt-4">
+                  {/* Desktop / Tablet: 5-column full-width NES.css table */}
+                  <div className="hidden sm:block">
+                    <table className="nes-table is-bordered is-dark !m-0 w-full table-fixed text-left">
+                      <thead>
+                        <tr>
+                          {telemetryRows.map((row) => (
+                            <th
+                              key={row.key}
+                              className="px-3 py-2 text-xs font-normal text-muted"
+                            >
+                              <span className="mr-1.5" aria-hidden="true">
+                                {row.icon}
+                              </span>
+                              <span>{row.label}</span>
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          {telemetryRows.map((row) => (
+                            <td
+                              key={row.key}
+                              className={`px-3 py-2.5 text-base font-bold tabular-nums md:text-lg ${row.toneClass}`}
+                            >
+                              {row.value}
+                            </td>
+                          ))}
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+
+                  {/* Mobile: 2-column vertical NES.css table */}
+                  <div className="sm:hidden">
+                    <table className="nes-table is-bordered is-dark !m-0 w-full">
+                      <tbody>
+                        {telemetryRows.map((row) => (
+                          <tr key={row.key}>
+                            <th className="px-3 py-2 text-left text-xs font-normal text-muted">
+                              <span className="mr-1.5" aria-hidden="true">
+                                {row.icon}
+                              </span>
+                              <span>{row.label}</span>
+                            </th>
+                            <td
+                              className={`px-3 py-2 text-right text-sm font-bold tabular-nums ${row.toneClass}`}
+                            >
+                              {row.value}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              );
+            })()}
           </BitCard>
 
           {/* Main 2-Column RPG Grid */}
@@ -1094,6 +1179,10 @@ export function DetectiveQuizPanel({
                   )}
                 </div>
               )}
+
+              <p className="mt-4 border-t border-line-dim/40 pt-3 text-[11px] leading-relaxed text-muted">
+                {dict.verdictDisclaimer}
+              </p>
             </BitCard>
           </div>
         </div>

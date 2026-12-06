@@ -135,6 +135,7 @@ export interface DetectiveDictionary {
   attributionPrefix: string;
   attributionAnd: string;
   attributionRpc: string;
+  verdictDisclaimer: string;
   dataSourceLabels: Record<DataSourceMode, string>;
   difficultyLabels: {
     ROOKIE: string;
@@ -304,6 +305,8 @@ const EN: DetectiveDictionary = {
   attributionPrefix: 'Real-time coin data powered by',
   attributionAnd: '&',
   attributionRpc: 'checked live on Solana',
+  verdictDisclaimer:
+    'Verdict labels, risk meters, and scores are computed by Solavatar for educational gameplay — not official CoinGecko fields or financial advice.',
   dataSourceLabels: {
     pro: 'COINGECKO LIVE DATA',
     demo: 'COINGECKO DEMO DATA',
@@ -475,6 +478,8 @@ const JA: DetectiveDictionary = {
   attributionPrefix: '実際のコインデータ提供:',
   attributionAnd: '＆',
   attributionRpc: '・Solana 公開台帳で安全スイッチを確認',
+  verdictDisclaimer:
+    '見破り判定・危険度メーター・スコアは Solavatar 独自の教育用計算結果であり、CoinGecko 公式の評価値や投資助言ではありません。',
   dataSourceLabels: {
     pro: 'COINGECKO リアルタイム',
     demo: 'COINGECKO デモ版',
