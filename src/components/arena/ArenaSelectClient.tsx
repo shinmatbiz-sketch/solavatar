@@ -15,6 +15,7 @@ import {
   type MarketCondition,
 } from '@/lib/marketBuff';
 import { BitBadge, BitCard } from '@/components/ui/8bit';
+import { CoinGeckoAttribution } from '@/components/CoinGeckoAttribution';
 import { AvatarViewer3D } from '@/components/AvatarViewer3D';
 
 export interface DemoProfileSummary {
@@ -265,29 +266,17 @@ export function ArenaSelectClient({
                   </span>
                 </span>
               )}
-              <a
-                href="https://www.geckoterminal.com/?utm_source=solavatar&utm_medium=referral"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[10px] text-muted underline hover:text-accent"
-              >
-                GeckoTerminal
-              </a>
-              <a
-                href="https://www.coingecko.com/en/api?utm_source=solavatar&utm_medium=referral"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[10px] text-muted underline hover:text-accent"
-              >
-                Powered by CoinGecko API
-              </a>
             </div>
           </div>
-          <p className="mt-2 border-t border-line-dim/40 pt-1.5 text-[10px] text-muted">
-            {locale === 'en'
-              ? 'Arena buffs are computed by Solavatar for gameplay (not official CoinGecko fields).'
-              : '※相場バフは Solavatar 独自のゲーム補正であり、CoinGecko 公式の評価値ではありません。'}
-          </p>
+          <CoinGeckoAttribution
+            locale={locale}
+            className="mt-2 border-t border-line-dim/40 pt-1.5"
+            disclaimer={
+              locale === 'en'
+                ? '— Arena buffs are computed by Solavatar for gameplay (not official CoinGecko fields).'
+                : '— ※相場バフは Solavatar 独自のゲーム補正であり、CoinGecko 公式の評価値ではありません。'
+            }
+          />
         </BitCard>
       )}
 

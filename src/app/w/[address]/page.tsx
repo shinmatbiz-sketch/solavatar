@@ -24,6 +24,7 @@ import { getWalletReport, ReportError } from '@/lib/report';
 import { BitBadge, BitCard } from '@/components/ui/8bit';
 import { TokenList } from '@/components/TokenList';
 import { MintButton } from '@/components/MintButton';
+import { CoinGeckoAttribution } from '@/components/CoinGeckoAttribution';
 import { getServerLocale } from '@/lib/i18n/server';
 import {
   getLocalizedDemoLabel,
@@ -58,6 +59,32 @@ const STAT_BAR_COLORS = {
   wisdom: 'ink',
   curiosity: 'secondary',
 } as const;
+
+const ZERO_STAT_HINTS: Record<
+  keyof typeof STAT_BAR_COLORS,
+  { en: string; ja: string }
+> = {
+  vitality: {
+    en: 'Tip: Stake SOL to raise HP',
+    ja: 'ヒント: SOLをステーキングするとUP',
+  },
+  strength: {
+    en: 'Tip: Swap on Solana DEXs to raise ATK',
+    ja: 'ヒント: DEXでスワップするとUP',
+  },
+  charm: {
+    en: 'Tip: Collect NFTs to raise CHA',
+    ja: 'ヒント: NFTを集めるとUP',
+  },
+  wisdom: {
+    en: 'Tip: Older wallet history raises DEF',
+    ja: 'ヒント: ウォレット歴が長いとUP',
+  },
+  curiosity: {
+    en: 'Tip: Try more Solana apps to raise SPD',
+    ja: 'ヒント: いろんなアプリを使うとUP',
+  },
+};
 
 export default async function WalletPage({ params }: Props) {
   const [{ address }, locale] = await Promise.all([params, getServerLocale()]);
@@ -227,31 +254,16 @@ export default async function WalletPage({ params }: Props) {
                 )}
               </div>
             </div>
-            <p className="mt-2 border-t border-line-dim/40 pt-2 text-[10px] text-muted">
-              Realtime market feed:{' '}
-              <a
-                href="https://www.geckoterminal.com/?utm_source=solavatar&utm_medium=referral"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-accent underline"
-              >
-                GeckoTerminal
-              </a>{' '}
-              &amp;{' '}
-              <a
-                href="https://www.coingecko.com/en/api?utm_source=solavatar&utm_medium=referral"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-accent underline"
-              >
-                Powered by CoinGecko API
-              </a>
-              <span className="ml-2 text-muted/90">
-                {locale === 'en'
+            <CoinGeckoAttribution
+              locale={locale}
+              prefix={locale === 'en' ? 'Realtime market feed:' : 'リアルタイム相場データ:'}
+              className="mt-2 border-t border-line-dim/40 pt-2"
+              disclaimer={
+                locale === 'en'
                   ? '— Arena buffs are computed by Solavatar (not official CoinGecko fields).'
-                  : '— ※相場バフは Solavatar 独自のゲーム補正であり、CoinGecko 公式の評価値ではありません。'}
-              </span>
-            </p>
+                  : '— ※相場バフは Solavatar 独自のゲーム補正であり、CoinGecko 公式の評価値ではありません。'
+              }
+            />
           </BitCard>
 
           {/* Chronicle Card */}
@@ -322,29 +334,36 @@ export default async function WalletPage({ params }: Props) {
                     const textEl = colorKey === 'ink'
                       ? <span className="text-ink">{val}</span>
                       : <span style={{ color: colorKey === 'accent' ? charData.colors.accent : charData.colors.secondary }}>{val}</span>;
+                    const zeroHint = val === 0 ? ZERO_STAT_HINTS[bar.key][locale] : null;
 
                     return (
-                      <StatBar
-                        key={bar.key}
-                        label={<><span className="font-arcade text-[11px]">{bar.code}</span> <span className="text-muted ml-2">{bar.label}</span></>}
-                        value={
-                          <span className="flex items-center gap-1.5">
-                            {stars > 0 && (
-                              <span
-                                className="text-[10px] tracking-tight"
-                                style={{ color: charData.colors.accent }}
-                                title={t.starsTitle(stars)}
-                              >
-                                {'★'.repeat(stars)}
-                              </span>
-                            )}
-                            {textEl}
-                          </span>
-                        }
-                        barColor={barColor}
-                        baseColor={charData.colors.primary}
-                        widthPct={Math.min(100, val)}
-                      />
+                      <div key={bar.key}>
+                        <StatBar
+                          label={<><span className="font-arcade text-[11px]">{bar.code}</span> <span className="text-muted ml-2">{bar.label}</span></>}
+                          value={
+                            <span className="flex items-center gap-1.5">
+                              {stars > 0 && (
+                                <span
+                                  className="text-[10px] tracking-tight"
+                                  style={{ color: charData.colors.accent }}
+                                  title={t.starsTitle(stars)}
+                                >
+                                  {'★'.repeat(stars)}
+                                </span>
+                              )}
+                              {textEl}
+                            </span>
+                          }
+                          barColor={barColor}
+                          baseColor={charData.colors.primary}
+                          widthPct={Math.min(100, val)}
+                        />
+                        {zeroHint && (
+                          <p className="mt-1 text-[10px] text-muted">
+                            💡 {zeroHint}
+                          </p>
+                        )}
+                      </div>
                     );
                   })}
                 </div>

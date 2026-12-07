@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { AddressForm } from '@/components/AddressForm';
+import { CoinGeckoAttribution } from '@/components/CoinGeckoAttribution';
 import {
   HomeDemoAvatars,
   type HomeDemoAvatarItem,
@@ -170,31 +171,16 @@ export default async function Home() {
             ))}
           </div>
 
-          <p className="mt-3 text-[10px] text-muted">
-            Data by{' '}
-            <a
-              href="https://www.geckoterminal.com/?utm_source=solavatar&utm_medium=referral"
-              target="_blank"
-              rel="noreferrer"
-              className="text-accent underline"
-            >
-              GeckoTerminal
-            </a>{' '}
-            &amp;{' '}
-            <a
-              href="https://www.coingecko.com/en/api?utm_source=solavatar&utm_medium=referral"
-              target="_blank"
-              rel="noreferrer"
-              className="text-accent underline"
-            >
-              Powered by CoinGecko API
-            </a>
-            <span className="ml-2">
-              {locale === 'en'
+          <CoinGeckoAttribution
+            locale={locale}
+            showHackathonLockup
+            className="mt-3 border-t border-line-dim/40 pt-2"
+            disclaimer={
+              locale === 'en'
                 ? '— Safety signals and scores are computed by Solavatar (not official CoinGecko fields).'
-                : '— ※安全判定・スコアは Solavatar 独自の算出結果であり、CoinGecko 公式の評価値ではありません。'}
-            </span>
-          </p>
+                : '— ※安全判定・スコアは Solavatar 独自の算出結果であり、CoinGecko 公式の評価値ではありません。'
+            }
+          />
         </BitCard>
       </section>
 

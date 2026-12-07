@@ -78,7 +78,7 @@ export function AvatarDisplay({
       <div className="w-full flex items-center justify-between mb-2 font-arcade">
         <div className="flex gap-2">
           <span className="text-[8px] bg-bg px-2 py-1 border border-line text-muted">
-            64x64 MC SKIN BASE
+            {locale === 'en' ? 'MINECRAFT SKIN' : 'マイクラスキン'}
           </span>
           <span className="text-[8px] bg-accent-dim/40 px-2 py-1 border border-accent text-accent">
             {mode === '2D' ? '2D 128x128' : '3D VOXEL'}
@@ -191,7 +191,7 @@ export function AvatarDisplay({
         <div className="w-full mt-3 p-2 bg-bg/80 border border-line text-center font-arcade">
           <div className="text-[8px] text-muted tracking-wider flex items-center justify-center gap-1.5 flex-wrap">
             <span className="text-accent font-bold">
-              SYNTH v{skinRecipe.catalogVersion} ({skinRecipe.mode.toUpperCase()})
+              {locale === 'en' ? 'AVATAR PARTS' : 'アバターパーツ'}
             </span>
             <span className="text-line">|</span>
             <span className="text-ink">{skinRecipe.head.label}</span>

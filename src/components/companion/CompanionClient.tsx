@@ -12,6 +12,7 @@ import {
   WRAPPED_SOL_MINT,
 } from '@/lib/coingecko';
 import { generateAvatarSvg, generateCharacterData } from '@/lib/skinGenerator';
+import { CoinGeckoAttribution } from '../CoinGeckoAttribution';
 import { AvatarViewer3D } from '../AvatarViewer3D';
 import type { TokenForensicsExtra } from '@/lib/detective/types';
 import { getCompanionMessages } from '@/lib/i18n/companionMessages';
@@ -876,26 +877,12 @@ export function CompanionClient({
       {/* Attribution & Disclaimer Footer */}
       <footer className="space-y-1.5 border-t-2 border-line-dim pt-4 text-center text-xs text-muted">
         <p className="text-[11px] leading-relaxed text-muted">{t.scoreDisclaimer}</p>
-        <p>
-          {t.attributionPrefix}{' '}
-          <a
-            href="https://www.geckoterminal.com?utm_source=solavatar&utm_medium=referral"
-            target="_blank"
-            rel="noreferrer"
-            className="text-accent underline hover:opacity-80"
-          >
-            GeckoTerminal
-          </a>{' '}
-          &amp;{' '}
-          <a
-            href="https://www.coingecko.com/en/api?utm_source=solavatar&utm_medium=referral"
-            target="_blank"
-            rel="noreferrer"
-            className="text-accent underline hover:opacity-80"
-          >
-            Powered by CoinGecko API
-          </a>
-        </p>
+        <CoinGeckoAttribution
+          locale={locale}
+          prefix={t.attributionPrefix}
+          align="center"
+          className="text-xs"
+        />
       </footer>
     </div>
   );

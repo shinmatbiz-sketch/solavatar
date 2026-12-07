@@ -4,6 +4,7 @@ import type { TokenPortfolio } from '@/lib/portfolio';
 import { WRAPPED_SOL_MINT, type TokenHolding } from '@/lib/tokens';
 import type { Locale } from '@/lib/i18n/types';
 import { getMessages } from '@/lib/i18n/messages';
+import { CoinGeckoAttribution } from './CoinGeckoAttribution';
 
 function iconHue(symbol: string): number {
   let h = 0;
@@ -260,31 +261,16 @@ export function TokenList({
           />
         ))}
       </div>
-      <p className="mt-3 pt-2 border-t border-line/40 text-[11px] text-muted">
-        On-chain token data powered by{' '}
-        <a
-          href="https://www.geckoterminal.com?utm_source=solavatar&utm_medium=referral"
-          target="_blank"
-          rel="noreferrer"
-          className="text-accent underline"
-        >
-          GeckoTerminal
-        </a>{' '}
-        &amp;{' '}
-        <a
-          href="https://www.coingecko.com/en/api?utm_source=solavatar&utm_medium=referral"
-          target="_blank"
-          rel="noreferrer"
-          className="text-accent underline"
-        >
-          Powered by CoinGecko API
-        </a>
-        <span className="ml-2">
-          {locale === 'en'
+      <CoinGeckoAttribution
+        locale={locale}
+        prefix={locale === 'en' ? 'On-chain token data powered by' : 'トークンデータ提供:'}
+        disclaimer={
+          locale === 'en'
             ? '— Liquidity badges are computed by Solavatar (not official CoinGecko fields).'
-            : '— ※安全バッジは Solavatar 独自の目安であり、CoinGecko 公式の評価値ではありません。'}
-        </span>
-      </p>
+            : '— ※安全バッジは Solavatar 独自の目安であり、CoinGecko 公式の評価値ではありません。'
+        }
+        className="mt-3 border-t border-line/40 pt-2 text-[11px]"
+      />
     </section>
   );
 }
