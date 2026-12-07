@@ -104,6 +104,9 @@ export function evaluateTokenSafety(
     } else if (auth.isKnownWrappedAsset) {
       authStatus = 'safe';
       authLabel = 'Wrapped Asset';
+    } else if (auth.isKnownTokenizedStock) {
+      authStatus = 'safe';
+      authLabel = 'Tokenized Stock';
     } else if (auth.mintAuthority || auth.freezeAuthority) {
       authStatus = 'danger';
       authLabel =
@@ -126,7 +129,9 @@ export function evaluateTokenSafety(
   // Optional 5 & 6: Deep forensics checks from Rug Detective engine
   if (forensicsExtra) {
     const isTrustedIssuer =
-      auth.isKnownStablecoin || Boolean(auth.isKnownWrappedAsset);
+      auth.isKnownStablecoin ||
+      Boolean(auth.isKnownWrappedAsset) ||
+      Boolean(auth.isKnownTokenizedStock);
     const mintActive = !isTrustedIssuer && Boolean(auth.mintAuthority);
     const freezeActive = !isTrustedIssuer && Boolean(auth.freezeAuthority);
     const isBlueChip =

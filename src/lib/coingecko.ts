@@ -20,6 +20,38 @@ export const KNOWN_WRAPPED_ASSET_MINTS = new Set<string>([
   '7vfCXTUXx5WJV5JADk17DUJ4ksgau7utNKj4b963voxs', // Wrapped Ether (Wormhole)
 ]);
 
+export interface TokenizedStockMeta {
+  symbol: string;
+  underlyingTicker: string;
+  name: string;
+  issuer: string;
+  coingeckoId: string;
+}
+
+export const KNOWN_TOKENIZED_STOCK_MINTS: Record<string, TokenizedStockMeta> = {
+  Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh: {
+    symbol: 'NVDAx',
+    underlyingTicker: 'NVDA',
+    name: 'NVIDIA xStock',
+    issuer: 'Backed xStocks (Token-2022)',
+    coingeckoId: 'nvidia-xstock',
+  },
+  XsDoVfqeBukxuZHWhdvWHBhgEHjGNst4MLodqsJHzoB: {
+    symbol: 'TSLAx',
+    underlyingTicker: 'TSLA',
+    name: 'Tesla xStock',
+    issuer: 'Backed xStocks (Token-2022)',
+    coingeckoId: 'tesla-xstock',
+  },
+  XsbEhLAtcf6HdfpFZ5xEMdqW8nfAvcsP5bdudRLJzJp: {
+    symbol: 'AAPLx',
+    underlyingTicker: 'AAPL',
+    name: 'Apple xStock',
+    issuer: 'Backed xStocks (Token-2022)',
+    coingeckoId: 'apple-xstock',
+  },
+};
+
 export const COMPANION_PRESET_TOKENS = [
   { symbol: 'SOL', name: 'Solana', mint: WRAPPED_SOL_MINT },
   { symbol: 'BTC', name: 'Bitcoin (cbBTC)', mint: 'cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij' },
@@ -29,6 +61,8 @@ export const COMPANION_PRESET_TOKENS = [
   { symbol: 'RAY', name: 'Raydium', mint: '4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R' },
   { symbol: 'WIF', name: 'dogwifhat', mint: 'EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm' },
   { symbol: 'USDC', name: 'USD Coin', mint: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v' },
+  { symbol: 'NVDAx', name: 'NVIDIA xStock', mint: 'Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh' },
+  { symbol: 'TSLAx', name: 'Tesla xStock', mint: 'XsDoVfqeBukxuZHWhdvWHBhgEHjGNst4MLodqsJHzoB' },
 ] as const;
 
 export type DataSourceMode = 'pro' | 'demo' | 'public';
@@ -200,6 +234,7 @@ export interface MintAuthorityInfo {
   mint: string;
   isKnownStablecoin: boolean;
   isKnownWrappedAsset?: boolean;
+  isKnownTokenizedStock?: boolean;
   rpcReachable: boolean;
   decimals: number | null;
   supplyFormatted: string | null;
@@ -830,6 +865,30 @@ export async function resolveSolanaMintWithCandidates(
       candidates: [],
     };
   }
+  if (upper === 'NVDAX' || upper === 'NVDA' || upper === 'NVIDIA') {
+    return {
+      mint: 'Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh',
+      matchedBy: 'preset',
+      query: trimmed,
+      candidates: [],
+    };
+  }
+  if (upper === 'TSLAX' || upper === 'TSLA' || upper === 'TESLA') {
+    return {
+      mint: 'XsDoVfqeBukxuZHWhdvWHBhgEHjGNst4MLodqsJHzoB',
+      matchedBy: 'preset',
+      query: trimmed,
+      candidates: [],
+    };
+  }
+  if (upper === 'AAPLX' || upper === 'AAPL' || upper === 'APPLE') {
+    return {
+      mint: 'XsbEhLAtcf6HdfpFZ5xEMdqW8nfAvcsP5bdudRLJzJp',
+      matchedBy: 'preset',
+      query: trimmed,
+      candidates: [],
+    };
+  }
 
   // 2. Extract address from GeckoTerminal / Solscan / Birdeye URLs
   const tokenUrlMatch = trimmed.match(/\/tokens?\/([1-9A-HJ-NP-Za-km-z]{32,44})/i);
@@ -1098,12 +1157,39 @@ function formatSupply(rawAmount: string, decimals: number): string {
   return num.toLocaleString('en-US', { maximumFractionDigits: 2 });
 }
 
+/** Fetch reference USD price from CoinGecko /simple/price for RWA spread comparison. */
+export async function getCoinGeckoReferencePriceUsd(
+  coingeckoId: string,
+): Promise<number | null> {
+  const cleanId = coingeckoId.trim();
+  if (!cleanId) return null;
+  const config = resolveCoinGeckoConfig();
+  if (config.mode === 'public') return null;
+
+  try {
+    const url = `${config.baseUrl}/simple/price?ids=${encodeURIComponent(cleanId)}&vs_currencies=usd`;
+    const res = await fetchJsonCached<Record<string, { usd?: number }>>(
+      url,
+      config.headers,
+      120,
+    );
+    const val = res?.[cleanId]?.usd;
+    return typeof val === 'number' && Number.isFinite(val) && val > 0 ? val : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function inspectSolanaMintAuthorities(
   mint: string,
 ): Promise<MintAuthorityInfo> {
   const clean = mint.trim();
   const isKnownStablecoin = KNOWN_STABLECOIN_MINTS.has(clean);
   const isKnownWrappedAsset = KNOWN_WRAPPED_ASSET_MINTS.has(clean);
+  const isKnownTokenizedStock = Object.prototype.hasOwnProperty.call(
+    KNOWN_TOKENIZED_STOCK_MINTS,
+    clean,
+  );
   const rpcUrl = (
     process.env.SOLANA_MAINNET_RPC_URL ||
     process.env.SOLANA_RPC_URL ||
@@ -1151,6 +1237,7 @@ export async function inspectSolanaMintAuthorities(
         mint: clean,
         isKnownStablecoin,
         isKnownWrappedAsset,
+        isKnownTokenizedStock,
         rpcReachable: true,
         decimals: null,
         supplyFormatted: null,
@@ -1170,6 +1257,7 @@ export async function inspectSolanaMintAuthorities(
       mint: clean,
       isKnownStablecoin,
       isKnownWrappedAsset,
+      isKnownTokenizedStock,
       rpcReachable: true,
       decimals,
       supplyFormatted,
@@ -1182,6 +1270,7 @@ export async function inspectSolanaMintAuthorities(
       mint: clean,
       isKnownStablecoin,
       isKnownWrappedAsset,
+      isKnownTokenizedStock,
       rpcReachable: false,
       decimals: null,
       supplyFormatted: null,

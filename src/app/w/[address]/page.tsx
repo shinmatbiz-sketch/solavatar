@@ -23,6 +23,7 @@ import {
 import { getWalletReport, ReportError } from '@/lib/report';
 import { BitBadge, BitCard } from '@/components/ui/8bit';
 import { TokenList } from '@/components/TokenList';
+import { WeeklyWalletDigestCard } from '@/components/WeeklyWalletDigestCard';
 import { MintButton } from '@/components/MintButton';
 import { CoinGeckoAttribution } from '@/components/CoinGeckoAttribution';
 import { getServerLocale } from '@/lib/i18n/server';
@@ -451,7 +452,12 @@ export default async function WalletPage({ params }: Props) {
               </div>
             </div>
 
-            <div className="col-span-1 md:col-span-2 fade-in fade-in-delay-3">
+            <div className="col-span-1 md:col-span-2 space-y-6 fade-in fade-in-delay-3">
+              <WeeklyWalletDigestCard
+                portfolio={portfolio}
+                locale={locale}
+                addressLabel={localizedDemoLabel || shortAddress(decoded)}
+              />
               <TokenList portfolio={portfolio} locale={locale} />
             </div>
           </div>

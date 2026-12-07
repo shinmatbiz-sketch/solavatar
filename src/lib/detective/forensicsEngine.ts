@@ -42,7 +42,9 @@ export function classifyCase(evidence: ForensicsEvidence): CaseVerdictEvaluation
   const peakDrawdownPct = computeDrawdownFromPeak(candles5m);
 
   const isTrustedIssuer =
-    rpcAudit.isKnownStablecoin || Boolean(rpcAudit.isKnownWrappedAsset);
+    rpcAudit.isKnownStablecoin ||
+    Boolean(rpcAudit.isKnownWrappedAsset) ||
+    Boolean(rpcAudit.isKnownTokenizedStock);
   const mintActive =
     !isTrustedIssuer &&
     Boolean(rpcAudit.mintAuthority || tokenInfo.cgMintAuthority);
@@ -341,7 +343,9 @@ export function buildCaseFile(
   const { pool, candles5m, trades, tokenInfo, holders, rpcAudit } = evidence;
 
   const isTrustedIssuer =
-    rpcAudit.isKnownStablecoin || Boolean(rpcAudit.isKnownWrappedAsset);
+    rpcAudit.isKnownStablecoin ||
+    Boolean(rpcAudit.isKnownWrappedAsset) ||
+    Boolean(rpcAudit.isKnownTokenizedStock);
   const mintActive =
     !isTrustedIssuer &&
     Boolean(rpcAudit.mintAuthority || tokenInfo.cgMintAuthority);

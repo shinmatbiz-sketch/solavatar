@@ -64,6 +64,13 @@ export interface CompanionMessages {
   lookalikeDesc: string;
   wrappedAssetNote: string;
   stablecoinNote: string;
+  tokenizedStockNote: string;
+  rwaCardTitle: string;
+  rwaDexPriceLabel: string;
+  rwaRefPriceLabel: string;
+  rwaSpreadLabel: string;
+  rwaSpreadLabels: { tight: string; moderate: string; wide: string };
+  rwaSpreadHint: string;
   evidenceToggleShow: string;
   evidenceToggleHide: string;
   evidenceHeading: string;
@@ -201,6 +208,19 @@ const EN: CompanionMessages = {
     'Verified canonical wrapped asset (cbBTC / WBTC / WETH). Mint & freeze authorities stay active by custody/bridge design.',
   stablecoinNote:
     'Verified regulated dollar coin (USDC / USDT / PYUSD / USDS). Mint & freeze authorities are standard issuer controls.',
+  tokenizedStockNote:
+    'Verified Token-2022 tokenized stock (Backed xStocks). Issuer controls mint/freeze permissions for regulatory compliance.',
+  rwaCardTitle: 'Tokenized Stock (RWA) vs. Spot Reference',
+  rwaDexPriceLabel: 'Solana DEX Price',
+  rwaRefPriceLabel: 'CoinGecko Spot Ref',
+  rwaSpreadLabel: 'DEX vs. Ref Spread',
+  rwaSpreadLabels: {
+    tight: 'Tight (<1%) — close to reference',
+    moderate: 'Moderate (1–3%) — check pool depth',
+    wide: 'Wide (3%+) — watch off-market spread',
+  },
+  rwaSpreadHint:
+    'Tokenized stocks trade 24/7 on Solana DEXs; spreads vs. reference prices can widen during weekends or off-market hours.',
   evidenceToggleShow: 'Show Raw Evidence & CoinGecko API Sources ▾',
   evidenceToggleHide: 'Hide Raw Evidence & API Sources ▴',
   evidenceHeading: 'On-Chain Evidence & CoinGecko API Provenance',
@@ -338,6 +358,19 @@ const JA: CompanionMessages = {
     '公式ブリッジ／カストディ型ラップ資産（cbBTC / WBTC / WETH）のため、発行・凍結権限が ON なのは仕様どおりです。',
   stablecoinNote:
     '主要な公認ドル連動コイン（USDC / USDT / PYUSD / USDS）のため、発行・凍結権限の保持は想定仕様です。',
+  tokenizedStockNote:
+    '公認トークン化株式（Backed xStocks / Token-2022）のため、発行・凍結権限の保持は法令準拠上の仕様です。',
+  rwaCardTitle: 'トークン化株式 (RWA) 参照価格との乖離チェック',
+  rwaDexPriceLabel: 'Solana DEX 価格',
+  rwaRefPriceLabel: 'CoinGecko 参照価格',
+  rwaSpreadLabel: '参照価格との差 (スプレッド)',
+  rwaSpreadLabels: {
+    tight: '極小 (1%未満) — ほぼ一致',
+    moderate: 'やや乖離 (1〜3%) — プール厚みを要確認',
+    wide: '乖離大 (3%以上) — 時間外などの値差に注意',
+  },
+  rwaSpreadHint:
+    'トークン化株式は Solana DEX 上で 24 時間取引されるため、株式市場の休場時などは参照価格と乖離する場合があります。',
   evidenceToggleShow: '判定根拠の生数値＆CoinGecko API出典を見る ▾',
   evidenceToggleHide: '判定根拠＆API出典を閉じる ▴',
   evidenceHeading: 'オンチェーン生データ ＆ CoinGecko API 出典',

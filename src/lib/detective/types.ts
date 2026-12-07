@@ -92,6 +92,7 @@ export interface MintAuthorityAudit {
   mint: string;
   isKnownStablecoin: boolean;
   isKnownWrappedAsset?: boolean;
+  isKnownTokenizedStock?: boolean;
   rpcReachable: boolean;
   decimals: number | null;
   supplyFormatted: string | null;

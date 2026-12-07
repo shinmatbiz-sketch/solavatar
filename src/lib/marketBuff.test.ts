@@ -90,6 +90,15 @@ describe('resolveSolanaMintInput', () => {
     expect(await resolveSolanaMintInput('WETH')).toBe(
       '7vfCXTUXx5WJV5JADk17DUJ4ksgau7utNKj4b963voxs',
     );
+    expect(await resolveSolanaMintInput('NVDAx')).toBe(
+      'Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh',
+    );
+    expect(await resolveSolanaMintInput('TSLA')).toBe(
+      'XsDoVfqeBukxuZHWhdvWHBhgEHjGNst4MLodqsJHzoB',
+    );
+    expect(await resolveSolanaMintInput('AAPLx')).toBe(
+      'XsbEhLAtcf6HdfpFZ5xEMdqW8nfAvcsP5bdudRLJzJp',
+    );
     expect(await resolveSolanaMintInput('JUP')).toBe(
       'JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN',
     );

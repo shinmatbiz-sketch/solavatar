@@ -42,6 +42,7 @@ import {
 } from '../ui/8bit';
 import { DetectiveQuizPanel } from './DetectiveQuizPanel';
 import { SparklineChart } from './SparklineChart';
+import type { RwaReferenceSpread } from '@/lib/tokenCheckService';
 
 type CompanionTab = 'check' | 'quiz';
 
@@ -54,6 +55,7 @@ interface CheckPayload {
   checkedAt: string;
   searchQuery?: string;
   lookalikeCandidates?: TokenSearchCandidate[];
+  rwaReference?: RwaReferenceSpread | null;
 }
 
 function formatFiat(
@@ -880,6 +882,63 @@ export function CompanionClient({
                 </div>
               </BitCard>
 
+              {/* Tokenized Stock (RWA) Reference Spread Card */}
+              {checkData.rwaReference && (
+                <BitCard
+                  title={`📈 ${t.rwaCardTitle} (${checkData.rwaReference.underlyingTicker})`}
+                  tone="primary"
+                  className="mb-6 p-4"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex flex-wrap items-center gap-4 text-xs">
+                      <div>
+                        <span className="text-muted">{t.rwaDexPriceLabel}: </span>
+                        <strong className="text-ink">
+                          {formatFiat(checkData.rwaReference.dexPriceUsd, currency, rates)}
+                        </strong>
+                      </div>
+                      <div>
+                        <span className="text-muted">{t.rwaRefPriceLabel}: </span>
+                        <strong className="text-ink">
+                          {formatFiat(
+                            checkData.rwaReference.referencePriceUsd,
+                            currency,
+                            rates,
+                          )}
+                        </strong>
+                      </div>
+                      <div>
+                        <span className="text-muted">{t.rwaSpreadLabel}: </span>
+                        <strong className="text-ink">
+                          {checkData.rwaReference.spreadPct >= 0 ? '+' : ''}
+                          {checkData.rwaReference.spreadPct.toFixed(2)}%
+                        </strong>
+                      </div>
+                    </div>
+
+                    <BitBadge
+                      tone={
+                        checkData.rwaReference.spreadStatus === 'tight'
+                          ? 'success'
+                          : checkData.rwaReference.spreadStatus === 'moderate'
+                            ? 'warning'
+                            : 'danger'
+                      }
+                    >
+                      {checkData.rwaReference.spreadStatus === 'tight'
+                        ? '🟢 '
+                        : checkData.rwaReference.spreadStatus === 'moderate'
+                          ? '🟡 '
+                          : '🔴 '}
+                      {t.rwaSpreadLabels[checkData.rwaReference.spreadStatus]}
+                    </BitBadge>
+                  </div>
+                  <p className="mt-2 text-[11px] text-muted">
+                    {checkData.rwaReference.issuer} · {t.rwaSpreadHint}
+                  </p>
+                </BitCard>
+              )}
+
               {/* Tab 1 Step 3: 6 Plain-Language Safety Cards + Quick Calculator */}
               <section className="mb-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-7">
@@ -922,6 +981,12 @@ export function CompanionClient({
                           checkData.authorities.isKnownStablecoin && (
                             <p className="mt-2 border-t border-line-dim/60 pt-1.5 text-[11px] text-accent">
                               ℹ️ {t.stablecoinNote}
+                            </p>
+                          )}
+                        {item.id === 'authorities' &&
+                          checkData.authorities.isKnownTokenizedStock && (
+                            <p className="mt-2 border-t border-line-dim/60 pt-1.5 text-[11px] text-accent">
+                              ℹ️ {t.tokenizedStockNote}
                             </p>
                           )}
                       </BitCard>

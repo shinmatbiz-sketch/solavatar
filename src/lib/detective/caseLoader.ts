@@ -20,6 +20,7 @@ function toMintAudit(auth: MintAuthorityInfo): MintAuthorityAudit {
     mint: auth.mint,
     isKnownStablecoin: auth.isKnownStablecoin,
     isKnownWrappedAsset: auth.isKnownWrappedAsset,
+    isKnownTokenizedStock: auth.isKnownTokenizedStock,
     rpcReachable: auth.rpcReachable,
     decimals: auth.decimals,
     supplyFormatted: auth.supplyFormatted,

@@ -1,5 +1,10 @@
 import { describe, expect, test } from 'vitest';
-import type { MintAuthorityInfo, TokenOnchainSnapshot } from './coingecko';
+import {
+  KNOWN_TOKENIZED_STOCK_MINTS,
+  type MintAuthorityInfo,
+  type TokenOnchainSnapshot,
+} from './coingecko';
+import { computeRwaSpread } from './tokenCheckService';
 import { estimateQuickBuy, evaluateTokenSafety } from './tokenSafety';
 
 const BASE_SNAPSHOT: TokenOnchainSnapshot = {
@@ -136,6 +141,56 @@ describe('tokenSafety', () => {
       },
     );
     expect(crashReport.overall).toBe('danger');
+  });
+
+  test('treats verified tokenized stocks as safe & computes RWA spread status', () => {
+    const meta =
+      KNOWN_TOKENIZED_STOCK_MINTS.Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh;
+    const stockAuth: MintAuthorityInfo = {
+      mint: 'Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh',
+      isKnownStablecoin: false,
+      isKnownTokenizedStock: true,
+      rpcReachable: true,
+      decimals: 8,
+      supplyFormatted: '20K',
+      mintAuthority: 'BackedMint111',
+      freezeAuthority: 'BackedFreeze111',
+    };
+    const report = evaluateTokenSafety(
+      {
+        ...BASE_SNAPSHOT,
+        mint: stockAuth.mint,
+        symbol: 'NVDAx',
+        poolTvlUsd: 2_200_000,
+      },
+      stockAuth,
+      {
+        topNonPoolHolderPct: 45,
+        top10DistributionPct: 75,
+        peakDrawdown4hPct: 1.2,
+        sellVolumePct: 52,
+        sampledTradesCount: 50,
+        anomalousCount: 0,
+        gtScore: 78.5,
+        holdersSource: 'coingecko_top_holders',
+      },
+    );
+    const authCheck = report.checks.find((c) => c.id === 'authorities');
+    expect(authCheck?.status).toBe('safe');
+    expect(authCheck?.metricValue).toBe('Tokenized Stock');
+    expect(report.overall).toBe('safe');
+
+    const tight = computeRwaSpread(meta, 134.39, 133.86);
+    expect(tight?.spreadStatus).toBe('tight');
+    expect(tight?.spreadPct).toBeCloseTo(0.396, 2);
+
+    const moderate = computeRwaSpread(meta, 136.5, 133.86);
+    expect(moderate?.spreadStatus).toBe('moderate');
+
+    const wide = computeRwaSpread(meta, 140.0, 133.86);
+    expect(wide?.spreadStatus).toBe('wide');
+
+    expect(computeRwaSpread(meta, 134.0, null)).toBeNull();
   });
 
   test('computes quick-buy estimate across fiat currencies and pool impact', () => {
