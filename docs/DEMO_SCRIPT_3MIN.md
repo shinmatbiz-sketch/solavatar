@@ -1,7 +1,7 @@
-# Solavatar Ver1.1.2 — Superteam Earn × CoinGecko Long Tail Hackathon（Consumer Apps トラック）3 分デモ台本
+# Solavatar — Superteam Earn × CoinGecko Long Tail Hackathon（Consumer Apps トラック）3 分デモ台本
 
 - **応募トラック**: [Long Tail: Consumer Apps with CoinGecko Data](https://superteam.fun/earn/listing/long-tail-consumer-apps-with-coingecko-data)（賞金総額 `$27.31K` / 提出締切：**2026-12-15 23:59 UTC**）
-- **対象バージョン**: `Solavatar v1.1.2`（[https://solavatar.vercel.app/](https://solavatar.vercel.app/) / Git Tag `v1.1.2`）
+- **対象アプリ**: **Solavatar**（[https://solavatar.vercel.app/](https://solavatar.vercel.app/)）
 - **収録動画尺**: **2分52秒（`00:02:52`）** ※公式 3 分上限に対して 8 秒マージン
 - **収録設定**: `1440×900` ／ 英語 UI（`ENG`）／ デフォルト `FC`（Scene 1 で `GB` 切替披露）・デフォルト `3D`（Scene 4 で `2D` 切替披露）／ 本番環境 `https://solavatar.vercel.app/` 録画 ＋ 英語字幕（[DEMO_SUBTITLES_EN.srt](DEMO_SUBTITLES_EN.srt)）＋ AI 英語音声（`gemini-3.8-flash-tts` / `Puck`）
 
@@ -9,7 +9,7 @@
 
 ## 公式審査基準 × 訴求ポイント対応表（Superteam Earn 一次情報準拠）
 
-| Consumer Apps 公式審査基準 | Solavatar v1.1.2 の訴求内容・実演シーン |
+| Consumer Apps 公式審査基準 | Solavatar の訴求内容・実演シーン |
 | --- | --- |
 | **Core Lens**<br>*"Could someone new to crypto use it without help?"*<br>*"Clear answer without jargon or ten-tab dashboards"* | トップページ `/` に直接入力できる **1 ステップ診断バー** を配置し、専門用語や 10 タブチャートを排して 🟢/🟡/🔴 と中学レベル平易表現に翻訳。世界 **9 通貨**（`USD/JPY/EUR/GBP/CAD/AUD/MYR/NGN/PHP`）自動判定計算機・**Lookalike Guard（なりすまし候補警告）**・**Verified RWA xStocks（`NVDAx` 等）参照スプレッド** を **Scene 1〜2** で提示。 |
 | **Usefulness**<br>*"Would someone use it next week?"* | 単発チェッカーで終わらない「毎週戻る理由」として、**毎日 3 問の 60 秒 Rug Detective クイズ**（`megafilter` 出題・8-bit ステータステーブル）と、**Weekly Wallet Digest**、**市場天候連動 3D バトル** を **Scene 3〜4** で実演。 |
@@ -27,9 +27,9 @@
   2. スクロールして遅延ハイドレーションされる **4 体の 3D ボクセルアバター** を見せ、トップに戻る。
   3. ヘッダー **`FC | GB`** トグルでゲームボーイ風グリーン液晶（`GB`）へ 2 秒切り替え、すぐ **`FC`** へ戻す。
   4. `#home-token-check-input` に **`NVDAx`** を入力し **`🛡️ Check Now`** をクリック。
-- **画面キャプション**: `Superteam Earn × CoinGecko Long Tail Hackathon — Consumer Apps Track (v1.1.2 · solavatar.vercel.app)`
+- **画面キャプション**: `Superteam Earn × CoinGecko Long Tail Hackathon — Consumer Apps Track (solavatar.vercel.app)`
 - **英語ナレーション（0:00.0 – 0:28.8）**:
-  > For the Superteam Earn CoinGecko Long Tail Hackathon, we built Solavatar version 1.1.2 for Consumer Apps — live now at solavatar.vercel.app.
+  > For the Superteam Earn CoinGecko Long Tail Hackathon, we built Solavatar for Consumer Apps — live now at solavatar.vercel.app.
   > Your judging lens asks: can a crypto newcomer use this app without help, with zero jargon or ten-tab dashboards?
   > Right on the home page, CoinGecko powers our live SOL mood, quick presets, and a direct one-step token safety bar in Famicom and Game Boy themes.
   > Let's type NVDAx — a Solana tokenized stock — straight into the home bar and check it before swapping.
@@ -97,7 +97,7 @@
 
 | # | タイムコード（`DEMO_SUBTITLES_EN.srt`） | 読み上げテキスト（EN） |
 |---:|---|---|
-| 1 | `00:00:00,000 --> 00:00:08,095` | For the Superteam Earn CoinGecko Long Tail Hackathon, we built Solavatar version 1.1.2 for Consumer Apps — live now at solavatar.vercel.app. |
+| 1 | `00:00:00,000 --> 00:00:08,095` | For the Superteam Earn CoinGecko Long Tail Hackathon, we built Solavatar for Consumer Apps — live now at solavatar.vercel.app. |
 | 2 | `00:00:08,095 --> 00:00:14,571` | Your judging lens asks: can a crypto newcomer use this app without help, with zero jargon or ten-tab dashboards? |
 | 3 | `00:00:14,571 --> 00:00:22,955` | Right on the home page, CoinGecko powers our live SOL mood, quick presets, and a direct one-step token safety bar in Famicom and Game Boy themes. |
 | 4 | `00:00:22,955 --> 00:00:28,803` | Let's type NVDAx — a Solana tokenized stock — straight into the home bar and check it before swapping. |
@@ -124,7 +124,7 @@
 ---
 
 ## 収録・検証チェックリスト
-- [x] 本番公開 URL（`https://solavatar.vercel.app/`）上で最新 `v1.1.2` を収録
+- [x] 本番公開 URL（`https://solavatar.vercel.app/`）上で全機能を収録
 - [x] 画面サイズ `1440×900`、UI 言語 **`ENG`**、テーマ初期値 **`FC`**
 - [x] `.env.local` や API キー、NSFW トレンドが一切映り込まないこと
 - [x] 合成後の動画再生時間が `03:00` 以内（`02:52`）で、AI 英語音声・焼き込み英語字幕が同期していること

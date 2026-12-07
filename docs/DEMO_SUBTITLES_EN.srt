@@ -1,7 +1,7 @@
 1
 00:00:00,000 --> 00:00:08,095
-For the Superteam Earn CoinGecko Long Tail Hackathon, we built Solavatar
-version 1.1.2 for Consumer Apps — live now at solavatar.vercel.app.
+For the Superteam Earn CoinGecko Long Tail Hackathon,
+we built Solavatar for Consumer Apps — live now at solavatar.vercel.app.
 
 2
 00:00:08,095 --> 00:00:14,571
