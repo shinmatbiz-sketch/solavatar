@@ -39,6 +39,8 @@ export interface CompanionMessages {
   copiedChallengeBtn: string;
   copyBlinkBtn: string;
   copiedBlinkBtn: string;
+  copyCheckBlinkBtn: string;
+  copiedCheckBlinkBtn: string;
   chartTitle: string;
   chartNoData: string;
   calculatorTitle: string;
@@ -153,8 +155,10 @@ const EN: CompanionMessages = {
   quizFromTokenBtn: 'Play 60s Quiz on This Coin',
   copyChallengeBtn: 'Send Quiz to Friend',
   copiedChallengeBtn: 'Link Copied!',
-  copyBlinkBtn: 'Copy Solana Blink',
+  copyBlinkBtn: 'Copy Quiz Blink',
   copiedBlinkBtn: 'Blink Copied!',
+  copyCheckBlinkBtn: '⚡ Copy Token Check Blink',
+  copiedCheckBlinkBtn: 'Safety Blink Copied!',
   chartTitle: 'Last 24 Hours Price Trend',
   chartNoData: 'No 24-hour chart bars available for this coin.',
   calculatorTitle: 'How Many Coins Would I Get?',
@@ -276,8 +280,10 @@ const JA: CompanionMessages = {
   quizFromTokenBtn: 'このコインで60秒クイズを遊ぶ',
   copyChallengeBtn: '友だちに問題をおくる',
   copiedChallengeBtn: 'リンクをコピーしたよ！',
-  copyBlinkBtn: 'SNSで遊べるBlinkをコピー',
+  copyBlinkBtn: 'クイズBlinkをコピー',
   copiedBlinkBtn: 'Blinkをコピーしたよ！',
+  copyCheckBlinkBtn: '⚡ 安全チェックBlinkをコピー',
+  copiedCheckBlinkBtn: '安全チェックBlinkをコピーしたよ！',
   chartTitle: 'さいきん24時間の値動き',
   chartNoData: 'このコインの24時間グラフデータは見つかりませんでした。',
   calculatorTitle: 'いくら分で何枚買える？',

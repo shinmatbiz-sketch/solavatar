@@ -2,7 +2,8 @@
 
 [日本語 (Japanese)](#日本語) | [English](#english)
 
-> **Version**: `v1.1.1` · **Track**: [Long Tail: Consumer Apps with CoinGecko Data](https://superteam.fun/earn/listing/long-tail-consumer-apps-with-coingecko-data)  
+> **Version**: `v1.1.2` · **Track**: [Long Tail: Consumer Apps with CoinGecko Data](https://superteam.fun/earn/listing/long-tail-consumer-apps-with-coingecko-data)  
+> **Live Demo**: [https://solavatar.vercel.app/](https://solavatar.vercel.app/) · **Pre-Swap Safety Blink (`dial.to`)**: [Open in dial.to](https://dial.to/?action=solana-action:https%3A%2F%2Fsolavatar.vercel.app%2Fapi%2Factions%2Fcheck)  
 > **UI**: `8bitcn-ui × NES.css` Hybrid 8-bit Retro UI (`FC` Famicom Dark / `GB` Game Boy Green LCD) · **3D-Default Voxel Avatars** (with 2D Pixel Toggle)
 
 ---
@@ -11,16 +12,19 @@
 
 Solavatar は、Solana ウォレットのオンチェーン活動から決定論的にピクセル／3D ボクセルアバターを生成・育成・対戦できるだけでなく、初心者でも安全にトークンを見極められる **6項目トークン安全診断＋60秒あやしいコイン見分けクイズ（`/companion`）** を統合した 8-bit レトロゲーム風 Web アプリケーションです。
 
-### 主な機能（Ver1.1.1）
+### 主な機能（Ver1.1.2）
 
+- **公開デモ & SNS でそのまま使える Pre-Swap 安全チェック Blink**:
+  - Live Web App: [https://solavatar.vercel.app/](https://solavatar.vercel.app/)
+  - Solana Mainnet Pre-Swap Token Safety Blink（署名不要・インライン操作対応）: [dial.to で開く](https://dial.to/?action=solana-action:https%3A%2F%2Fsolavatar.vercel.app%2Fapi%2Factions%2Fcheck)（`/api/actions/check` & `/api/actions/check/[mint]`）
 - **8bit レトロゲーム統一 UI（`8bitcn-ui × NES.css` ハイブリッド ＆ `FC | GB` テーマ切替）**:
   - ピクセル角欠けカード・20セグメント体力ゲージ・RPG 風ダイアログ・ドット調テーブルを組み合わせ、ヘッダーの `FC | GB` ボタンでファミコン風ダーク（`#111318`）とゲームボーイ風グリーン液晶（`#0f380f`）を 1 クリックで切り替え可能（`JPN | ENG` 完全バイリンガル対応）。
 - **全画面デフォルト 3D ボクセルアバター（手動 2D 切替＆自動フォールバック対応）**:
   - `/`、`/w/[address]`、`/avatar`、`/companion`、`/playground`、`/playground/[p1]/[p2]` すべてで Three.js による 3D ボクセルアバターを初期表示し、1 クリックで 2D ドット絵モードへ手動切替可能（WebGL 非対応環境では自動で 2D 表示へフォールバック）。
 - **トークン安全チェック ＆ 60秒あやしいコイン見分けクイズ (`/companion`)**:
   - **タブ 1 — 安全チェック（6項目）**:
-    - コイン名・シンボル（例: `SOL`, `JUP`, `BONK`）、Mint アドレス、GeckoTerminal / Solscan URL のどれを貼っても自動解決し、中学生でもわかるやさしい言葉と信号機（🟢 / 🟡 / 🔴）で 6 項目（あずけられたお金 TVL・生まれてからの日数・売買バランス・Mint/Freeze 権限・安心スコア＆持ち主集中度・直近4時間の急落＆大口売り）を診断。
-    - 今日の相場ムードバナー、24時間スパークライン、USD / JPY / EUR かんたん計算機（値段への影響警告付き）を搭載。
+    - コイン名・シンボル（例: `SOL`, `BTC` (`cbBTC` / `WBTC`), `ETH` (`WETH`), `JUP`, `BONK`）、Mint アドレス、GeckoTerminal / Solscan URL のどれを貼っても自動解決し、中学生でもわかるやさしい言葉と信号機（🟢 / 🟡 / 🔴）で 6 項目（あずけられたお金 TVL・生まれてからの日数・売買バランス・Mint/Freeze 権限［既知のステーブルコイン／公式ラップ資産 `Wrapped Asset` を誤検知しない判定含む］・安心スコア＆持ち主集中度・直近4時間の急落＆大口売り）を診断。
+    - 今日の相場ムードバナー、24時間スパークライン、USD / JPY / EUR かんたん計算機（値段への影響警告付き）、`⚡ 安全チェックBlinkをコピー`・Jupiter スワップ導線（危険時は非表示）を搭載。
   - **タブ 2 — 60秒見分けクイズ（Rug Detective 統合）**:
     - CoinGecko `megafilter` から出題される日替わり 3 問＋任意プール調査モード。
     - 全幅 8-bit ステータステーブル（お店・経過時間・あずけられたお金・1日の取引額・4時間最大値下がり）＋ 3 つの証拠タブ（5分足チャート・売買の流れ・安全＆持ち主メーター）を見て 60 秒以内に 4 択で判定。黒塗り解除ネタバレ、友だち対戦 URL、**Solana Actions / Blinks**（`/api/actions/case/[pool]`）に対応。
@@ -90,13 +94,16 @@ npm run build
 
 Solavatar is a retro 8-bit Web application built on Solana that turns any wallet's on-chain history into deterministic pixel & **3D-default voxel avatars**, paired with a beginner-friendly **6-Check Token Safety Companion, 60-Second Rug Detective Quiz (`/companion`), and live market-weather 3D Arena battles (`/playground`)**.
 
-### Key Highlights (Ver1.1.1)
+### Key Highlights (Ver1.1.2)
 
+- **Live Deployment & Zero-Signature Pre-Swap Token Safety Blink**:
+  - Live Web App: [https://solavatar.vercel.app/](https://solavatar.vercel.app/)
+  - Live Solana Mainnet Blink (`dial.to`): [Launch Pre-Swap Token Check Blink](https://dial.to/?action=solana-action:https%3A%2F%2Fsolavatar.vercel.app%2Fapi%2Factions%2Fcheck) (`/api/actions/check` & `/api/actions/check/[mint]`) — check `SOL`, `BTC`, `ETH`, `JUP`, or any token inline without signing a transaction, then jump straight to Jupiter Swap (hidden on 🔴 `DANGER`) or the full 6-check report.
 - **Hybrid `8bitcn-ui × NES.css` Retro UI & Dual `FC | GB` Themes**: Sharp pixel-notched frames, 20-segment health/progress gauges, RPG dialogue boxes, bordered 8-bit status tables, and instant switching between **Famicom Dark (`FC`)** and **Game Boy Green LCD (`GB`)** plus full **ENG / JPN** localization.
 - **3D-Default Voxel Avatars Everywhere (with Manual 2D Toggle)**: `/`, `/w/[address]`, `/avatar`, `/companion`, `/playground`, and `/playground/[p1]/[p2]` launch in interactive Three.js 3D voxel mode by default, with one-click manual 2D pixel switching and automatic WebGL fallback.
 - **Consumer Token Check & 60s Rug Detective (`/companion`)**:
-  - Accepts mint addresses, symbols/names (`SOL`, `JUP`, `BONK`, etc.), or GeckoTerminal/Solscan URLs.
-  - Translates live on-chain DEX & Solana RPC metrics into a 6-step traffic-light report, 24h sparkline, USD/JPY/EUR impact calculator, and a timed 60-second fraud-spotting game with 8-bit telemetry tables, Solana Actions / Blinks, and redacted reveals.
+  - Accepts mint addresses, symbols/names (`SOL`, `BTC` / `cbBTC` / `WBTC`, `ETH` / `WETH`, `JUP`, `BONK`, etc.), or GeckoTerminal/Solscan URLs.
+  - Translates live on-chain DEX & Solana RPC metrics into a 6-step traffic-light report (with trusted `Dollar Coin` & `Wrapped Asset` handling for canonical bridged assets), 24h sparkline, USD/JPY/EUR impact calculator, 1-click Safety Blink copy, and a timed 60-second fraud-spotting game with 8-bit telemetry tables, Solana Actions / Blinks, and redacted reveals.
 - **Realtime Market-Linked Status Sheet & 3D VS Arena**:
   - `/w/[address]` enriches wallet holdings with live 24h CoinGecko/GeckoTerminal prices (`LIVE 24H` + `GT ↗` links) and displays the live Solana market buff.
   - `/playground` applies live market weather (`Sunny`, `Calm`, `Stormy`) directly to deterministic battle stats and arena HUDs.
@@ -150,11 +157,12 @@ npx vercel --prod
 While Solavatar's core deterministic avatar generator, skin synthesizer (`data/skins/v1/`), and base wallet reporting existed prior to Dec 1, the following **clearly separate consumer-facing features and integrations** were built from **Dec 1 onwards**:
 
 1. **Home Live Consumer Hub (`/` — `src/app/page.tsx`)**:
-   - Surfaces CoinGecko's live SOL price & market mood banner right on the landing page with one-click CTAs into **Token Safety Check** (`/companion`) and **60-Second Rug Detective** (`/companion?tab=quiz`) plus 1-tap trending token pills.
-2. **Solavatar Token Check, Recent Checks & Verdict Actions (`/companion` — Tab 1)**:
-   - Flexible input resolver (`resolveSolanaMintInput`) supporting mint addresses, token symbols/names, and GeckoTerminal/Solscan URLs.
-   - Plain-language **6-step safety report** covering Pool TVL, Pool Age, 24h Buy/Sell flow, Solana Mainnet Mint/Freeze authority audit, Safety Score & Top Holder concentration (`top_holders`), and recent 4h drawdown / anomalous sell checks (`trades`).
-   - Today's Solana Market Mood companion dialogue (with live 3D/2D voxel avatar), 24h hourly sparkline, `USD / JPY / EUR` "How much do I get?" pool-impact calculator, `localStorage` **Recent Checks** comparison bar (`src/lib/companionHistory.ts`), and **Verdict-Linked Next Steps** (Jupiter swap links on safe coins, swap-disabled warning + warning share link on high-risk tokens).
+   - Surfaces CoinGecko's live SOL price & market mood banner right on the landing page with one-click CTAs into **Token Safety Check** (`/companion`) and **60-Second Rug Detective** (`/companion?tab=quiz`) plus 5 quick presets (`SOL`, `BTC`, `ETH`, `JUP`, `BONK`) and 1-tap trending token pills.
+2. **Solavatar Token Check, Pre-Swap Safety Blink, Recent Checks & Verdict Actions (`/companion` — Tab 1, `/api/actions/check`, `/api/actions/check/[mint]`)**:
+   - Flexible input resolver (`resolveSolanaMintInput`) supporting mint addresses, token symbols/names (`BTC`/`cbBTC`/`WBTC`, `ETH`/`WETH`, `SOL`, `JUP`, etc.), and GeckoTerminal/Solscan URLs.
+   - Plain-language **6-step safety report** (`src/lib/tokenCheckService.ts`, `src/lib/tokenSafety.ts`) covering Pool TVL, Pool Age, 24h Buy/Sell flow, Solana Mainnet Mint/Freeze authority audit (with canonical `KNOWN_STABLECOIN_MINTS` and `KNOWN_WRAPPED_ASSET_MINTS` handling so bridged BTC/ETH custody authorities report cleanly as `Wrapped Asset`), Safety Score & Top Holder concentration (`top_holders`), and recent 4h drawdown / anomalous sell checks (`trades`).
+   - **Pre-Swap Token Safety Solana Blink (`v2.2.1`, Mainnet, zero-signature)**: Inline `post` action chaining (`src/lib/tokenCheckBlink.ts`) for checking `SOL` / `BTC` / `ETH` / `JUP` or any typed token/mint directly from a Blink card, returning traffic-light safety telemetry plus `external-link` actions to Jupiter Swap (disabled when 🔴 `DANGER`) or the full `/companion` report.
+   - Today's Solana Market Mood companion dialogue (with live 3D/2D voxel avatar), 24h hourly sparkline, `USD / JPY / EUR` "How much do I get?" pool-impact calculator, `localStorage` **Recent Checks** comparison bar (`src/lib/companionHistory.ts`), and **Verdict-Linked Next Steps** (Jupiter swap links on safe coins, swap-disabled warning + warning share link on high-risk tokens, and 1-click Safety Blink copy).
 3. **60-Second Rug Detective Quiz & Solana Blinks (`/companion` — Tab 2, `/api/companion/cases/*`, `/api/actions/case/[pool]`)**:
    - Daily 3-case challenge curated via CoinGecko `megafilter` + custom pool investigation mode.
    - 60-second countdown timer (`BitHealthBar`), full-width 8-bit telemetry status table (`nes-table`), 3 interactive clue tabs (5m OHLCV chart, trade flow table, safety & top-holder concentration meters), 4 verdict options, redacted reveal card, friend challenge links, and Solana Actions / Blinks (`public/actions.json`).
@@ -193,7 +201,10 @@ All CoinGecko API requests execute **strictly server-side** inside Next.js Route
 
 - **Solana Mainnet JSON-RPC Authority Audit (`src/lib/coingecko.ts`, `src/lib/detective/coingeckoForensics.ts`)**: Queries `getAccountInfo` (`encoding: "jsonParsed"`) and `getTokenLargestAccounts` directly on Solana Mainnet to verify whether `mintAuthority` / `freezeAuthority` remain active (with known stablecoin awareness) and cross-check holder concentration.
 - **Solana Wallet Profiling & Token Holdings (`src/lib/report.ts`, `src/lib/portfolio.ts`, `src/lib/helius.ts`)**: Analyzes Solana Mainnet / Devnet transaction history and token holdings via Helius DAS + CoinGecko batch pricing to deterministically evolve each user's 3D/2D avatar and battle stats.
-- **Phantom Wallet, Metaplex Core NFTs & Solana Actions / Blinks (`src/components/wallet/`, `src/lib/nft/`, `src/app/api/actions/case/[pool]/`)**: One-click Phantom wallet connection, Devnet Metaplex Core NFT minting/updating without server-held keys, and shareable Solana Actions / Blinks (`public/actions.json`) that build an on-chain SPL Memo verdict transaction.
+- **Phantom Wallet, Metaplex Core NFTs & Dual Solana Actions / Blinks (`src/components/wallet/`, `src/lib/nft/`, `src/app/api/actions/check/`, `src/app/api/actions/case/[pool]/`)**:
+  - One-click Phantom wallet connection and Devnet Metaplex Core NFT minting/updating without server-held keys.
+  - **Mainnet Pre-Swap Token Check Blink** (`/api/actions/check`, `/api/actions/check/[mint]`): Zero-signature Solana Actions `v2.2.1` endpoint with inline `post` chaining and `external-link` handoffs to Jupiter Swap or full 6-check reports.
+  - **Devnet Rug Detective Quiz Blink** (`/api/actions/case/[pool]`, `public/actions.json`): Builds an on-chain SPL Memo verdict transaction on Solana Devnet (`v2.1.3`).
 
 ---
 

@@ -121,6 +121,7 @@ export function CompanionClient({
   const [recentChecks, setRecentChecks] = useState<RecentCheckEntry[]>([]);
   const [copiedChallenge, setCopiedChallenge] = useState<boolean>(false);
   const [copiedBlink, setCopiedBlink] = useState<boolean>(false);
+  const [copiedCheckBlink, setCopiedCheckBlink] = useState<boolean>(false);
   const [copiedWarning, setCopiedWarning] = useState<boolean>(false);
 
   useEffect(() => {
@@ -269,6 +270,18 @@ export function CompanionClient({
       window.setTimeout(() => setCopiedWarning(false), 2200);
     } catch {
       setCopiedWarning(false);
+    }
+  };
+
+  const handleCopyCheckBlink = async (mint: string) => {
+    const actionUrl = `${window.location.origin}/api/actions/check/${encodeURIComponent(mint)}`;
+    const dialUrl = `https://dial.to/?action=solana-action:${encodeURIComponent(actionUrl)}`;
+    try {
+      await navigator.clipboard.writeText(dialUrl);
+      setCopiedCheckBlink(true);
+      window.setTimeout(() => setCopiedCheckBlink(false), 2200);
+    } catch {
+      setCopiedCheckBlink(false);
     }
   };
 
@@ -701,6 +714,18 @@ export function CompanionClient({
                               : t.shareWarningBtn}
                           </BitButton>
                         )}
+
+                        <BitButton
+                          variant="warning"
+                          size="sm"
+                          onClick={() =>
+                            void handleCopyCheckBlink(checkData.snapshot.mint)
+                          }
+                        >
+                          {copiedCheckBlink
+                            ? t.copiedCheckBlinkBtn
+                            : t.copyCheckBlinkBtn}
+                        </BitButton>
 
                         {checkData.snapshot.topPoolAddress && (
                           <BitLinkButton

@@ -1,8 +1,20 @@
 {
   "rules": [
     {
-      "pathPattern": "/companion*",
-      "apiPath": "/api/actions/case/*"
+      "pathPattern": "/companion",
+      "apiPath": "/api/actions/check"
+    },
+    {
+      "pathPattern": "/check/*",
+      "apiPath": "/api/actions/check/*"
+    },
+    {
+      "pathPattern": "/api/actions/check",
+      "apiPath": "/api/actions/check"
+    },
+    {
+      "pathPattern": "/api/actions/check/*",
+      "apiPath": "/api/actions/check/*"
     },
     {
       "pathPattern": "/case/*",
