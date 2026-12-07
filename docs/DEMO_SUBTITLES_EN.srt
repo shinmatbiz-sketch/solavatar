@@ -11,7 +11,7 @@ app without help, with zero jargon or ten-tab dashboards?
 3
 00:00:14,571 --> 00:00:22,955
 Right on the home page, CoinGecko powers our live SOL mood, quick presets,
-and a direct one-step token safety bar in Famicom and Game Boy themes.
+and a direct one-step token safety bar in an 8-bit retro UI.
 
 4
 00:00:22,955 --> 00:00:28,803
@@ -101,7 +101,7 @@ scroll so mobile first paint stays fast.
 21
 00:02:26,804 --> 00:02:35,457
 Under the hood, fourteen server-side CoinGecko endpoints run behind per-IP
-rate limits, automatic GeckoTerminal fallback, and 176 passing Vitest tests.
+rate limits, automatic GeckoTerminal fallback, and 175 passing Vitest tests.
 
 22
 00:02:35,457 --> 00:02:43,939

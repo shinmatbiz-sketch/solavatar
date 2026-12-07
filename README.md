@@ -4,7 +4,7 @@
 
 > **Track**: [Long Tail: Consumer Apps with CoinGecko Data](https://superteam.fun/earn/listing/long-tail-consumer-apps-with-coingecko-data)  
 > **Live Web App**: [https://solavatar.vercel.app/](https://solavatar.vercel.app/) · **Pre-Swap Safety Blink (`dial.to`)**: [Open in dial.to](https://dial.to/?action=solana-action:https%3A%2F%2Fsolavatar.vercel.app%2Fapi%2Factions%2Fcheck)  
-> **UI**: `8bitcn-ui × NES.css` Hybrid 8-bit Retro UI (`FC` Famicom Dark / `GB` Game Boy Green LCD) · **3D-Default Voxel Avatars** (with 2D Pixel Toggle)
+> **UI**: `8bitcn-ui × NES.css` Hybrid 8-bit Retro Dark UI · **3D-Default Voxel Avatars** (with 2D Pixel Toggle)
 
 ---
 
@@ -31,7 +31,7 @@ Solavatar は、暗号資産の初心者でも専門用語や複雑なチャー�
 - **3D VS アリーナ（`/playground`） ＆ アバターメーカー（`/avatar`）**:
   - ターン制 3D ボクセルバトルにリアルタイム CoinGecko 相場から決まる **市場天候効果**（☀️ 強気 / ⛈️ 嵐 / 🌤️ 凪）、6 属性 3D 必殺演出、8-bit Web Audio SE、手動 2D スプライト切替、動的 OGP カード共有、Minecraft 互換スキン（PNG）ダウンロードを備えています。
 - **統一された 8-bit レトロ UI ＆ 保護設計（`8bitcn-ui × NES.css`）**:
-  - ヘッダーの **`FC | GB`**（ファミコンダーク / ゲームボーイ液晶）と **`JPN | ENG`** バイリンガル切替、モバイル下部タブ、IP ごとの API レート制限＆CoinGecko → GeckoTerminal 自動フォールバックにより、誰でも迷わず安定して利用できます。
+  - ヘッダーの **`JPN | ENG`** バイリンガル切替、モバイル下部タブ、IP ごとの API レート制限＆CoinGecko → GeckoTerminal 自動フォールバックにより、誰でも迷わず安定して利用できます。
 
 ### ステータス対応表
 
@@ -113,7 +113,7 @@ Solavatar is a retro 8-bit Web application built on Solana that turns complex on
 - **3D VS Arena (`/playground`) & Avatar Maker (`/avatar`)**:
   - Turn-based 3D voxel battles driven by live CoinGecko market weather (`Sunny`, `Calm`, `Stormy`), 6 elemental 3D skill VFX, 8-bit Web Audio SE, instant 2D sprite toggling, dynamic OGP battle cards, and downloadable Minecraft-compatible PNG skins.
 - **Retro 8-bit UI & Production Guardrails (`8bitcn-ui × NES.css`)**:
-  - Dual **Famicom Dark (`FC`) / Game Boy Green LCD (`GB`)** themes, complete **ENG / JPN** localization, token-check-first desktop & mobile navigation, strict server-side API keys, per-IP rate limiting, automatic GeckoTerminal public fallback, and 176 passing Vitest unit tests.
+  - Consistent 8-bit dark retro styling, complete **ENG / JPN** localization, token-check-first desktop & mobile navigation, strict server-side API keys, per-IP rate limiting, automatic GeckoTerminal public fallback, and 175 passing Vitest unit tests.
 
 ### Run it in 3 Steps
 
@@ -185,8 +185,8 @@ While Solavatar's core deterministic avatar generator, skin synthesizer (`data/s
    - **Weekly Wallet Digest (`src/lib/walletDigest.ts`, `WeeklyWalletDigestCard.tsx`)**: Translates portfolio value, top holding share, biggest price movers, Realized/Unrealized PnL, and liquidity safety counts into a plain-language summary card with 1-click digest copy.
    - Integrates CoinGecko `/onchain/wallets/{address}/balances?networks=solana` and `/onchain/wallets/{address}/pnl?networks=solana` into the Status Sheet with per-token liquidity safety tags, portfolio safety counts, Realized/Unrealized PnL, `LIVE 24H` badges, and `GT ↗` / `Check` links.
    - Live CoinGecko / GeckoTerminal **Arena Market Weather** (`deriveMarketCondition`) modifying battle ATK/DEF/CRIT/EVADE modifiers and rendered in Arena Select & Battle HUDs.
-5. **`8bitcn-ui × NES.css` Hybrid UI, `FC | GB` Theme Switcher & 3D-Default Avatars**:
-   - Custom pixel-notched 8-bit primitives (`src/components/ui/8bit/`), `FC` Famicom Dark / `GB` Game Boy LCD switcher (`src/components/theme/`), complete `ENG / JPN` localization, mobile-polished `Navbar`, and WebGL leak-free 3D-default avatars with manual 2D switching across all pages.
+5. **`8bitcn-ui × NES.css` Hybrid UI & 3D-Default Avatars**:
+   - Custom pixel-notched 8-bit primitives (`src/components/ui/8bit/`), consistent 8-bit dark palette, complete `ENG / JPN` localization, mobile-polished `Navbar`, and WebGL leak-free 3D-default avatars with manual 2D switching across all pages.
 
 ---
 

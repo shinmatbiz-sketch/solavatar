@@ -3,7 +3,7 @@
 - **応募トラック**: [Long Tail: Consumer Apps with CoinGecko Data](https://superteam.fun/earn/listing/long-tail-consumer-apps-with-coingecko-data)（賞金総額 `$27.31K` / 提出締切：**2026-12-15 23:59 UTC**）
 - **対象アプリ**: **Solavatar**（[https://solavatar.vercel.app/](https://solavatar.vercel.app/)）
 - **収録動画尺**: **2分52秒（`00:02:52`）** ※公式 3 分上限に対して 8 秒マージン
-- **収録設定**: `1440×900` ／ 英語 UI（`ENG`）／ デフォルト `FC`（Scene 1 で `GB` 切替披露）・デフォルト `3D`（Scene 4 で `2D` 切替披露）／ 本番環境 `https://solavatar.vercel.app/` 録画 ＋ 英語字幕（[DEMO_SUBTITLES_EN.srt](DEMO_SUBTITLES_EN.srt)）＋ AI 英語音声（`gemini-3.8-flash-tts` / `Puck`）
+- **収録設定**: `1440×900` ／ 英語 UI（`ENG`）／ デフォルト `3D`（Scene 4 で `2D` 切替披露）／ 本番環境 `https://solavatar.vercel.app/` 録画 ＋ 英語字幕（[DEMO_SUBTITLES_EN.srt](DEMO_SUBTITLES_EN.srt)）＋ AI 英語音声（`gemini-3.8-flash-tts` / `Puck`）
 
 ---
 
@@ -15,7 +15,7 @@
 | **Usefulness**<br>*"Would someone use it next week?"* | 単発チェッカーで終わらない「毎週戻る理由」として、**毎日 3 問の 60 秒 Rug Detective クイズ**（`megafilter` 出題・8-bit ステータステーブル）と、**Weekly Wallet Digest**、**市場天候連動 3D バトル** を **Scene 3〜4** で実演。 |
 | **CoinGecko Data at Work** | サーバー側で **14 本の CoinGecko API エンドポイント**（`megafilter`, `wallets/balances`, `wallets/pnl`, `token_price`, `tokens/info`, `top_holders`, `trades`, `ohlcv`, `trending_pools`, `search/pools`, `simple/price` 等）が安全チェック・RWA 比較・クイズ・ウォレットノートを駆動していることを **Scene 2〜5** で実演。 |
 | **Solana Integration** | Mainnet JSON-RPC（Mint/Freeze 権限監査＋`Dollar Coin` / `Wrapped Asset` / `Tokenized Stock` 仕様解説）、Helius＋CoinGecko ウォレット分析、Phantom ＋ Devnet Metaplex Core NFT、そして **2 種類の Solana Actions / Blinks**（署名不要 Mainnet 安全チェック `/api/actions/check` ＆ Devnet SPL Memo クイズ `/api/actions/case/[pool]`）を **Scene 2〜4** で提示。 |
-| **Execution & Compliance** | 全 14 エンドポイントのサーバー側実行（API キー非露出）、IP レート制限＋自動 GeckoTerminal フォールバック、**176 本の Vitest 自動テスト合格**、12/1 以降ベースライン（`e9d4dbe..HEAD`）検証可能、全画面＆Blink での公式帰属＆免責、さらに **Raw Evidence ドロワー** による判定根拠公開を **Scene 2 & 5** で訴求。 |
+| **Execution & Compliance** | 全 14 エンドポイントのサーバー側実行（API キー非露出）、IP レート制限＋自動 GeckoTerminal フォールバック、**175 本の Vitest 自動テスト合格**、12/1 以降ベースライン（`e9d4dbe..HEAD`）検証可能、全画面＆Blink での公式帰属＆免責、さらに **Raw Evidence ドロワー** による判定根拠公開を **Scene 2 & 5** で訴求。 |
 
 ---
 
@@ -23,15 +23,14 @@
 
 ### 0:00 – 0:29｜Scene 1 — Live Consumer Hub & Zero-Jargon Entry (`/`)
 - **画面操作**:
-  1. `https://solavatar.vercel.app/` を **`ENG`** ＋ **`FC`** モードで表示。Live Consumer Hub（SOL ライブ相場ムード、直接診断バー `#home-token-check-input`、`SOL / BTC / ETH / JUP / BONK` プリセット、トレンド銘柄）を提示。
+  1. `https://solavatar.vercel.app/` を **`ENG`** モードで表示。Live Consumer Hub（SOL ライブ相場ムード、直接診断バー `#home-token-check-input`、`SOL / BTC / ETH / JUP / BONK` プリセット、トレンド銘柄）を提示。
   2. スクロールして遅延ハイドレーションされる **4 体の 3D ボクセルアバター** を見せ、トップに戻る。
-  3. ヘッダー **`FC | GB`** トグルでゲームボーイ風グリーン液晶（`GB`）へ 2 秒切り替え、すぐ **`FC`** へ戻す。
-  4. `#home-token-check-input` に **`NVDAx`** を入力し **`🛡️ Check Now`** をクリック。
+  3. `#home-token-check-input` に **`NVDAx`** を入力し **`🛡️ Check Now`** をクリック。
 - **画面キャプション**: `Superteam Earn × CoinGecko Long Tail Hackathon — Consumer Apps Track (solavatar.vercel.app)`
 - **英語ナレーション（0:00.0 – 0:28.8）**:
   > For the Superteam Earn CoinGecko Long Tail Hackathon, we built Solavatar for Consumer Apps — live now at solavatar.vercel.app.
   > Your judging lens asks: can a crypto newcomer use this app without help, with zero jargon or ten-tab dashboards?
-  > Right on the home page, CoinGecko powers our live SOL mood, quick presets, and a direct one-step token safety bar in Famicom and Game Boy themes.
+  > Right on the home page, CoinGecko powers our live SOL mood, quick presets, and a direct one-step token safety bar in an 8-bit retro UI.
   > Let's type NVDAx — a Solana tokenized stock — straight into the home bar and check it before swapping.
 
 ---
@@ -85,9 +84,9 @@
 ### 2:27 – 2:52｜Scene 5 — Execution, Quota Safety & Closing Commitment (`/`)
 - **画面操作**:
   1. `https://solavatar.vercel.app/` のトップ Consumer Hub に戻り、公式 CoinGecko / GeckoTerminal SVG 帰属ロックアップ・独自算出免責表示を中心に据え、アバター一覧へスクロールしてトップに戻して締める。
-- **画面キャプション**: `14 CoinGecko Endpoints · Rate-Limited + Public Fallback · 176 Tests Passing · solavatar.vercel.app`
+- **画面キャプション**: `14 CoinGecko Endpoints · Rate-Limited + Public Fallback · 175 Tests Passing · solavatar.vercel.app`
 - **英語ナレーション（2:26.8 – 2:51.5）**:
-  > Under the hood, fourteen server-side CoinGecko endpoints run behind per-IP rate limits, automatic GeckoTerminal fallback, and 176 passing Vitest tests.
+  > Under the hood, fourteen server-side CoinGecko endpoints run behind per-IP rate limits, automatic GeckoTerminal fallback, and 175 passing Vitest tests.
   > Every screen and Blink carries official CoinGecko and GeckoTerminal attribution, clear custom-score disclaimers, and verifiable Dec 1st Git history.
   > Thank you Superteam Earn and CoinGecko — Solavatar is live at solavatar.vercel.app and built to help everyday Solana users stay safe.
 
@@ -99,7 +98,7 @@
 |---:|---|---|
 | 1 | `00:00:00,000 --> 00:00:08,095` | For the Superteam Earn CoinGecko Long Tail Hackathon, we built Solavatar for Consumer Apps — live now at solavatar.vercel.app. |
 | 2 | `00:00:08,095 --> 00:00:14,571` | Your judging lens asks: can a crypto newcomer use this app without help, with zero jargon or ten-tab dashboards? |
-| 3 | `00:00:14,571 --> 00:00:22,955` | Right on the home page, CoinGecko powers our live SOL mood, quick presets, and a direct one-step token safety bar in Famicom and Game Boy themes. |
+| 3 | `00:00:14,571 --> 00:00:22,955` | Right on the home page, CoinGecko powers our live SOL mood, quick presets, and a direct one-step token safety bar in an 8-bit retro UI. |
 | 4 | `00:00:22,955 --> 00:00:28,803` | Let's type NVDAx — a Solana tokenized stock — straight into the home bar and check it before swapping. |
 | 5 | `00:00:29,353 --> 00:00:35,883` | Solavatar translates CoinGecko Onchain data and Solana Mainnet RPC into six plain-English cards and one clear traffic light. |
 | 6 | `00:00:35,883 --> 00:00:44,467` | For verified Token-2022 stocks like NVDAx, we compare the Solana DEX price directly against CoinGecko's spot reference so newcomers see off-market spreads upfront. |
@@ -117,7 +116,7 @@
 | 18 | `00:02:05,862 --> 00:02:13,063` | A new Weekly Wallet Digest summarizes total value, top movers, and holding safety in plain English with one-click note copy. |
 | 19 | `00:02:13,063 --> 00:02:21,542` | For fun, our 3D VS Arena reads live CoinGecko market weather to shift battle buffs, with instant 2D sprite toggling and Devnet Metaplex Core NFTs. |
 | 20 | `00:02:21,542 --> 00:02:26,254` | On the home page, 3D avatars lazy-load on scroll so mobile first paint stays fast. |
-| 21 | `00:02:26,804 --> 00:02:35,457` | Under the hood, fourteen server-side CoinGecko endpoints run behind per-IP rate limits, automatic GeckoTerminal fallback, and 176 passing Vitest tests. |
+| 21 | `00:02:26,804 --> 00:02:35,457` | Under the hood, fourteen server-side CoinGecko endpoints run behind per-IP rate limits, automatic GeckoTerminal fallback, and 175 passing Vitest tests. |
 | 22 | `00:02:35,457 --> 00:02:43,939` | Every screen and Blink carries official CoinGecko and GeckoTerminal attribution, clear custom-score disclaimers, and verifiable Dec 1st Git history. |
 | 23 | `00:02:43,939 --> 00:02:51,511` | Thank you Superteam Earn and CoinGecko — Solavatar is live at solavatar.vercel.app and built to help everyday Solana users stay safe. |
 
@@ -125,6 +124,6 @@
 
 ## 収録・検証チェックリスト
 - [x] 本番公開 URL（`https://solavatar.vercel.app/`）上で全機能を収録
-- [x] 画面サイズ `1440×900`、UI 言語 **`ENG`**、テーマ初期値 **`FC`**
+- [x] 画面サイズ `1440×900`、UI 言語 **`ENG`**
 - [x] `.env.local` や API キー、NSFW トレンドが一切映り込まないこと
 - [x] 合成後の動画再生時間が `03:00` 以内（`02:52`）で、AI 英語音声・焼き込み英語字幕が同期していること

@@ -4,7 +4,6 @@ import { Navbar } from '@/components/Navbar';
 import { BottomNav } from '@/components/BottomNav';
 import { WalletProvider } from '@/components/wallet/WalletProvider';
 import { LanguageProvider } from '@/components/i18n/LanguageProvider';
-import { RetroThemeProvider } from '@/components/theme/RetroThemeProvider';
 import { getServerLocale } from '@/lib/i18n/server';
 import { getMessages } from '@/lib/i18n/messages';
 
@@ -40,15 +39,13 @@ export default async function RootLayout({
       </head>
       <body className="min-h-full flex flex-col">
         <LanguageProvider initialLocale={locale}>
-          <RetroThemeProvider>
-            <WalletProvider>
-              <Navbar />
-              <div className="flex-1 flex flex-col pb-[calc(var(--bottom-nav-h)+env(safe-area-inset-bottom))] md:pb-0">
-                {children}
-              </div>
-              <BottomNav />
-            </WalletProvider>
-          </RetroThemeProvider>
+          <WalletProvider>
+            <Navbar />
+            <div className="flex-1 flex flex-col pb-[calc(var(--bottom-nav-h)+env(safe-area-inset-bottom))] md:pb-0">
+              {children}
+            </div>
+            <BottomNav />
+          </WalletProvider>
         </LanguageProvider>
       </body>
     </html>

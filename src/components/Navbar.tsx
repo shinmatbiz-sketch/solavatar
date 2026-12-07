@@ -1,7 +1,6 @@
 'use client';
 
 import { useLanguage } from './i18n/LanguageProvider';
-import { useRetroTheme } from './theme/RetroThemeProvider';
 import { getMessages } from '@/lib/i18n/messages';
 
 import Link from 'next/link';
@@ -68,7 +67,6 @@ export function Navbar() {
   };
 
   const { locale, setLocale } = useLanguage();
-  const { theme, setTheme } = useRetroTheme();
   const t = getMessages(locale).nav;
 
   const homeHref = connectedAddress ? `/w/${connectedAddress}` : '/';
@@ -124,40 +122,6 @@ export function Navbar() {
       </div>
 
       <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
-        <div
-          role="group"
-          aria-label="8-bit Palette Theme"
-          className="inline-flex items-center gap-0.5 sm:gap-1 border-2 border-line bg-bg p-0.5 sm:p-1 font-arcade text-[9px] sm:text-[10px]"
-        >
-          <button
-            type="button"
-            onClick={() => setTheme('famicom')}
-            aria-pressed={theme === 'famicom'}
-            title="Famicom Dark"
-            className={`px-1.5 sm:px-2 py-0.5 sm:py-1 cursor-pointer ${
-              theme === 'famicom'
-                ? 'bg-primary text-[#111318] font-bold'
-                : 'text-muted hover:text-ink'
-            }`}
-          >
-            FC
-          </button>
-          <span className="text-line/70 select-none" aria-hidden="true">|</span>
-          <button
-            type="button"
-            onClick={() => setTheme('gameboy')}
-            aria-pressed={theme === 'gameboy'}
-            title="Game Boy Green"
-            className={`px-1.5 sm:px-2 py-0.5 sm:py-1 cursor-pointer ${
-              theme === 'gameboy'
-                ? 'bg-accent text-[#111318] font-bold'
-                : 'text-muted hover:text-ink'
-            }`}
-          >
-            GB
-          </button>
-        </div>
-
         <div
           role="group"
           aria-label={t.langSwitchAria}

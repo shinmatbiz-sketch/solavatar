@@ -20,21 +20,6 @@
   --bottom-nav-h: 60px;
 }
 
-:root[data-retro-theme='gameboy'] {
-  --bg: #0f380f;
-  --surface: #1b4d1b;
-  --surface-2: #245c24;
-  --line: #9bbc0f;
-  --line-dim: #6f9416;
-  --ink: #e0f8d0;
-  --muted: #a9cc58;
-  --accent: #9bbc0f;
-  --accent-dim: #6f9416;
-  --primary: #8bac0f;
-  --amber: #f2e86d;
-  --danger: #ff8e6e;
-}
-
 @theme {
   --font-pixel: "DotGothic16", "Press Start 2P", "MS Gothic", monospace;
   --font-arcade: "Press Start 2P", "DotGothic16", "MS Gothic", monospace;
