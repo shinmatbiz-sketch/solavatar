@@ -81,6 +81,63 @@ describe('tokenSafety', () => {
     expect(report.overall).toBe('safe');
   });
 
+  test('treats known bridged/custodial wrapped asset authorities (BTC/ETH) as safe', () => {
+    const btcAuth: MintAuthorityInfo = {
+      mint: 'cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij',
+      isKnownStablecoin: false,
+      isKnownWrappedAsset: true,
+      rpcReachable: true,
+      decimals: 8,
+      supplyFormatted: '10K',
+      mintAuthority: 'CoinbaseMint111',
+      freezeAuthority: 'CoinbaseFreeze111',
+    };
+    const report = evaluateTokenSafety(
+      {
+        ...BASE_SNAPSHOT,
+        mint: btcAuth.mint,
+        symbol: 'cbBTC',
+        poolTvlUsd: 1_300_000,
+      },
+      btcAuth,
+      {
+        topNonPoolHolderPct: 65.0,
+        top10DistributionPct: 80,
+        peakDrawdown4hPct: 1.5,
+        sellVolumePct: 72,
+        sampledTradesCount: 80,
+        anomalousCount: 0,
+        gtScore: 79.22,
+        holdersSource: 'coingecko_top_holders',
+      },
+    );
+    const authCheck = report.checks.find((c) => c.id === 'authorities');
+    expect(authCheck?.status).toBe('safe');
+    expect(authCheck?.metricValue).toBe('Wrapped Asset');
+    expect(report.overall).toBe('safe');
+
+    const crashReport = evaluateTokenSafety(
+      {
+        ...BASE_SNAPSHOT,
+        mint: btcAuth.mint,
+        symbol: 'cbBTC',
+        poolTvlUsd: 1_300_000,
+      },
+      btcAuth,
+      {
+        topNonPoolHolderPct: 65.0,
+        top10DistributionPct: 80,
+        peakDrawdown4hPct: 50,
+        sellVolumePct: 72,
+        sampledTradesCount: 80,
+        anomalousCount: 0,
+        gtScore: 79.22,
+        holdersSource: 'coingecko_top_holders',
+      },
+    );
+    expect(crashReport.overall).toBe('danger');
+  });
+
   test('computes quick-buy estimate across fiat currencies and pool impact', () => {
     const estJpy = estimateQuickBuy(15_000, 150, 50, 1_000_000);
     expect(estJpy.usdAmount).toBeCloseTo(100, 5);

@@ -29,7 +29,7 @@ export default async function Home() {
   ]);
   const msg = getMessages(locale);
 
-  const quickPresets = COMPANION_PRESET_TOKENS.slice(0, 3);
+  const quickPresets = COMPANION_PRESET_TOKENS.slice(0, 5);
   const liveTrending = pulse ? pulse.trendingTokens.slice(0, 3) : [];
   const moodEmoji =
     pulse?.mood === 'sunny' ? '☀️' : pulse?.mood === 'stormy' ? '⛈️' : '🌤️';

@@ -101,6 +101,9 @@ export function evaluateTokenSafety(
     if (auth.isKnownStablecoin) {
       authStatus = 'safe';
       authLabel = 'Dollar Coin';
+    } else if (auth.isKnownWrappedAsset) {
+      authStatus = 'safe';
+      authLabel = 'Wrapped Asset';
     } else if (auth.mintAuthority || auth.freezeAuthority) {
       authStatus = 'danger';
       authLabel =
@@ -122,12 +125,16 @@ export function evaluateTokenSafety(
 
   // Optional 5 & 6: Deep forensics checks from Rug Detective engine
   if (forensicsExtra) {
-    const mintActive = !auth.isKnownStablecoin && Boolean(auth.mintAuthority);
-    const freezeActive = !auth.isKnownStablecoin && Boolean(auth.freezeAuthority);
+    const isTrustedIssuer =
+      auth.isKnownStablecoin || Boolean(auth.isKnownWrappedAsset);
+    const mintActive = !isTrustedIssuer && Boolean(auth.mintAuthority);
+    const freezeActive = !isTrustedIssuer && Boolean(auth.freezeAuthority);
     const isBlueChip =
       (snapshot.poolAgeDays ?? 0) >= 30 &&
-      snapshot.poolTvlUsd >= 2_000_000 &&
-      (forensicsExtra.gtScore === null || forensicsExtra.gtScore >= 80) &&
+      snapshot.poolTvlUsd >= (isTrustedIssuer ? 1_000_000 : 2_000_000) &&
+      (isTrustedIssuer ||
+        forensicsExtra.gtScore === null ||
+        forensicsExtra.gtScore >= 80) &&
       !mintActive &&
       !freezeActive &&
       forensicsExtra.peakDrawdown4hPct < 20 &&

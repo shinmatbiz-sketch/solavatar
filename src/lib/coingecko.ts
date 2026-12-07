@@ -14,8 +14,16 @@ export const KNOWN_STABLECOIN_MINTS = new Set<string>([
   'USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA', // USDS
 ]);
 
+export const KNOWN_WRAPPED_ASSET_MINTS = new Set<string>([
+  'cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij', // Coinbase Wrapped BTC (cbBTC)
+  '3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh', // Wrapped BTC (Wormhole)
+  '7vfCXTUXx5WJV5JADk17DUJ4ksgau7utNKj4b963voxs', // Wrapped Ether (Wormhole)
+]);
+
 export const COMPANION_PRESET_TOKENS = [
   { symbol: 'SOL', name: 'Solana', mint: WRAPPED_SOL_MINT },
+  { symbol: 'BTC', name: 'Bitcoin (cbBTC)', mint: 'cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij' },
+  { symbol: 'ETH', name: 'Ethereum (WETH)', mint: '7vfCXTUXx5WJV5JADk17DUJ4ksgau7utNKj4b963voxs' },
   { symbol: 'JUP', name: 'Jupiter', mint: 'JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN' },
   { symbol: 'BONK', name: 'Bonk', mint: 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263' },
   { symbol: 'RAY', name: 'Raydium', mint: '4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R' },
@@ -116,6 +124,7 @@ export interface TokenOnchainSnapshot {
 export interface MintAuthorityInfo {
   mint: string;
   isKnownStablecoin: boolean;
+  isKnownWrappedAsset?: boolean;
   rpcReachable: boolean;
   decimals: number | null;
   supplyFormatted: string | null;
@@ -535,6 +544,15 @@ export async function resolveSolanaMintInput(
   );
   if (preset) return preset.mint;
   if (upper === 'USDT') return 'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB';
+  if (upper === 'BTC' || upper === 'BITCOIN' || upper === 'CBBTC') {
+    return 'cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij';
+  }
+  if (upper === 'WBTC') {
+    return '3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh';
+  }
+  if (upper === 'ETH' || upper === 'ETHEREUM' || upper === 'WETH') {
+    return '7vfCXTUXx5WJV5JADk17DUJ4ksgau7utNKj4b963voxs';
+  }
 
   // 2. Extract address from GeckoTerminal / Solscan / Birdeye URLs
   const tokenUrlMatch = trimmed.match(/\/tokens?\/([1-9A-HJ-NP-Za-km-z]{32,44})/i);
@@ -783,6 +801,7 @@ export async function inspectSolanaMintAuthorities(
 ): Promise<MintAuthorityInfo> {
   const clean = mint.trim();
   const isKnownStablecoin = KNOWN_STABLECOIN_MINTS.has(clean);
+  const isKnownWrappedAsset = KNOWN_WRAPPED_ASSET_MINTS.has(clean);
   const rpcUrl = (
     process.env.SOLANA_MAINNET_RPC_URL ||
     process.env.SOLANA_RPC_URL ||
@@ -829,6 +848,7 @@ export async function inspectSolanaMintAuthorities(
       return {
         mint: clean,
         isKnownStablecoin,
+        isKnownWrappedAsset,
         rpcReachable: true,
         decimals: null,
         supplyFormatted: null,
@@ -847,6 +867,7 @@ export async function inspectSolanaMintAuthorities(
     return {
       mint: clean,
       isKnownStablecoin,
+      isKnownWrappedAsset,
       rpcReachable: true,
       decimals,
       supplyFormatted,
@@ -858,6 +879,7 @@ export async function inspectSolanaMintAuthorities(
     return {
       mint: clean,
       isKnownStablecoin,
+      isKnownWrappedAsset,
       rpcReachable: false,
       decimals: null,
       supplyFormatted: null,

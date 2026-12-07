@@ -41,11 +41,13 @@ export function classifyCase(evidence: ForensicsEvidence): CaseVerdictEvaluation
   const { pool, candles5m, trades, tokenInfo, holders, rpcAudit } = evidence;
   const peakDrawdownPct = computeDrawdownFromPeak(candles5m);
 
+  const isTrustedIssuer =
+    rpcAudit.isKnownStablecoin || Boolean(rpcAudit.isKnownWrappedAsset);
   const mintActive =
-    !rpcAudit.isKnownStablecoin &&
+    !isTrustedIssuer &&
     Boolean(rpcAudit.mintAuthority || tokenInfo.cgMintAuthority);
   const freezeActive =
-    !rpcAudit.isKnownStablecoin &&
+    !isTrustedIssuer &&
     Boolean(rpcAudit.freezeAuthority || tokenInfo.cgFreezeAuthority);
   const isHoneypot = tokenInfo.isHoneypot === true;
   const lowGtScore = tokenInfo.gtScore !== null && tokenInfo.gtScore < 45;
@@ -56,8 +58,10 @@ export function classifyCase(evidence: ForensicsEvidence): CaseVerdictEvaluation
   const isSevereCrash = peakDrawdownPct >= 45 || pool.priceChange24hPct <= -45;
   const isBlueChipHealthy =
     isMature &&
-    pool.tvlUsd >= 2_000_000 &&
-    (tokenInfo.gtScore === null || tokenInfo.gtScore >= 80) &&
+    pool.tvlUsd >= (isTrustedIssuer ? 1_000_000 : 2_000_000) &&
+    (isTrustedIssuer ||
+      tokenInfo.gtScore === null ||
+      tokenInfo.gtScore >= 80) &&
     !mintActive &&
     !freezeActive &&
     !isHoneypot &&
@@ -336,11 +340,13 @@ export function buildCaseFile(
   const evaluation = classifyCase(evidence);
   const { pool, candles5m, trades, tokenInfo, holders, rpcAudit } = evidence;
 
+  const isTrustedIssuer =
+    rpcAudit.isKnownStablecoin || Boolean(rpcAudit.isKnownWrappedAsset);
   const mintActive =
-    !rpcAudit.isKnownStablecoin &&
+    !isTrustedIssuer &&
     Boolean(rpcAudit.mintAuthority || tokenInfo.cgMintAuthority);
   const freezeActive =
-    !rpcAudit.isKnownStablecoin &&
+    !isTrustedIssuer &&
     Boolean(rpcAudit.freezeAuthority || tokenInfo.cgFreezeAuthority);
 
   const codename = CODENAMES[(caseNumber - 1) % CODENAMES.length];

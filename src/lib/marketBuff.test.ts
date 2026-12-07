@@ -72,6 +72,21 @@ describe('formatFriendlyApiError', () => {
 describe('resolveSolanaMintInput', () => {
   test('resolves preset symbols and GeckoTerminal token URLs without network', async () => {
     expect(await resolveSolanaMintInput('sol')).toBe(WRAPPED_SOL_MINT);
+    expect(await resolveSolanaMintInput('btc')).toBe(
+      'cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij',
+    );
+    expect(await resolveSolanaMintInput('cbBTC')).toBe(
+      'cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij',
+    );
+    expect(await resolveSolanaMintInput('WBTC')).toBe(
+      '3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh',
+    );
+    expect(await resolveSolanaMintInput('eth')).toBe(
+      '7vfCXTUXx5WJV5JADk17DUJ4ksgau7utNKj4b963voxs',
+    );
+    expect(await resolveSolanaMintInput('WETH')).toBe(
+      '7vfCXTUXx5WJV5JADk17DUJ4ksgau7utNKj4b963voxs',
+    );
     expect(await resolveSolanaMintInput('JUP')).toBe(
       'JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN',
     );
