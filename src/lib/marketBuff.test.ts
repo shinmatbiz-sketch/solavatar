@@ -1,6 +1,9 @@
 import { describe, expect, test } from 'vitest';
 import {
+  DEFAULT_FIAT_RATES,
+  detectPreferredFiatCurrency,
   formatFriendlyApiError,
+  rankSearchPoolCandidates,
   resolveSolanaMintInput,
   WRAPPED_SOL_MINT,
   type MarketPulse,
@@ -13,7 +16,7 @@ function makePulse(mood: MarketPulse['mood'], change: number): MarketPulse {
     solPriceUsd: 145.5,
     solChange24hPct: change,
     mood,
-    rates: { USD: 1, JPY: 150, EUR: 0.92 },
+    rates: DEFAULT_FIAT_RATES,
     trendingTokens: [
       {
         mint: 'JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN',
@@ -95,5 +98,75 @@ describe('resolveSolanaMintInput', () => {
         'https://www.geckoterminal.com/solana/tokens/DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263',
       ),
     ).toBe('DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263');
+  });
+});
+
+describe('rankSearchPoolCandidates (lookalike guard)', () => {
+  test('prefers exact symbol match & higher TVL over low-TVL lookalikes', () => {
+    const fakeMint = 'FakePengu1111111111111111111111111111111111';
+    const realMint = '2zMMhcVQEXDtdE6vsFS7S7D5oUodfJHE8vd1gnBouauv';
+    const solQuote = `solana_${WRAPPED_SOL_MINT}`;
+
+    const candidates = rankSearchPoolCandidates(
+      'PENGU',
+      [
+        {
+          id: 'solana_pool_fake',
+          attributes: {
+            name: 'PENGUIN / SOL',
+            reserve_in_usd: '12000',
+            volume_usd: { h24: '40000' },
+          },
+          relationships: {
+            base_token: { data: { id: `solana_${fakeMint}` } },
+            quote_token: { data: { id: solQuote } },
+          },
+        },
+        {
+          id: 'solana_pool_real',
+          attributes: {
+            name: 'PENGU / SOL',
+            reserve_in_usd: '1950000',
+            volume_usd: { h24: '122000' },
+          },
+          relationships: {
+            base_token: { data: { id: `solana_${realMint}` } },
+            quote_token: { data: { id: solQuote } },
+          },
+        },
+      ],
+      [
+        {
+          id: `solana_${fakeMint}`,
+          type: 'token',
+          attributes: { symbol: 'PENGUIN', name: 'Fake Penguin' },
+        },
+        {
+          id: `solana_${realMint}`,
+          type: 'token',
+          attributes: { symbol: 'PENGU', name: 'Pudgy Penguins' },
+        },
+      ],
+    );
+
+    expect(candidates).toHaveLength(2);
+    expect(candidates[0].mint).toBe(realMint);
+    expect(candidates[0].exactSymbolMatch).toBe(true);
+    expect(candidates[1].mint).toBe(fakeMint);
+    expect(candidates[1].exactSymbolMatch).toBe(false);
+  });
+});
+
+describe('detectPreferredFiatCurrency', () => {
+  test('maps global navigator languages cleanly', () => {
+    expect(detectPreferredFiatCurrency('ja-JP')).toBe('JPY');
+    expect(detectPreferredFiatCurrency('en-GB')).toBe('GBP');
+    expect(detectPreferredFiatCurrency('en-CA')).toBe('CAD');
+    expect(detectPreferredFiatCurrency('en-AU')).toBe('AUD');
+    expect(detectPreferredFiatCurrency('ms-MY')).toBe('MYR');
+    expect(detectPreferredFiatCurrency('en-NG')).toBe('NGN');
+    expect(detectPreferredFiatCurrency('fil-PH')).toBe('PHP');
+    expect(detectPreferredFiatCurrency('de-DE')).toBe('EUR');
+    expect(detectPreferredFiatCurrency('en-US')).toBe('USD');
   });
 });

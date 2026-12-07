@@ -16,23 +16,24 @@ export function BottomNav() {
   const homeHref = connectedAddress ? `/w/${connectedAddress}` : '/';
   const tabs = [
     {
+      href: '/companion',
+      icon: '🛡️',
+      label: t.mobileCompanion,
+      active: pathname.startsWith('/companion'),
+      disabled: false,
+    },
+    {
       href: homeHref,
       icon: '▚',
       label: t.mobileStatus,
       active: pathname === '/' || pathname.startsWith('/w/'),
+      disabled: false,
     },
     {
       href: '/playground',
       icon: '⚔️',
       label: t.mobilePlayground,
       active: pathname.startsWith('/playground'),
-      disabled: false,
-    },
-    {
-      href: '/companion',
-      icon: '🛡️',
-      label: t.mobileCompanion,
-      active: pathname.startsWith('/companion'),
       disabled: false,
     },
   ];

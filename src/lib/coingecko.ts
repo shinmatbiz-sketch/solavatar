@@ -33,7 +33,82 @@ export const COMPANION_PRESET_TOKENS = [
 
 export type DataSourceMode = 'pro' | 'demo' | 'public';
 export type MarketMood = 'sunny' | 'calm' | 'stormy';
-export type FiatCurrency = 'USD' | 'JPY' | 'EUR';
+
+export const SUPPORTED_FIAT_CURRENCIES = [
+  'USD',
+  'JPY',
+  'EUR',
+  'GBP',
+  'CAD',
+  'AUD',
+  'MYR',
+  'NGN',
+  'PHP',
+] as const;
+
+export type FiatCurrency = (typeof SUPPORTED_FIAT_CURRENCIES)[number];
+
+export const DEFAULT_FIAT_RATES: Record<FiatCurrency, number> = {
+  USD: 1,
+  JPY: 150,
+  EUR: 0.92,
+  GBP: 0.79,
+  CAD: 1.38,
+  AUD: 1.53,
+  MYR: 4.45,
+  NGN: 1550,
+  PHP: 58.0,
+};
+
+export const FIAT_CURRENCY_META: Record<
+  FiatCurrency,
+  { symbol: string; defaultSpend: string; highUnit?: boolean }
+> = {
+  USD: { symbol: '$', defaultSpend: '100' },
+  JPY: { symbol: '¥', defaultSpend: '10000', highUnit: true },
+  EUR: { symbol: '€', defaultSpend: '100' },
+  GBP: { symbol: '£', defaultSpend: '100' },
+  CAD: { symbol: 'C$', defaultSpend: '100' },
+  AUD: { symbol: 'A$', defaultSpend: '100' },
+  MYR: { symbol: 'RM', defaultSpend: '500' },
+  NGN: { symbol: '₦', defaultSpend: '100000', highUnit: true },
+  PHP: { symbol: '₱', defaultSpend: '5000', highUnit: true },
+};
+
+const EUROZONE_LANG_PREFIXES = new Set([
+  'de',
+  'fr',
+  'es',
+  'it',
+  'nl',
+  'pt',
+  'fi',
+  'el',
+  'sk',
+  'sl',
+  'et',
+  'lv',
+  'lt',
+  'ga',
+]);
+
+/** Detect default fiat display currency from a browser navigator language tag. */
+export function detectPreferredFiatCurrency(lang?: string | null): FiatCurrency {
+  const clean = (lang || '').trim().toLowerCase();
+  if (!clean) return 'USD';
+  if (clean.startsWith('ja')) return 'JPY';
+  if (clean === 'en-gb' || clean.startsWith('en-gb-')) return 'GBP';
+  if (clean === 'en-ca' || clean === 'fr-ca') return 'CAD';
+  if (clean === 'en-au') return 'AUD';
+  if (clean.startsWith('ms') || clean === 'en-my') return 'MYR';
+  if (clean === 'en-ng') return 'NGN';
+  if (clean.startsWith('fil') || clean.startsWith('tl') || clean === 'en-ph') {
+    return 'PHP';
+  }
+  const primary = clean.split(/[-_]/)[0];
+  if (EUROZONE_LANG_PREFIXES.has(primary)) return 'EUR';
+  return 'USD';
+}
 
 export interface CoinGeckoApiConfig {
   mode: DataSourceMode;
@@ -247,6 +322,35 @@ async function fetchJsonCached<T>(
   return reqPromise;
 }
 
+const RETRYABLE_QUOTA_OR_SERVER_RE = /HTTP (402|403|429|5\d{2})\b/;
+
+async function fetchOnchainJsonWithFallback<T>(
+  config: CoinGeckoApiConfig,
+  onchainPath: string,
+  ttlSeconds = 120,
+): Promise<{ data: T; mode: DataSourceMode }> {
+  const primaryUrl = buildOnchainUrl(config, onchainPath);
+  try {
+    const data = await fetchJsonCached<T>(primaryUrl, config.headers, ttlSeconds);
+    return { data, mode: config.mode };
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : '';
+    if (config.mode !== 'public' && RETRYABLE_QUOTA_OR_SERVER_RE.test(msg)) {
+      const gtUrl = buildOnchainUrl(
+        { mode: 'public', baseUrl: GT_PUBLIC_BASE, headers: { Accept: 'application/json' } },
+        onchainPath,
+      );
+      const data = await fetchJsonCached<T>(
+        gtUrl,
+        { Accept: 'application/json' },
+        ttlSeconds,
+      );
+      return { data, mode: 'public' };
+    }
+    throw err;
+  }
+}
+
 interface RawJsonApiItem {
   id?: string;
   type?: string;
@@ -338,40 +442,67 @@ export function normalizeTrendingTokens(payload: unknown): TrendingTokenItem[] {
   return out;
 }
 
+const FIAT_VS_CURRENCIES_PARAM = 'usd,jpy,eur,gbp,cad,aud,myr,ngn,php';
+
+function buildFiatMapFromCoinGeckoObj(
+  obj: Record<string, unknown> | undefined,
+): Record<FiatCurrency, number> | null {
+  if (!obj || typeof obj.jpy !== 'number') return null;
+  const out: Record<FiatCurrency, number> = { ...DEFAULT_FIAT_RATES, USD: 1 };
+  for (const cur of SUPPORTED_FIAT_CURRENCIES) {
+    if (cur === 'USD') continue;
+    const raw = obj[cur.toLowerCase()];
+    if (typeof raw === 'number' && Number.isFinite(raw) && raw > 0) {
+      out[cur] = raw;
+    }
+  }
+  return out;
+}
+
 export async function getFiatRates(): Promise<Record<FiatCurrency, number>> {
   const config = resolveCoinGeckoConfig();
   if (config.mode !== 'public') {
     try {
-      const url = `${config.baseUrl}/simple/price?ids=usd-coin&vs_currencies=usd,jpy,eur`;
+      const url = `${config.baseUrl}/simple/price?ids=usd-coin&vs_currencies=${FIAT_VS_CURRENCIES_PARAM}`;
       const res = await fetchJsonCached<{
-        'usd-coin'?: { usd?: number; jpy?: number; eur?: number };
+        'usd-coin'?: Record<string, unknown>;
       }>(url, config.headers, 300);
-      const u = res?.['usd-coin'];
-      if (u && typeof u.jpy === 'number' && typeof u.eur === 'number') {
-        return { USD: 1, JPY: u.jpy, EUR: u.eur };
-      }
+      const parsed = buildFiatMapFromCoinGeckoObj(res?.['usd-coin']);
+      if (parsed) return parsed;
     } catch {
       // fall through
     }
   }
 
   try {
-    const res = await fetch('https://api.frankfurter.app/latest?from=USD&to=JPY,EUR', {
-      headers: { Accept: 'application/json' },
-      signal: AbortSignal.timeout(6_000),
-    });
+    const res = await fetch(
+      'https://api.frankfurter.app/latest?from=USD&to=JPY,EUR,GBP,CAD,AUD,MYR,PHP',
+      {
+        headers: { Accept: 'application/json' },
+        signal: AbortSignal.timeout(6_000),
+      },
+    );
     if (res.ok) {
-      const json = (await res.json()) as { rates?: { JPY?: number; EUR?: number } };
-      if (typeof json?.rates?.JPY === 'number' && typeof json?.rates?.EUR === 'number') {
-        return { USD: 1, JPY: json.rates.JPY, EUR: json.rates.EUR };
+      const json = (await res.json()) as { rates?: Record<string, unknown> };
+      const r = json?.rates;
+      if (r && typeof r.JPY === 'number') {
+        const merged: Record<FiatCurrency, number> = { ...DEFAULT_FIAT_RATES, USD: 1 };
+        for (const cur of SUPPORTED_FIAT_CURRENCIES) {
+          if (cur === 'USD') continue;
+          const v = r[cur];
+          if (typeof v === 'number' && Number.isFinite(v) && v > 0) {
+            merged[cur] = v;
+          }
+        }
+        return merged;
       }
     }
   } catch {
     // fallback below
   }
 
-  const jpy = (await fetchUsdJpy()) ?? 150;
-  return { USD: 1, JPY: jpy, EUR: 0.92 };
+  const jpy = (await fetchUsdJpy()) ?? DEFAULT_FIAT_RATES.JPY;
+  return { ...DEFAULT_FIAT_RATES, JPY: jpy };
 }
 
 export async function getMarketPulse(): Promise<MarketPulse> {
@@ -379,39 +510,44 @@ export async function getMarketPulse(): Promise<MarketPulse> {
 
   let solPriceUsd = 0;
   let solChange24hPct = 0;
-  let rates: Record<FiatCurrency, number> = { USD: 1, JPY: 150, EUR: 0.92 };
+  let rates: Record<FiatCurrency, number> = { ...DEFAULT_FIAT_RATES };
 
   if (config.mode !== 'public') {
     try {
-      const url = `${config.baseUrl}/simple/price?ids=solana&vs_currencies=usd,jpy,eur&include_24hr_change=true`;
+      const url = `${config.baseUrl}/simple/price?ids=solana&vs_currencies=${FIAT_VS_CURRENCIES_PARAM}&include_24hr_change=true`;
       const data = await fetchJsonCached<{
-        solana?: {
-          usd?: number;
-          jpy?: number;
-          eur?: number;
-          usd_24h_change?: number;
-        };
+        solana?: Record<string, unknown>;
       }>(url, config.headers, 180);
       const s = data?.solana;
-      if (s && typeof s.usd === 'number' && s.usd > 0) {
-        solPriceUsd = s.usd;
-        solChange24hPct = typeof s.usd_24h_change === 'number' ? s.usd_24h_change : 0;
-        if (typeof s.jpy === 'number' && typeof s.eur === 'number') {
-          rates = { USD: 1, JPY: s.jpy / s.usd, EUR: s.eur / s.usd };
+      const usdVal = typeof s?.usd === 'number' ? s.usd : 0;
+      if (s && usdVal > 0) {
+        solPriceUsd = usdVal;
+        solChange24hPct =
+          typeof s.usd_24h_change === 'number' ? s.usd_24h_change : 0;
+        const derived: Record<FiatCurrency, number> = {
+          ...DEFAULT_FIAT_RATES,
+          USD: 1,
+        };
+        for (const cur of SUPPORTED_FIAT_CURRENCIES) {
+          if (cur === 'USD') continue;
+          const v = s[cur.toLowerCase()];
+          if (typeof v === 'number' && Number.isFinite(v) && v > 0) {
+            derived[cur] = v / usdVal;
+          }
         }
+        rates = derived;
       }
     } catch {
       // fallback below
     }
   }
 
-  const trendingUrl = buildOnchainUrl(
-    config,
-    '/onchain/networks/solana/trending_pools?include=base_token,quote_token,dex&page=1',
-  );
-
-  const [trendingPayload, fallbackRates] = await Promise.all([
-    fetchJsonCached<unknown>(trendingUrl, config.headers, 180),
+  const [trendingOut, fallbackRates] = await Promise.all([
+    fetchOnchainJsonWithFallback<unknown>(
+      config,
+      '/onchain/networks/solana/trending_pools?include=base_token,quote_token,dex&page=1',
+      180,
+    ),
     solPriceUsd > 0 ? Promise.resolve(rates) : getFiatRates(),
   ]);
   rates = fallbackRates;
@@ -433,12 +569,12 @@ export async function getMarketPulse(): Promise<MarketPulse> {
   else if (solChange24hPct <= -3) mood = 'stormy';
 
   return {
-    dataSource: config.mode,
+    dataSource: trendingOut.mode,
     solPriceUsd,
     solChange24hPct,
     mood,
     rates,
-    trendingTokens: normalizeTrendingTokens(trendingPayload).slice(0, 6),
+    trendingTokens: normalizeTrendingTokens(trendingOut.data).slice(0, 6),
     updatedAt: new Date().toISOString(),
   };
 }
@@ -525,16 +661,133 @@ export async function getMarketPulseSafe(): Promise<MarketPulse | null> {
 
 const SOLANA_BASE58_RE = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 
+export interface TokenSearchCandidate {
+  mint: string;
+  symbol: string;
+  name: string;
+  tvlUsd: number;
+  volume24hUsd: number;
+  exactSymbolMatch: boolean;
+}
+
+export interface MintResolutionResult {
+  mint: string | null;
+  matchedBy: 'preset' | 'url' | 'address' | 'search' | null;
+  query: string;
+  candidates: TokenSearchCandidate[];
+}
+
+const TRUSTED_QUOTE_SYMBOLS = new Set(['SOL', 'WSOL', 'USDC', 'USDT']);
+
+/**
+ * Rank Solana DEX pool search results to prioritize exact symbol matches and
+ * deepest liquidity while surfacing potential lookalike/impersonation tokens.
+ */
+export function rankSearchPoolCandidates(
+  query: string,
+  pools: RawJsonApiItem[],
+  included: RawJsonApiItem[] = [],
+): TokenSearchCandidate[] {
+  const qUpper = query.trim().toUpperCase();
+  if (!qUpper) return [];
+
+  const incMap = new Map<string, RawJsonApiItem>();
+  for (const inc of included) {
+    if (inc.id) {
+      incMap.set(inc.id, inc);
+      if (inc.type) incMap.set(`${inc.type}:${inc.id}`, inc);
+    }
+  }
+
+  const allowTrustedQuotes = TRUSTED_QUOTE_SYMBOLS.has(qUpper);
+  const byMint = new Map<string, TokenSearchCandidate>();
+  const fallbackBaseByMint = new Map<string, TokenSearchCandidate>();
+
+  for (const pool of pools) {
+    const attr = pool.attributes ?? {};
+    const rel = pool.relationships ?? {};
+    const tvlUsd = toNum(attr.reserve_in_usd);
+    const volObj = (attr.volume_usd as Record<string, unknown>) ?? {};
+    const volume24hUsd = toNum(volObj.h24);
+    const poolName = String(attr.name || '');
+    const poolBaseSym = poolName.split('/')[0]?.trim() || '';
+
+    const sides: Array<{ id: string; isBase: boolean }> = [
+      { id: rel.base_token?.data?.id ?? '', isBase: true },
+      { id: rel.quote_token?.data?.id ?? '', isBase: false },
+    ];
+
+    for (const side of sides) {
+      if (!side.id) continue;
+      if (!allowTrustedQuotes && TRUSTED_QUOTES.has(side.id)) continue;
+
+      const mint = stripNetworkPrefix(side.id);
+      if (!SOLANA_BASE58_RE.test(mint)) continue;
+
+      const inc = incMap.get(`token:${side.id}`) || incMap.get(side.id);
+      const incAttr = inc?.attributes ?? {};
+      const symbol = String(
+        incAttr.symbol || (side.isBase ? poolBaseSym : '') || 'TOKEN',
+      ).trim();
+      const name = String(incAttr.name || symbol).trim();
+
+      const symUpper = symbol.toUpperCase();
+      const nameUpper = name.toUpperCase();
+      const exactSymbolMatch = symUpper === qUpper;
+      const looseMatch =
+        exactSymbolMatch || symUpper.includes(qUpper) || nameUpper.includes(qUpper);
+
+      const upsert = (target: Map<string, TokenSearchCandidate>) => {
+        const existing = target.get(mint);
+        if (!existing) {
+          target.set(mint, {
+            mint,
+            symbol,
+            name,
+            tvlUsd,
+            volume24hUsd,
+            exactSymbolMatch,
+          });
+        } else {
+          existing.tvlUsd = Math.max(existing.tvlUsd, tvlUsd);
+          existing.volume24hUsd = Math.max(existing.volume24hUsd, volume24hUsd);
+          existing.exactSymbolMatch =
+            existing.exactSymbolMatch || exactSymbolMatch;
+        }
+      };
+
+      if (looseMatch) {
+        upsert(byMint);
+      } else if (side.isBase) {
+        upsert(fallbackBaseByMint);
+      }
+    }
+  }
+
+  const chosen = byMint.size > 0 ? byMint : fallbackBaseByMint;
+  return Array.from(chosen.values())
+    .sort((a, b) => {
+      if (a.exactSymbolMatch !== b.exactSymbolMatch) {
+        return a.exactSymbolMatch ? -1 : 1;
+      }
+      if (b.tvlUsd !== a.tvlUsd) return b.tvlUsd - a.tvlUsd;
+      return b.volume24hUsd - a.volume24hUsd;
+    })
+    .slice(0, 5);
+}
+
 /**
  * Resolve flexible user input (mint address, GeckoTerminal/Solscan URL,
  * pool address, or token symbol/name like "JUP" or "BONK") into a valid
- * Solana token mint address.
+ * Solana token mint address plus ranked lookalike candidates when searched.
  */
-export async function resolveSolanaMintInput(
+export async function resolveSolanaMintWithCandidates(
   rawInput: string,
-): Promise<string | null> {
+): Promise<MintResolutionResult> {
   const trimmed = rawInput.trim();
-  if (!trimmed) return null;
+  if (!trimmed) {
+    return { mint: null, matchedBy: null, query: '', candidates: [] };
+  }
 
   // 1. Direct preset symbol / name match (case-insensitive)
   const upper = trimmed.toUpperCase();
@@ -542,21 +795,52 @@ export async function resolveSolanaMintInput(
     (t) =>
       t.symbol.toUpperCase() === upper || t.name.toUpperCase() === upper,
   );
-  if (preset) return preset.mint;
-  if (upper === 'USDT') return 'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB';
+  if (preset) {
+    return { mint: preset.mint, matchedBy: 'preset', query: trimmed, candidates: [] };
+  }
+  if (upper === 'USDT') {
+    return {
+      mint: 'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB',
+      matchedBy: 'preset',
+      query: trimmed,
+      candidates: [],
+    };
+  }
   if (upper === 'BTC' || upper === 'BITCOIN' || upper === 'CBBTC') {
-    return 'cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij';
+    return {
+      mint: 'cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij',
+      matchedBy: 'preset',
+      query: trimmed,
+      candidates: [],
+    };
   }
   if (upper === 'WBTC') {
-    return '3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh';
+    return {
+      mint: '3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh',
+      matchedBy: 'preset',
+      query: trimmed,
+      candidates: [],
+    };
   }
   if (upper === 'ETH' || upper === 'ETHEREUM' || upper === 'WETH') {
-    return '7vfCXTUXx5WJV5JADk17DUJ4ksgau7utNKj4b963voxs';
+    return {
+      mint: '7vfCXTUXx5WJV5JADk17DUJ4ksgau7utNKj4b963voxs',
+      matchedBy: 'preset',
+      query: trimmed,
+      candidates: [],
+    };
   }
 
   // 2. Extract address from GeckoTerminal / Solscan / Birdeye URLs
   const tokenUrlMatch = trimmed.match(/\/tokens?\/([1-9A-HJ-NP-Za-km-z]{32,44})/i);
-  if (tokenUrlMatch) return tokenUrlMatch[1];
+  if (tokenUrlMatch) {
+    return {
+      mint: tokenUrlMatch[1],
+      matchedBy: 'url',
+      query: trimmed,
+      candidates: [],
+    };
+  }
 
   const poolUrlMatch = trimmed.match(/\/pools?\/([1-9A-HJ-NP-Za-km-z]{32,44})/i);
   const config = resolveCoinGeckoConfig();
@@ -564,18 +848,18 @@ export async function resolveSolanaMintInput(
   if (poolUrlMatch) {
     try {
       const poolAddr = poolUrlMatch[1];
-      const poolUrl = buildOnchainUrl(
+      const { data: poolRes } = await fetchOnchainJsonWithFallback<{
+        data?: RawJsonApiItem;
+      }>(
         config,
         `/onchain/networks/solana/pools/${encodeURIComponent(poolAddr)}`,
-      );
-      const poolRes = await fetchJsonCached<{ data?: RawJsonApiItem }>(
-        poolUrl,
-        config.headers,
         180,
       );
       const baseId = poolRes?.data?.relationships?.base_token?.data?.id ?? '';
       const mint = stripNetworkPrefix(baseId);
-      if (SOLANA_BASE58_RE.test(mint)) return mint;
+      if (SOLANA_BASE58_RE.test(mint)) {
+        return { mint, matchedBy: 'url', query: trimmed, candidates: [] };
+      }
     } catch {
       // fall through
     }
@@ -583,29 +867,42 @@ export async function resolveSolanaMintInput(
 
   // 3. Direct Base58 address — return as-is (mint address)
   if (SOLANA_BASE58_RE.test(trimmed)) {
-    return trimmed;
+    return { mint: trimmed, matchedBy: 'address', query: trimmed, candidates: [] };
   }
 
   // 4. Symbol / name search on Solana DEX pools via CoinGecko Onchain / GeckoTerminal
   try {
-    const searchUrl = buildOnchainUrl(
+    const { data: searchRes } = await fetchOnchainJsonWithFallback<{
+      data?: RawJsonApiItem[];
+      included?: RawJsonApiItem[];
+    }>(
       config,
-      `/onchain/search/pools?query=${encodeURIComponent(trimmed)}&network=solana&page=1`,
-    );
-    const searchRes = await fetchJsonCached<{ data?: RawJsonApiItem[] }>(
-      searchUrl,
-      config.headers,
+      `/onchain/search/pools?query=${encodeURIComponent(trimmed)}&network=solana&include=base_token,quote_token&page=1`,
       120,
     );
-    const firstPool = searchRes?.data?.[0];
-    const baseId = firstPool?.relationships?.base_token?.data?.id ?? '';
-    const mint = stripNetworkPrefix(baseId);
-    if (SOLANA_BASE58_RE.test(mint)) return mint;
+    const candidates = rankSearchPoolCandidates(
+      trimmed,
+      searchRes?.data ?? [],
+      searchRes?.included ?? [],
+    );
+    return {
+      mint: candidates[0]?.mint ?? null,
+      matchedBy: 'search',
+      query: trimmed,
+      candidates,
+    };
   } catch {
     // fall through
   }
 
-  return null;
+  return { mint: null, matchedBy: null, query: trimmed, candidates: [] };
+}
+
+export async function resolveSolanaMintInput(
+  rawInput: string,
+): Promise<string | null> {
+  const res = await resolveSolanaMintWithCandidates(rawInput);
+  return res.mint;
 }
 
 const TRUSTED_QUOTES = new Set([
@@ -620,23 +917,28 @@ export async function getTokenOnchainSnapshot(
   const clean = mint.trim();
   const config = resolveCoinGeckoConfig();
 
-  const tokenUrl = buildOnchainUrl(
-    config,
-    `/onchain/networks/solana/tokens/${encodeURIComponent(clean)}`,
-  );
-  const poolsUrl = buildOnchainUrl(
-    config,
-    `/onchain/networks/solana/tokens/${encodeURIComponent(clean)}/pools?include=base_token,quote_token,dex&page=1`,
-  );
-
-  const [tokenRes, poolsRes] = await Promise.all([
-    fetchJsonCached<{ data?: RawJsonApiItem }>(tokenUrl, config.headers, 90),
-    fetchJsonCached<{ data?: RawJsonApiItem[]; included?: RawJsonApiItem[] }>(
-      poolsUrl,
-      config.headers,
-      90,
+  const [tokenOut, poolsOut] = await Promise.all([
+    fetchOnchainJsonWithFallback<{ data?: RawJsonApiItem }>(
+      config,
+      `/onchain/networks/solana/tokens/${encodeURIComponent(clean)}`,
+      120,
+    ),
+    fetchOnchainJsonWithFallback<{
+      data?: RawJsonApiItem[];
+      included?: RawJsonApiItem[];
+    }>(
+      config,
+      `/onchain/networks/solana/tokens/${encodeURIComponent(clean)}/pools?include=base_token,quote_token,dex&page=1`,
+      120,
     ),
   ]);
+
+  const tokenRes = tokenOut.data;
+  const poolsRes = poolsOut.data;
+  const effectiveSource: DataSourceMode =
+    tokenOut.mode === 'public' || poolsOut.mode === 'public'
+      ? 'public'
+      : config.mode;
 
   const tAttr = tokenRes?.data?.attributes ?? {};
   const symbol = String(tAttr.symbol || 'TOKEN');
@@ -738,13 +1040,13 @@ export async function getTokenOnchainSnapshot(
 
     if (topPoolAddress) {
       try {
-        const ohlcvUrl = buildOnchainUrl(
+        const { data: ohlcvRes } = await fetchOnchainJsonWithFallback<{
+          data?: { attributes?: { ohlcv_list?: unknown[] } };
+        }>(
           config,
           `/onchain/networks/solana/pools/${encodeURIComponent(topPoolAddress)}/ohlcv/hour?aggregate=1&limit=24&token=${bestSide}`,
+          120,
         );
-        const ohlcvRes = await fetchJsonCached<{
-          data?: { attributes?: { ohlcv_list?: unknown[] } };
-        }>(ohlcvUrl, config.headers, 120);
         const list = ohlcvRes?.data?.attributes?.ohlcv_list;
         if (Array.isArray(list)) {
           const pts = new Map<number, SparklinePoint>();
@@ -768,7 +1070,7 @@ export async function getTokenOnchainSnapshot(
   }
 
   return {
-    dataSource: config.mode,
+    dataSource: effectiveSource,
     mint: clean,
     symbol,
     name,

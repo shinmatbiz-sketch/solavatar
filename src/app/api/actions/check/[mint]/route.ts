@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { resolveSolanaMintInput } from '@/lib/coingecko';
+import { checkRateLimit, extractClientIp } from '@/lib/rateLimit';
 import {
   buildTokenCheckNotFoundBlink,
   buildTokenCheckResultBlink,
@@ -31,6 +32,26 @@ export async function GET(
   request: NextRequest,
   context: { params: Promise<{ mint: string }> },
 ) {
+  const rl = checkRateLimit(
+    'actions-check',
+    extractClientIp(request.headers),
+    50,
+    60_000,
+  );
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { message: 'Too many requests. Please wait a few seconds and try again.' },
+      {
+        status: 429,
+        headers: {
+          ...TOKEN_CHECK_ACTION_HEADERS,
+          'Retry-After': String(rl.retryAfterSec),
+          'X-RateLimit-Remaining': '0',
+        },
+      },
+    );
+  }
+
   const { mint: rawMint } = await context.params;
   const decoded = decodeMintParam(rawMint);
   const origin = request.nextUrl.origin;
@@ -62,6 +83,26 @@ export async function POST(
   request: NextRequest,
   context: { params: Promise<{ mint: string }> },
 ) {
+  const rl = checkRateLimit(
+    'actions-check',
+    extractClientIp(request.headers),
+    50,
+    60_000,
+  );
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { message: 'Too many requests. Please wait a few seconds and try again.' },
+      {
+        status: 429,
+        headers: {
+          ...TOKEN_CHECK_ACTION_HEADERS,
+          'Retry-After': String(rl.retryAfterSec),
+          'X-RateLimit-Remaining': '0',
+        },
+      },
+    );
+  }
+
   const { mint: rawMint } = await context.params;
   const decoded = decodeMintParam(rawMint);
   const origin = request.nextUrl.origin;

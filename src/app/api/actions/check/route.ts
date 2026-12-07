@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { checkRateLimit, extractClientIp } from '@/lib/rateLimit';
 import {
   buildTokenCheckHomeBlink,
   buildTokenCheckNotFoundBlink,
@@ -18,6 +19,26 @@ export async function OPTIONS() {
 }
 
 export async function GET(request: NextRequest) {
+  const rl = checkRateLimit(
+    'actions-check',
+    extractClientIp(request.headers),
+    50,
+    60_000,
+  );
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { message: 'Too many requests. Please wait a few seconds and try again.' },
+      {
+        status: 429,
+        headers: {
+          ...TOKEN_CHECK_ACTION_HEADERS,
+          'Retry-After': String(rl.retryAfterSec),
+          'X-RateLimit-Remaining': '0',
+        },
+      },
+    );
+  }
+
   const rawInput =
     request.nextUrl.searchParams.get('mint')?.trim() ||
     request.nextUrl.searchParams.get('token')?.trim() ||
@@ -74,6 +95,26 @@ async function extractTokenQuery(request: NextRequest): Promise<string> {
 }
 
 export async function POST(request: NextRequest) {
+  const rl = checkRateLimit(
+    'actions-check',
+    extractClientIp(request.headers),
+    50,
+    60_000,
+  );
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { message: 'Too many requests. Please wait a few seconds and try again.' },
+      {
+        status: 429,
+        headers: {
+          ...TOKEN_CHECK_ACTION_HEADERS,
+          'Retry-After': String(rl.retryAfterSec),
+          'X-RateLimit-Remaining': '0',
+        },
+      },
+    );
+  }
+
   const origin = request.nextUrl.origin;
   const tokenQuery = await extractTokenQuery(request);
 

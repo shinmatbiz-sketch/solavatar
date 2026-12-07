@@ -1,5 +1,6 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { resolveCoinGeckoConfig } from '@/lib/coingecko';
+import { checkRateLimit, extractClientIp } from '@/lib/rateLimit';
 import { assembleCaseFromPool } from '@/lib/detective/caseLoader';
 import { fetchMegafilterPools } from '@/lib/detective/coingeckoForensics';
 import { selectBalancedDailyCases } from '@/lib/detective/forensicsEngine';
@@ -120,11 +121,32 @@ async function generateDailyCases(dateKey: string): Promise<DailyCasesResponse> 
   };
 }
 
-export async function GET() {
+export async function GET(request: NextRequest) {
+  const rl = checkRateLimit(
+    'companion-cases-daily',
+    extractClientIp(request.headers),
+    30,
+    60_000,
+  );
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: 'Too many requests. Please wait a few seconds and try again.' },
+      {
+        status: 429,
+        headers: {
+          'Retry-After': String(rl.retryAfterSec),
+          'X-RateLimit-Remaining': '0',
+        },
+      },
+    );
+  }
+
   const dateKey = new Date().toISOString().slice(0, 10);
   const cached = dailyResponseCache.get(dateKey);
   if (cached && cached.expiresAt > Date.now()) {
-    return NextResponse.json(cached.payload);
+    return NextResponse.json(cached.payload, {
+      headers: { 'X-RateLimit-Remaining': String(rl.remaining) },
+    });
   }
 
   let pending = inFlightDaily.get(dateKey);
@@ -145,13 +167,23 @@ export async function GET() {
 
   try {
     const payload = await pending;
-    return NextResponse.json(payload);
+    return NextResponse.json(payload, {
+      headers: { 'X-RateLimit-Remaining': String(rl.remaining) },
+    });
   } catch (err) {
     if (cached) {
-      return NextResponse.json(cached.payload);
+      return NextResponse.json(cached.payload, {
+        headers: { 'X-RateLimit-Remaining': String(rl.remaining) },
+      });
     }
     const message =
       err instanceof Error ? err.message : 'Failed to generate daily cases';
-    return NextResponse.json({ error: message }, { status: 502 });
+    return NextResponse.json(
+      { error: message },
+      {
+        status: 502,
+        headers: { 'X-RateLimit-Remaining': String(rl.remaining) },
+      },
+    );
   }
 }

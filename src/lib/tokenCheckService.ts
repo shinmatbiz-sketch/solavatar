@@ -2,10 +2,11 @@ import {
   getFiatRates,
   getTokenOnchainSnapshot,
   inspectSolanaMintAuthorities,
-  resolveSolanaMintInput,
+  resolveSolanaMintWithCandidates,
   type FiatCurrency,
   type MintAuthorityInfo,
   type TokenOnchainSnapshot,
+  type TokenSearchCandidate,
 } from './coingecko';
 import { fetchPoolForensicsExtra } from './detective/caseLoader';
 import type { TokenForensicsExtra } from './detective/types';
@@ -18,6 +19,8 @@ export interface TokenCheckResult {
   forensicsExtra: TokenForensicsExtra | null;
   rates: Record<FiatCurrency, number>;
   checkedAt: string;
+  searchQuery?: string;
+  lookalikeCandidates?: TokenSearchCandidate[];
 }
 
 export type TokenSafetyCheckOutcome =
@@ -37,7 +40,8 @@ export async function runTokenSafetyCheck(
     };
   }
 
-  const mint = await resolveSolanaMintInput(trimmed);
+  const resolution = await resolveSolanaMintWithCandidates(trimmed);
+  const mint = resolution.mint;
   if (!mint) {
     return {
       ok: false,
@@ -63,6 +67,9 @@ export async function runTokenSafetyCheck(
 
   const report = evaluateTokenSafety(snapshot, authorities, forensicsExtra);
 
+  const hasLookalikes =
+    resolution.matchedBy === 'search' && resolution.candidates.length > 1;
+
   return {
     ok: true,
     data: {
@@ -72,6 +79,12 @@ export async function runTokenSafetyCheck(
       forensicsExtra: forensicsExtra ?? null,
       rates,
       checkedAt: new Date().toISOString(),
+      ...(hasLookalikes
+        ? {
+            searchQuery: resolution.query,
+            lookalikeCandidates: resolution.candidates,
+          }
+        : {}),
     },
   };
 }

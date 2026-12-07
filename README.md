@@ -156,13 +156,17 @@ npx vercel --prod
 
 While Solavatar's core deterministic avatar generator, skin synthesizer (`data/skins/v1/`), and base wallet reporting existed prior to Dec 1, the following **clearly separate consumer-facing features and integrations** were built from **Dec 1 onwards**:
 
-1. **Home Live Consumer Hub (`/` — `src/app/page.tsx`)**:
-   - Surfaces CoinGecko's live SOL price & market mood banner right on the landing page with one-click CTAs into **Token Safety Check** (`/companion`) and **60-Second Rug Detective** (`/companion?tab=quiz`) plus 5 quick presets (`SOL`, `BTC`, `ETH`, `JUP`, `BONK`) and 1-tap trending token pills.
-2. **Solavatar Token Check, Pre-Swap Safety Blink, Recent Checks & Verdict Actions (`/companion` — Tab 1, `/api/actions/check`, `/api/actions/check/[mint]`)**:
+1. **Home Live Consumer Hub (`/` — `src/app/page.tsx`, `src/components/HomeTokenCheckBar.tsx`, `Navbar.tsx`, `BottomNav.tsx`)**:
+   - Surfaces CoinGecko's live SOL price, market mood banner, and a **direct Token Check input bar** right on `/` alongside **Token Check-first navigation** (`Token Check → Status Sheet → Playground`) so newcomers can check any coin in one step without navigating menus.
+   - Includes one-click CTAs into **Token Safety Check** (`/companion`) and **60-Second Rug Detective** (`/companion?tab=quiz`) plus 5 quick presets (`SOL`, `BTC`, `ETH`, `JUP`, `BONK`) and 1-tap trending token pills.
+2. **Solavatar Token Check, Pre-Swap Safety Blink, Lookalike Guard, 9 Global Fiats & Raw Evidence Drawer (`/companion` — Tab 1, `/api/actions/check`, `/api/actions/check/[mint]`)**:
+   - **Lookalike & Impersonation Guard (`resolveSolanaMintWithCandidates` / `rankSearchPoolCandidates`)**: Ranks pool search hits by exact symbol match + deepest TVL and shows a warning switcher whenever multiple tokens share a searched ticker.
    - Flexible input resolver (`resolveSolanaMintInput`) supporting mint addresses, token symbols/names (`BTC`/`cbBTC`/`WBTC`, `ETH`/`WETH`, `SOL`, `JUP`, etc.), and GeckoTerminal/Solscan URLs.
-   - Plain-language **6-step safety report** (`src/lib/tokenCheckService.ts`, `src/lib/tokenSafety.ts`) covering Pool TVL, Pool Age, 24h Buy/Sell flow, Solana Mainnet Mint/Freeze authority audit (with canonical `KNOWN_STABLECOIN_MINTS` and `KNOWN_WRAPPED_ASSET_MINTS` handling so bridged BTC/ETH custody authorities report cleanly as `Wrapped Asset`), Safety Score & Top Holder concentration (`top_holders`), and recent 4h drawdown / anomalous sell checks (`trades`).
+   - Plain-language **6-step safety report** (`src/lib/tokenCheckService.ts`, `src/lib/tokenSafety.ts`) covering Pool TVL, Pool Age, 24h Buy/Sell flow, Solana Mainnet Mint/Freeze authority audit (with transparent `Dollar Coin` & `Wrapped Asset` issuer disclosures so bridged BTC/ETH custody authorities are explained cleanly), Safety Score & Top Holder concentration (`top_holders`), and recent 4h drawdown / anomalous sell checks (`trades`).
+   - **Collapsible Raw Evidence & CoinGecko API Provenance Drawer**: Lets anyone inspect raw pool TVL, age, authorities, GT Score, holder %, drawdown %, and queried CoinGecko/Solana RPC endpoints behind each verdict.
    - **Pre-Swap Token Safety Solana Blink (`v2.2.1`, Mainnet, zero-signature)**: Inline `post` action chaining (`src/lib/tokenCheckBlink.ts`) for checking `SOL` / `BTC` / `ETH` / `JUP` or any typed token/mint directly from a Blink card, returning traffic-light safety telemetry plus `external-link` actions to Jupiter Swap (disabled when 🔴 `DANGER`) or the full `/companion` report.
-   - Today's Solana Market Mood companion dialogue (with live 3D/2D voxel avatar), 24h hourly sparkline, `USD / JPY / EUR` "How much do I get?" pool-impact calculator, `localStorage` **Recent Checks** comparison bar (`src/lib/companionHistory.ts`), and **Verdict-Linked Next Steps** (Jupiter swap links on safe coins, swap-disabled warning + warning share link on high-risk tokens, and 1-click Safety Blink copy).
+   - Today's Solana Market Mood companion dialogue (with live 3D/2D voxel avatar), 24h hourly sparkline, **9 global fiat currencies** (`USD`, `JPY`, `EUR`, `GBP`, `CAD`, `AUD`, `MYR`, `NGN`, `PHP`) with browser-locale auto-detection in the pool-impact calculator, `localStorage` **Recent Checks** comparison bar (`src/lib/companionHistory.ts`), and **Verdict-Linked Next Steps** (Jupiter swap links on safe coins, swap-disabled warning + warning share link on high-risk tokens, and 1-click Safety Blink copy).
+   - **Public API Quota Protection (`src/lib/rateLimit.ts`)**: Per-IP rate limiting + extended TTL caching + automatic CoinGecko → GeckoTerminal public API fallback when quota limits occur.
 3. **60-Second Rug Detective Quiz & Solana Blinks (`/companion` — Tab 2, `/api/companion/cases/*`, `/api/actions/case/[pool]`)**:
    - Daily 3-case challenge curated via CoinGecko `megafilter` + custom pool investigation mode.
    - 60-second countdown timer (`BitHealthBar`), full-width 8-bit telemetry status table (`nes-table`), 3 interactive clue tabs (5m OHLCV chart, trade flow table, safety & top-holder concentration meters), 4 verdict options, redacted reveal card, friend challenge links, and Solana Actions / Blinks (`public/actions.json`).
@@ -180,7 +184,7 @@ All CoinGecko API requests execute **strictly server-side** inside Next.js Route
 
 | Endpoint | Plan | Usage in Solavatar |
 |---|---|---|
-| `GET /simple/price` | All | Live `SOL` USD/JPY/EUR price & 24h change for Market Mood, Status Sheet & Arena Weather; FX rates (`usd-coin`) |
+| `GET /simple/price` | All | Live `SOL` USD + 9-currency FX rates (`USD/JPY/EUR/GBP/CAD/AUD/MYR/NGN/PHP`) for Market Mood, Status Sheet & Calculator |
 | `GET /onchain/networks/solana/trending_pools` | All | Live trending Solana tokens for 1-tap safety checks & Status Sheet highlights |
 | `GET /onchain/simple/networks/solana/token_price/{addresses}` | All | Single-request batch live USD price, 24h change & 24h volume for wallet Token Holdings |
 | `GET /onchain/networks/solana/tokens/{mint}` | All | Token metadata, price, FDV, and 24h volume in Token Check |

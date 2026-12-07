@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { WRAPPED_SOL_MINT } from './coingecko';
+import { DEFAULT_FIAT_RATES, WRAPPED_SOL_MINT } from './coingecko';
 import {
   buildTokenCheckHomeBlink,
   buildTokenCheckResultBlink,
@@ -64,7 +64,7 @@ function makeResult(overall: 'safe' | 'caution' | 'danger'): TokenCheckResult {
       ],
     },
     forensicsExtra: null,
-    rates: { USD: 1, JPY: 150, EUR: 0.92 },
+    rates: DEFAULT_FIAT_RATES,
     checkedAt: '2026-12-07T09:00:00.000Z',
   };
 }

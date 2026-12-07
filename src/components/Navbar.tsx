@@ -92,6 +92,16 @@ export function Navbar() {
         <ul className="hidden md:flex list-none items-center gap-2">
           <li>
             <Link
+              href="/companion"
+              aria-current={companionActive ? 'page' : undefined}
+              className={`nav-link ${companionActive ? 'nav-link--active' : ''}`}
+            >
+              {companionActive && <span aria-hidden="true">▸ </span>}
+              {t.companion}
+            </Link>
+          </li>
+          <li>
+            <Link
               href={homeHref}
               aria-current={homeActive ? 'page' : undefined}
               className={`nav-link ${homeActive ? 'nav-link--active' : ''}`}
@@ -108,16 +118,6 @@ export function Navbar() {
             >
               {playgroundActive && <span aria-hidden="true">▸ </span>}
               {t.playground}
-            </Link>
-          </li>
-          <li>
-            <Link
-              href="/companion"
-              aria-current={companionActive ? 'page' : undefined}
-              className={`nav-link ${companionActive ? 'nav-link--active' : ''}`}
-            >
-              {companionActive && <span aria-hidden="true">▸ </span>}
-              {t.companion}
             </Link>
           </li>
         </ul>

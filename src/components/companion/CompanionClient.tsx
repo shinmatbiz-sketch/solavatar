@@ -3,12 +3,17 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   COMPANION_PRESET_TOKENS,
+  DEFAULT_FIAT_RATES,
+  detectPreferredFiatCurrency,
+  FIAT_CURRENCY_META,
   formatFriendlyApiError,
+  SUPPORTED_FIAT_CURRENCIES,
   type DataSourceMode,
   type FiatCurrency,
   type MarketPulse,
   type MintAuthorityInfo,
   type TokenOnchainSnapshot,
+  type TokenSearchCandidate,
   WRAPPED_SOL_MINT,
 } from '@/lib/coingecko';
 import { generateAvatarSvg, generateCharacterData } from '@/lib/skinGenerator';
@@ -47,6 +52,8 @@ interface CheckPayload {
   forensicsExtra: TokenForensicsExtra | null;
   rates: Record<FiatCurrency, number>;
   checkedAt: string;
+  searchQuery?: string;
+  lookalikeCandidates?: TokenSearchCandidate[];
 }
 
 function formatFiat(
@@ -54,10 +61,12 @@ function formatFiat(
   currency: FiatCurrency,
   rates: Record<FiatCurrency, number>,
 ): string {
-  const val = usd * (rates[currency] || 1);
-  const symbol = currency === 'JPY' ? '¥' : currency === 'EUR' ? '€' : '$';
+  const rate = rates[currency] ?? DEFAULT_FIAT_RATES[currency] ?? 1;
+  const val = usd * rate;
+  const meta = FIAT_CURRENCY_META[currency];
+  const symbol = meta.symbol;
   if (val === 0) return `${symbol}0`;
-  if (currency === 'JPY') {
+  if (meta.highUnit) {
     if (val >= 100) return `${symbol}${Math.round(val).toLocaleString('en-US')}`;
     if (val >= 1) return `${symbol}${val.toFixed(2)}`;
     return `${symbol}${val.toPrecision(3)}`;
@@ -118,6 +127,7 @@ export function CompanionClient({
 
   const [spendInput, setSpendInput] = useState<string>('100');
   const [avatarMode, setAvatarMode] = useState<'3D' | '2D'>('3D');
+  const [showEvidence, setShowEvidence] = useState<boolean>(false);
   const [recentChecks, setRecentChecks] = useState<RecentCheckEntry[]>([]);
   const [copiedChallenge, setCopiedChallenge] = useState<boolean>(false);
   const [copiedBlink, setCopiedBlink] = useState<boolean>(false);
@@ -126,8 +136,17 @@ export function CompanionClient({
 
   useEffect(() => {
     let mounted = true;
+    const detected =
+      typeof navigator !== 'undefined'
+        ? detectPreferredFiatCurrency(navigator.language)
+        : 'USD';
     Promise.resolve().then(() => {
-      if (mounted) setRecentChecks(loadRecentChecks());
+      if (!mounted) return;
+      setRecentChecks(loadRecentChecks());
+      if (detected !== 'USD') {
+        setCurrency(detected);
+        setSpendInput(FIAT_CURRENCY_META[detected].defaultSpend);
+      }
     });
     return () => {
       mounted = false;
@@ -136,8 +155,12 @@ export function CompanionClient({
 
   const handleCurrencyChange = (next: FiatCurrency) => {
     setCurrency(next);
-    if (next === 'JPY' && spendInput === '100') setSpendInput('10000');
-    else if (next !== 'JPY' && spendInput === '10000') setSpendInput('100');
+    const defaultValues = new Set(
+      Object.values(FIAT_CURRENCY_META).map((m) => m.defaultSpend),
+    );
+    if (defaultValues.has(spendInput)) {
+      setSpendInput(FIAT_CURRENCY_META[next].defaultSpend);
+    }
   };
 
   const runTokenCheck = useCallback(async (mint: string) => {
@@ -291,7 +314,7 @@ export function CompanionClient({
   };
 
   const rates: Record<FiatCurrency, number> =
-    checkData?.rates ?? pulse?.rates ?? { USD: 1, JPY: 150, EUR: 0.92 };
+    checkData?.rates ?? pulse?.rates ?? DEFAULT_FIAT_RATES;
   const dataSource: DataSourceMode =
     checkData?.snapshot.dataSource ?? pulse?.dataSource ?? 'public';
 
@@ -331,19 +354,36 @@ export function CompanionClient({
             <p className="mt-2.5 text-sm text-muted">{t.subtitle}</p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 self-start md:self-auto">
-            {activeTab === 'check' &&
-              (['USD', 'JPY', 'EUR'] as const).map((cur) => (
-                <BitButton
-                  key={cur}
-                  size="xs"
-                  variant={currency === cur ? 'success' : 'default'}
-                  onClick={() => handleCurrencyChange(cur)}
-                  className="font-arcade text-[10px]"
+          <div className="flex flex-wrap items-center gap-1.5 self-start md:self-auto">
+            {activeTab === 'check' && (
+              <>
+                {(['USD', 'JPY', 'EUR'] as const).map((cur) => (
+                  <BitButton
+                    key={cur}
+                    size="xs"
+                    variant={currency === cur ? 'success' : 'default'}
+                    onClick={() => handleCurrencyChange(cur)}
+                    className="font-arcade text-[10px]"
+                  >
+                    {cur}
+                  </BitButton>
+                ))}
+                <select
+                  aria-label="Fiat Currency"
+                  value={currency}
+                  onChange={(e) =>
+                    handleCurrencyChange(e.target.value as FiatCurrency)
+                  }
+                  className="border-2 border-line bg-bg px-2 py-1 font-arcade text-[10px] text-ink focus:border-accent focus:outline-none"
                 >
-                  {cur}
-                </BitButton>
-              ))}
+                  {SUPPORTED_FIAT_CURRENCIES.map((cur) => (
+                    <option key={cur} value={cur}>
+                      {cur} ({FIAT_CURRENCY_META[cur].symbol})
+                    </option>
+                  ))}
+                </select>
+              </>
+            )}
           </div>
         </div>
 
@@ -597,6 +637,50 @@ export function CompanionClient({
 
           {!checkLoading && checkData && (
             <>
+              {/* Lookalike / Impersonation Guard when symbol search finds multiple contracts */}
+              {checkData.lookalikeCandidates &&
+                checkData.lookalikeCandidates.length > 1 && (
+                  <BitAlert tone="warning" className="mb-6">
+                    <div className="text-xs font-bold text-ink">
+                      ⚠️{' '}
+                      {t.lookalikeTitle(
+                        checkData.searchQuery || checkData.snapshot.symbol,
+                        checkData.lookalikeCandidates.length,
+                      )}
+                    </div>
+                    <p className="mt-1 text-xs text-muted">{t.lookalikeDesc}</p>
+                    <div className="mt-2.5 flex flex-wrap gap-2">
+                      {checkData.lookalikeCandidates.map((cand) => {
+                        const isActiveCand =
+                          cand.mint === checkData.snapshot.mint;
+                        const shortMint = `${cand.mint.slice(0, 4)}..${cand.mint.slice(-4)}`;
+                        const tvlText =
+                          cand.tvlUsd >= 1_000_000
+                            ? `$${(cand.tvlUsd / 1_000_000).toFixed(1)}M`
+                            : cand.tvlUsd >= 1_000
+                              ? `$${(cand.tvlUsd / 1_000).toFixed(0)}K`
+                              : `$${Math.round(cand.tvlUsd)}`;
+                        return (
+                          <button
+                            key={cand.mint}
+                            type="button"
+                            onClick={() => void runTokenCheck(cand.mint)}
+                            className={`border-2 px-2.5 py-1 text-[11px] transition-colors cursor-pointer ${
+                              isActiveCand
+                                ? 'border-accent bg-accent/15 font-bold text-ink'
+                                : 'border-line-dim bg-bg text-ink hover:border-amber'
+                            }`}
+                          >
+                            <span className="font-bold">{cand.symbol}</span>{' '}
+                            <span className="text-muted">({shortMint})</span> ·{' '}
+                            <span className="text-muted">TVL {tvlText}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </BitAlert>
+                )}
+
               {/* Tab 1 Step 2: 3-Color Signal + Quiz Handoff + 24h Sparkline */}
               <BitCard className="mb-6 p-5">
                 <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
@@ -828,6 +912,18 @@ export function CompanionClient({
                         <p className="mt-2.5 text-xs leading-relaxed text-muted">
                           {desc}
                         </p>
+                        {item.id === 'authorities' &&
+                          checkData.authorities.isKnownWrappedAsset && (
+                            <p className="mt-2 border-t border-line-dim/60 pt-1.5 text-[11px] text-accent">
+                              ℹ️ {t.wrappedAssetNote}
+                            </p>
+                          )}
+                        {item.id === 'authorities' &&
+                          checkData.authorities.isKnownStablecoin && (
+                            <p className="mt-2 border-t border-line-dim/60 pt-1.5 text-[11px] text-accent">
+                              ℹ️ {t.stablecoinNote}
+                            </p>
+                          )}
                       </BitCard>
                     );
                   })}
@@ -893,6 +989,106 @@ export function CompanionClient({
                     </BitAlert>
                   )}
                 </BitCard>
+              </section>
+
+              {/* Raw Evidence & CoinGecko API Provenance Drawer */}
+              <section className="mb-6">
+                <BitButton
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setShowEvidence((prev) => !prev)}
+                >
+                  {showEvidence ? t.evidenceToggleHide : t.evidenceToggleShow}
+                </BitButton>
+
+                {showEvidence && (
+                  <BitCard
+                    title={t.evidenceHeading}
+                    tone="default"
+                    className="mt-3 p-4 text-xs"
+                  >
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 text-muted">
+                      <div>
+                        <span className="text-ink font-bold">Source:</span>{' '}
+                        {sourceBadgeText(checkData.snapshot.dataSource)}
+                      </div>
+                      <div>
+                        <span className="text-ink font-bold">Checked At:</span>{' '}
+                        {checkData.checkedAt}
+                      </div>
+                      <div>
+                        <span className="text-ink font-bold">DEX / Pool:</span>{' '}
+                        {checkData.snapshot.topDexName}{' '}
+                        {checkData.snapshot.topPoolAddress
+                          ? `(${checkData.snapshot.topPoolAddress.slice(0, 6)}..${checkData.snapshot.topPoolAddress.slice(-4)})`
+                          : ''}
+                      </div>
+                      <div className="break-all sm:col-span-2 lg:col-span-3">
+                        <span className="text-ink font-bold">Mint:</span>{' '}
+                        <code>{checkData.snapshot.mint}</code>
+                      </div>
+                      <div>
+                        <span className="text-ink font-bold">Pool TVL (USD):</span>{' '}
+                        ${Math.round(checkData.snapshot.poolTvlUsd).toLocaleString('en-US')}
+                      </div>
+                      <div>
+                        <span className="text-ink font-bold">Pool Age:</span>{' '}
+                        {checkData.snapshot.poolAgeDays !== null
+                          ? `${checkData.snapshot.poolAgeDays.toFixed(1)}d`
+                          : 'N/A'}
+                      </div>
+                      <div>
+                        <span className="text-ink font-bold">24h Buys / Sells:</span>{' '}
+                        {checkData.snapshot.buys24h} / {checkData.snapshot.sells24h}
+                      </div>
+                      <div>
+                        <span className="text-ink font-bold">Mint Authority:</span>{' '}
+                        {checkData.authorities.mintAuthority
+                          ? `${checkData.authorities.mintAuthority.slice(0, 6)}..${checkData.authorities.mintAuthority.slice(-4)}${
+                              checkData.authorities.isKnownWrappedAsset
+                                ? ' (Canonical Wrapped)'
+                                : checkData.authorities.isKnownStablecoin
+                                  ? ' (Canonical Stablecoin)'
+                                  : ''
+                            }`
+                          : 'null (Revoked)'}
+                      </div>
+                      <div>
+                        <span className="text-ink font-bold">Freeze Authority:</span>{' '}
+                        {checkData.authorities.freezeAuthority
+                          ? `${checkData.authorities.freezeAuthority.slice(0, 6)}..${checkData.authorities.freezeAuthority.slice(-4)}`
+                          : 'null (Revoked)'}
+                      </div>
+                      <div>
+                        <span className="text-ink font-bold">GT Score / Holders / 4h DD:</span>{' '}
+                        {checkData.forensicsExtra
+                          ? `${checkData.forensicsExtra.gtScore !== null ? checkData.forensicsExtra.gtScore.toFixed(1) : 'N/A'} / Top1 ${
+                              checkData.forensicsExtra.topNonPoolHolderPct !== null
+                                ? `${checkData.forensicsExtra.topNonPoolHolderPct.toFixed(1)}%`
+                                : 'N/A'
+                            } / -${checkData.forensicsExtra.peakDrawdown4hPct.toFixed(1)}% (${checkData.forensicsExtra.sampledTradesCount} trades)`
+                          : 'N/A'}
+                      </div>
+                    </div>
+
+                    <div className="mt-3 border-t border-line-dim/60 pt-2.5 text-[11px] text-muted">
+                      <div className="font-bold text-ink">
+                        {t.evidenceEndpointsLabel}
+                      </div>
+                      <div className="mt-1 flex flex-wrap gap-1.5 font-mono">
+                        <span>/simple/price</span> ·{' '}
+                        <span>/onchain/networks/solana/tokens/&#123;mint&#125;</span> ·{' '}
+                        <span>/tokens/&#123;mint&#125;/pools</span> ·{' '}
+                        <span>/tokens/&#123;mint&#125;/info</span> ·{' '}
+                        <span>/tokens/&#123;mint&#125;/top_holders</span> ·{' '}
+                        <span>/pools/&#123;pool&#125;/ohlcv</span> ·{' '}
+                        <span>/pools/&#123;pool&#125;/trades</span> ·{' '}
+                        <span>Solana Mainnet RPC getAccountInfo</span>
+                      </div>
+                    </div>
+                  </BitCard>
+                )}
               </section>
             </>
           )}

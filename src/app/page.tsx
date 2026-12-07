@@ -5,6 +5,7 @@ import {
   HomeDemoAvatars,
   type HomeDemoAvatarItem,
 } from '@/components/HomeDemoAvatars';
+import { HomeTokenCheckBar } from '@/components/HomeTokenCheckBar';
 import { BitBadge, BitCard, BitLinkButton } from '@/components/ui/8bit';
 import {
   COMPANION_PRESET_TOKENS,
@@ -121,6 +122,8 @@ export default async function Home() {
               ? 'Check any Solana token in plain English before swapping, or spot fake pools in the 60-second Rug Detective quiz.'
               : '買う前に6項目でかんたんトークン安全チェック！60秒あやしいコイン見分けクイズでも今すぐ遊べます。'}
           </p>
+
+          <HomeTokenCheckBar locale={locale} />
 
           <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
             <BitLinkButton href="/companion" variant="success" size="lg">

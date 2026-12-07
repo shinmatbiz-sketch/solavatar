@@ -60,6 +60,14 @@ export interface CompanionMessages {
   shareWarningBtn: string;
   copiedWarningBtn: string;
   openGeckoTerminalBtn: string;
+  lookalikeTitle: (query: string, count: number) => string;
+  lookalikeDesc: string;
+  wrappedAssetNote: string;
+  stablecoinNote: string;
+  evidenceToggleShow: string;
+  evidenceToggleHide: string;
+  evidenceHeading: string;
+  evidenceEndpointsLabel: string;
 }
 
 const EN: CompanionMessages = {
@@ -163,7 +171,7 @@ const EN: CompanionMessages = {
   chartNoData: 'No 24-hour chart bars available for this coin.',
   calculatorTitle: 'How Many Coins Would I Get?',
   calculatorDesc:
-    'Type an amount in USD, JPY, or EUR to estimate how many coins you get and how much it moves the pool.',
+    'Pick USD, JPY, EUR, GBP, CAD, AUD, MYR, NGN, or PHP to estimate how many coins you get and how much it moves the pool.',
   calculatorInputLabel: 'Spend amount',
   calculatorOutputLabel: 'Estimated coins received',
   calculatorImpactPrefix: 'Pool price push:',
@@ -185,6 +193,18 @@ const EN: CompanionMessages = {
   shareWarningBtn: 'Share Warning Link',
   copiedWarningBtn: 'Warning Copied!',
   openGeckoTerminalBtn: 'Inspect on GeckoTerminal ↗',
+  lookalikeTitle: (query, count) =>
+    `Lookalike Alert: ${count} Solana tokens matched "${query}"`,
+  lookalikeDesc:
+    'Auto-selected the candidate with exact symbol match and highest pool liquidity. Watch out for low-liquidity impersonators and switch below if you meant another contract:',
+  wrappedAssetNote:
+    'Verified canonical wrapped asset (cbBTC / WBTC / WETH). Mint & freeze authorities stay active by custody/bridge design.',
+  stablecoinNote:
+    'Verified regulated dollar coin (USDC / USDT / PYUSD / USDS). Mint & freeze authorities are standard issuer controls.',
+  evidenceToggleShow: 'Show Raw Evidence & CoinGecko API Sources ▾',
+  evidenceToggleHide: 'Hide Raw Evidence & API Sources ▴',
+  evidenceHeading: 'On-Chain Evidence & CoinGecko API Provenance',
+  evidenceEndpointsLabel: 'CoinGecko API & Solana RPC endpoints queried:',
 };
 
 const JA: CompanionMessages = {
@@ -288,7 +308,7 @@ const JA: CompanionMessages = {
   chartNoData: 'このコインの24時間グラフデータは見つかりませんでした。',
   calculatorTitle: 'いくら分で何枚買える？',
   calculatorDesc:
-    '日本円・ドル・ユーロで金額を入れると、買えるおおよその枚数と値段への影響がわかるよ。',
+    '日本円・米ドル・ユーロなど9通貨（USD/JPY/EUR/GBP/CAD/AUD/MYR/NGN/PHP）で買える目安枚数と値段への影響がわかるよ。',
   calculatorInputLabel: '使いたい金額',
   calculatorOutputLabel: '手に入る目安の枚数',
   calculatorImpactPrefix: '値段への影響:',
@@ -310,6 +330,18 @@ const JA: CompanionMessages = {
   shareWarningBtn: '注意リンクを共有',
   copiedWarningBtn: 'リンクをコピーしたよ！',
   openGeckoTerminalBtn: 'GeckoTerminal で詳しく見る ↗',
+  lookalikeTitle: (query, count) =>
+    `同名のなりすまし注意：「${query}」に ${count} 件のトークンが見つかりました`,
+  lookalikeDesc:
+    'シンボル一致・流動性（TVL）が最も高い銘柄を自動選択しています。偽トークンに注意し、別のコントラクトを調べたい場合は以下から切り替えてください：',
+  wrappedAssetNote:
+    '公式ブリッジ／カストディ型ラップ資産（cbBTC / WBTC / WETH）のため、発行・凍結権限が ON なのは仕様どおりです。',
+  stablecoinNote:
+    '主要な公認ドル連動コイン（USDC / USDT / PYUSD / USDS）のため、発行・凍結権限の保持は想定仕様です。',
+  evidenceToggleShow: '判定根拠の生数値＆CoinGecko API出典を見る ▾',
+  evidenceToggleHide: '判定根拠＆API出典を閉じる ▴',
+  evidenceHeading: 'オンチェーン生データ ＆ CoinGecko API 出典',
+  evidenceEndpointsLabel: 'この診断で照会したエンドポイント:',
 };
 
 export function getCompanionMessages(locale: Locale): CompanionMessages {

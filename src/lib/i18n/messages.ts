@@ -340,11 +340,11 @@ const JA_MESSAGES: Messages = {
     langSwitchAria: '言語を切り替え',
   },
   home: {
-    kicker: 'SOLANA ON-CHAIN AVATAR',
+    kicker: 'COINGECKO DATA × SOLANA CONSUMER APP',
     titleLine1: 'ウォレットの履歴が、',
     titleLine2: 'きみのピクセルアバターになる',
     description:
-      'トランザクションの回数・やり取りした相手・コインの数から、性格と5つのステータスがそだつよ。マイクラ用スキンにもできる！',
+      '買う前の6項目トークン安全チェック＆60秒あやしいコイン見分けクイズ。さらにウォレット履歴から3Dピクセルアバターと保有資産の安全度も一目でわかるよ。',
     demoHeading: 'デモウォレットで試す',
     demos: [
       {
@@ -657,11 +657,11 @@ const EN_MESSAGES: Messages = {
     langSwitchAria: 'Switch language',
   },
   home: {
-    kicker: 'SOLANA ON-CHAIN AVATAR',
+    kicker: 'COINGECKO DATA × SOLANA CONSUMER APP',
     titleLine1: 'Your Wallet History,',
     titleLine2: 'Reborn as a Pixel Avatar',
     description:
-      'Your transaction count, peers, and tokens shape a unique personality and 5 RPG stats. Export it directly as a playable Minecraft skin!',
+      'Check any Solana token in plain English before swapping, train with the 60s Rug Detective quiz, and inspect your wallet holdings with a live 3D pixel avatar.',
     demoHeading: 'Try a Demo Wallet',
     demos: [
       {
