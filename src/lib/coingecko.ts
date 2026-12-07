@@ -868,3 +868,161 @@ export async function inspectSolanaMintAuthorities(
     };
   }
 }
+
+export interface WalletBalanceItem {
+  mint: string;
+  symbol: string;
+  name: string;
+  amount: number;
+  priceUsd: number | null;
+  valueUsd: number | null;
+  change24hPct: number | null;
+  poolTvlUsd: number | null;
+  logo: string | null;
+}
+
+export interface WalletPnlSummary {
+  totalRealizedPnlUsd: number;
+  totalUnrealizedPnlUsd: number;
+  totalTokens: number;
+}
+
+export interface CoinGeckoWalletPortfolio {
+  holdings: WalletBalanceItem[];
+  totalValueUsd: number;
+  pnl: WalletPnlSummary | null;
+  dataSource: DataSourceMode;
+}
+
+function toOptionalNum(val: unknown): number | null {
+  if (val === null || val === undefined || val === '') return null;
+  if (typeof val === 'number') return Number.isFinite(val) ? val : null;
+  if (typeof val === 'string') {
+    const n = Number.parseFloat(val);
+    return Number.isFinite(n) ? n : null;
+  }
+  return null;
+}
+
+export function normalizeCoinGeckoWalletBalances(
+  payload: unknown,
+): WalletBalanceItem[] {
+  const root = payload as {
+    data?: {
+      attributes?: {
+        balances?: Array<Record<string, unknown>>;
+      };
+    };
+  };
+  const rawList = root?.data?.attributes?.balances;
+  if (!Array.isArray(rawList)) return [];
+
+  const items: WalletBalanceItem[] = [];
+  for (const row of rawList) {
+    const rawAddr = String(row.address ?? '').trim();
+    const tokenType = String(row.token_type ?? '').trim().toLowerCase();
+    const isNative =
+      tokenType === 'native' ||
+      rawAddr === '11111111111111111111111111111111';
+    const mint = isNative ? 'native' : rawAddr;
+    if (!mint) continue;
+
+    const amount = toNum(row.balance, 0);
+    if (amount <= 0) continue;
+
+    const symbol = String(row.symbol || (isNative ? 'SOL' : '?'));
+    const name = String(row.name || symbol);
+    const logo =
+      typeof row.image_url === 'string' && row.image_url.startsWith('http')
+        ? row.image_url
+        : typeof row.logo_url === 'string' && row.logo_url.startsWith('http')
+          ? row.logo_url
+          : null;
+
+    items.push({
+      mint,
+      symbol,
+      name,
+      amount,
+      priceUsd: toOptionalNum(row.price_usd),
+      valueUsd: toOptionalNum(row.value_usd),
+      change24hPct: toOptionalNum(row.h24_price_change_percentage),
+      poolTvlUsd: toOptionalNum(row.total_reserve_in_usd),
+      logo,
+    });
+  }
+
+  return items.sort((a, b) => (b.valueUsd ?? -1) - (a.valueUsd ?? -1));
+}
+
+export function normalizeCoinGeckoWalletPnl(
+  payload: unknown,
+): WalletPnlSummary | null {
+  const attr = (
+    payload as {
+      data?: {
+        attributes?: Record<string, unknown>;
+      };
+    }
+  )?.data?.attributes;
+  if (!attr) return null;
+
+  const realized = toNum(attr.total_realized_pnl_usd, Number.NaN);
+  const unrealized = toNum(attr.total_unrealized_pnl_usd, Number.NaN);
+  const totalTokens = toNum(attr.total_tokens, 0);
+  if (!Number.isFinite(realized) && !Number.isFinite(unrealized)) {
+    return null;
+  }
+
+  return {
+    totalRealizedPnlUsd: Number.isFinite(realized) ? realized : 0,
+    totalUnrealizedPnlUsd: Number.isFinite(unrealized) ? unrealized : 0,
+    totalTokens: Math.max(0, Math.round(totalTokens)),
+  };
+}
+
+/**
+ * Fetch live Solana wallet balances and realized/unrealized PnL from
+ * CoinGecko Analyst/Pro Wallet API endpoints. Returns null when not on Pro
+ * tier or if the upstream wallet endpoints fail so callers can fall back.
+ */
+export async function getWalletBalancesAndPnl(
+  address: string,
+): Promise<CoinGeckoWalletPortfolio | null> {
+  const clean = address.trim();
+  const config = resolveCoinGeckoConfig();
+  if (!clean || config.mode !== 'pro') return null;
+
+  const balancesUrl = buildOnchainUrl(
+    config,
+    `/onchain/wallets/${encodeURIComponent(clean)}/balances?networks=solana`,
+  );
+  const pnlUrl = buildOnchainUrl(
+    config,
+    `/onchain/wallets/${encodeURIComponent(clean)}/pnl?networks=solana`,
+  );
+
+  try {
+    const [balancesRes, pnlRes] = await Promise.all([
+      fetchJsonCached<{
+        data?: { attributes?: { total_value_usd?: string | number } };
+      }>(balancesUrl, config.headers, 120),
+      fetchJsonCached<unknown>(pnlUrl, config.headers, 120).catch(() => null),
+    ]);
+
+    const holdings = normalizeCoinGeckoWalletBalances(balancesRes);
+    const attrTotal = toOptionalNum(
+      balancesRes?.data?.attributes?.total_value_usd,
+    );
+    const computedTotal = holdings.reduce((s, h) => s + (h.valueUsd ?? 0), 0);
+
+    return {
+      holdings,
+      totalValueUsd: attrTotal ?? computedTotal,
+      pnl: pnlRes ? normalizeCoinGeckoWalletPnl(pnlRes) : null,
+      dataSource: config.mode,
+    };
+  } catch {
+    return null;
+  }
+}

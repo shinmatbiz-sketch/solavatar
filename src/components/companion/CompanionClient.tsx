@@ -18,6 +18,12 @@ import { getCompanionMessages } from '@/lib/i18n/companionMessages';
 import { estimateQuickBuy, type TokenSafetyReport } from '@/lib/tokenSafety';
 import { useLanguage } from '../i18n/LanguageProvider';
 import {
+  clearRecentChecks,
+  loadRecentChecks,
+  recordRecentCheck,
+  type RecentCheckEntry,
+} from '@/lib/companionHistory';
+import {
   BitAlert,
   BitBadge,
   type BitBadgeTone,
@@ -25,6 +31,7 @@ import {
   BitCard,
   BitDialogue,
   BitInput,
+  BitLinkButton,
   BitTabButton,
 } from '../ui/8bit';
 import { DetectiveQuizPanel } from './DetectiveQuizPanel';
@@ -110,8 +117,20 @@ export function CompanionClient({
 
   const [spendInput, setSpendInput] = useState<string>('100');
   const [avatarMode, setAvatarMode] = useState<'3D' | '2D'>('3D');
+  const [recentChecks, setRecentChecks] = useState<RecentCheckEntry[]>([]);
   const [copiedChallenge, setCopiedChallenge] = useState<boolean>(false);
   const [copiedBlink, setCopiedBlink] = useState<boolean>(false);
+  const [copiedWarning, setCopiedWarning] = useState<boolean>(false);
+
+  useEffect(() => {
+    let mounted = true;
+    Promise.resolve().then(() => {
+      if (mounted) setRecentChecks(loadRecentChecks());
+    });
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   const handleCurrencyChange = (next: FiatCurrency) => {
     setCurrency(next);
@@ -130,7 +149,18 @@ export function CompanionClient({
       const res = await fetch(`/api/companion/check?mint=${encodeURIComponent(clean)}`);
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || `HTTP ${res.status}`);
-      setCheckData(json as CheckPayload);
+      const payload = json as CheckPayload;
+      setCheckData(payload);
+      setRecentChecks(
+        recordRecentCheck({
+          mint: payload.snapshot.mint,
+          symbol: payload.snapshot.symbol,
+          name: payload.snapshot.name,
+          signal: payload.report.overall,
+          priceUsd: payload.snapshot.priceUsd,
+          checkedAt: payload.checkedAt,
+        }),
+      );
     } catch (err) {
       setCheckError(err instanceof Error ? err.message : 'Token check failed');
     } finally {
@@ -172,6 +202,16 @@ export function CompanionClient({
         if (active) {
           setCheckData(data);
           setCheckError(null);
+          setRecentChecks(
+            recordRecentCheck({
+              mint: data.snapshot.mint,
+              symbol: data.snapshot.symbol,
+              name: data.snapshot.name,
+              signal: data.report.overall,
+              priceUsd: data.snapshot.priceUsd,
+              checkedAt: data.checkedAt,
+            }),
+          );
         }
       })
       .catch((err) => {
@@ -218,6 +258,22 @@ export function CompanionClient({
     } catch {
       setCopiedBlink(false);
     }
+  };
+
+  const handleCopyWarning = async (mint: string) => {
+    const url = `${window.location.origin}/companion?mint=${encodeURIComponent(mint)}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopiedWarning(true);
+      window.setTimeout(() => setCopiedWarning(false), 2200);
+    } catch {
+      setCopiedWarning(false);
+    }
+  };
+
+  const handleClearRecent = () => {
+    clearRecentChecks();
+    setRecentChecks([]);
   };
 
   const rates: Record<FiatCurrency, number> =
@@ -468,6 +524,34 @@ export function CompanionClient({
                 </div>
               </div>
             )}
+
+            {recentChecks.length > 0 && (
+              <div className="mt-4 border-t-2 border-line-dim pt-3">
+                <div className="mb-2 flex items-center justify-between gap-2">
+                  <span className="text-[11px] text-muted">{t.recentHeading}</span>
+                  <button
+                    type="button"
+                    onClick={handleClearRecent}
+                    className="text-[11px] text-muted underline hover:text-ink"
+                  >
+                    {t.clearRecentBtn}
+                  </button>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {recentChecks.map((rc) => (
+                    <BitButton
+                      key={rc.mint}
+                      size="xs"
+                      variant={activeMint === rc.mint ? 'primary' : 'default'}
+                      onClick={() => void runTokenCheck(rc.mint)}
+                    >
+                      <span>{signalDot(rc.signal)}</span>
+                      <span className="font-bold">{rc.symbol}</span>
+                    </BitButton>
+                  ))}
+                </div>
+              </div>
+            )}
           </BitCard>
 
           {checkError && (
@@ -557,6 +641,81 @@ export function CompanionClient({
                         {t.signalHeadlines[checkData.report.overall].advice}
                       </p>
                     </BitAlert>
+
+                    {/* Verdict-Linked Next Step Actions */}
+                    <div className="mt-4 border-t-2 border-line-dim/60 pt-3">
+                      <div className="mb-2 text-[11px] font-bold text-muted">
+                        ▸ {t.nextStepHeading}
+                      </div>
+
+                      {checkData.report.overall === 'danger' && (
+                        <p className="mb-2.5 text-xs font-bold text-danger">
+                          ⚠️ {t.dangerAvoidNote}
+                        </p>
+                      )}
+
+                      <div className="flex flex-wrap gap-2.5">
+                        {checkData.report.overall === 'safe' && (
+                          <BitLinkButton
+                            href={
+                              checkData.snapshot.mint === WRAPPED_SOL_MINT
+                                ? 'https://jup.ag/swap/USDC-So11111111111111111111111111111111111111112'
+                                : `https://jup.ag/swap/SOL-${encodeURIComponent(checkData.snapshot.mint)}`
+                            }
+                            target="_blank"
+                            rel="noreferrer"
+                            variant="success"
+                            size="sm"
+                          >
+                            {t.swapJupiterSafeBtn}
+                          </BitLinkButton>
+                        )}
+
+                        {checkData.report.overall === 'caution' && (
+                          <BitLinkButton
+                            href={
+                              checkData.snapshot.mint === WRAPPED_SOL_MINT
+                                ? 'https://jup.ag/swap/USDC-So11111111111111111111111111111111111111112'
+                                : `https://jup.ag/swap/SOL-${encodeURIComponent(checkData.snapshot.mint)}`
+                            }
+                            target="_blank"
+                            rel="noreferrer"
+                            variant="default"
+                            size="sm"
+                          >
+                            {t.swapJupiterCautionBtn}
+                          </BitLinkButton>
+                        )}
+
+                        {checkData.report.overall === 'danger' && (
+                          <BitButton
+                            variant="danger"
+                            size="sm"
+                            onClick={() =>
+                              void handleCopyWarning(checkData.snapshot.mint)
+                            }
+                          >
+                            {copiedWarning
+                              ? t.copiedWarningBtn
+                              : t.shareWarningBtn}
+                          </BitButton>
+                        )}
+
+                        {checkData.snapshot.topPoolAddress && (
+                          <BitLinkButton
+                            href={`https://www.geckoterminal.com/solana/pools/${encodeURIComponent(
+                              checkData.snapshot.topPoolAddress,
+                            )}?utm_source=solavatar&utm_medium=referral`}
+                            target="_blank"
+                            rel="noreferrer"
+                            variant="outline"
+                            size="sm"
+                          >
+                            {t.openGeckoTerminalBtn}
+                          </BitLinkButton>
+                        )}
+                      </div>
+                    </div>
 
                     {/* Seamless Quiz + Friend Challenge + Blink Links */}
                     {checkData.snapshot.topPoolAddress && (

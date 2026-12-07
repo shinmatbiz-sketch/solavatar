@@ -2,7 +2,7 @@
 
 [日本語 (Japanese)](#日本語) | [English](#english)
 
-> **Version**: `v1.0.2` · **Track**: [Long Tail: Consumer Apps with CoinGecko Data](https://superteam.fun/earn/listing/long-tail-consumer-apps-with-coingecko-data)  
+> **Version**: `v1.1.0` · **Track**: [Long Tail: Consumer Apps with CoinGecko Data](https://superteam.fun/earn/listing/long-tail-consumer-apps-with-coingecko-data)  
 > **UI**: `8bitcn-ui × NES.css` Hybrid 8-bit Retro UI (`FC` Famicom Dark / `GB` Game Boy Green LCD) · **3D-Default Voxel Avatars** (with 2D Pixel Toggle)
 
 ---
@@ -11,7 +11,7 @@
 
 Solavatar は、Solana ウォレットのオンチェーン活動から決定論的にピクセル／3D ボクセルアバターを生成・育成・対戦できるだけでなく、初心者でも安全にトークンを見極められる **6項目トークン安全診断＋60秒あやしいコイン見分けクイズ（`/companion`）** を統合した 8-bit レトロゲーム風 Web アプリケーションです。
 
-### 主な機能（Ver1.0.2）
+### 主な機能（Ver1.1.0）
 
 - **8bit レトロゲーム統一 UI（`8bitcn-ui × NES.css` ハイブリッド ＆ `FC | GB` テーマ切替）**:
   - ピクセル角欠けカード・20セグメント体力ゲージ・RPG 風ダイアログ・ドット調テーブルを組み合わせ、ヘッダーの `FC | GB` ボタンでファミコン風ダーク（`#111318`）とゲームボーイ風グリーン液晶（`#0f380f`）を 1 クリックで切り替え可能（`JPN | ENG` 完全バイリンガル対応）。
@@ -90,7 +90,7 @@ npm run build
 
 Solavatar is a retro 8-bit Web application built on Solana that turns any wallet's on-chain history into deterministic pixel & **3D-default voxel avatars**, paired with a beginner-friendly **6-Check Token Safety Companion, 60-Second Rug Detective Quiz (`/companion`), and live market-weather 3D Arena battles (`/playground`)**.
 
-### Key Highlights (Ver1.0.2)
+### Key Highlights (Ver1.1.0)
 
 - **Hybrid `8bitcn-ui × NES.css` Retro UI & Dual `FC | GB` Themes**: Sharp pixel-notched frames, 20-segment health/progress gauges, RPG dialogue boxes, bordered 8-bit status tables, and instant switching between **Famicom Dark (`FC`)** and **Game Boy Green LCD (`GB`)** plus full **ENG / JPN** localization.
 - **3D-Default Voxel Avatars Everywhere (with Manual 2D Toggle)**: `/`, `/w/[address]`, `/avatar`, `/companion`, `/playground`, and `/playground/[p1]/[p2]` launch in interactive Three.js 3D voxel mode by default, with one-click manual 2D pixel switching and automatic WebGL fallback.
@@ -149,18 +149,20 @@ npx vercel --prod
 
 While Solavatar's core deterministic avatar generator, skin synthesizer (`data/skins/v1/`), and base wallet reporting existed prior to Dec 1, the following **clearly separate consumer-facing features and integrations** were built from **Dec 1 onwards**:
 
-1. **Solavatar Token Check & Market Companion (`/companion` — Tab 1)**:
+1. **Home Live Consumer Hub (`/` — `src/app/page.tsx`)**:
+   - Surfaces CoinGecko's live SOL price & market mood banner right on the landing page with one-click CTAs into **Token Safety Check** (`/companion`) and **60-Second Rug Detective** (`/companion?tab=quiz`) plus 1-tap trending token pills.
+2. **Solavatar Token Check, Recent Checks & Verdict Actions (`/companion` — Tab 1)**:
    - Flexible input resolver (`resolveSolanaMintInput`) supporting mint addresses, token symbols/names, and GeckoTerminal/Solscan URLs.
    - Plain-language **6-step safety report** covering Pool TVL, Pool Age, 24h Buy/Sell flow, Solana Mainnet Mint/Freeze authority audit, Safety Score & Top Holder concentration (`top_holders`), and recent 4h drawdown / anomalous sell checks (`trades`).
-   - Today's Solana Market Mood companion dialogue (with live 3D/2D voxel avatar), 24h hourly sparkline, and `USD / JPY / EUR` "How much do I get?" pool-impact calculator.
-2. **60-Second Rug Detective Quiz & Solana Blinks (`/companion` — Tab 2, `/api/companion/cases/*`, `/api/actions/case/[pool]`)**:
+   - Today's Solana Market Mood companion dialogue (with live 3D/2D voxel avatar), 24h hourly sparkline, `USD / JPY / EUR` "How much do I get?" pool-impact calculator, `localStorage` **Recent Checks** comparison bar (`src/lib/companionHistory.ts`), and **Verdict-Linked Next Steps** (Jupiter swap links on safe coins, swap-disabled warning + warning share link on high-risk tokens).
+3. **60-Second Rug Detective Quiz & Solana Blinks (`/companion` — Tab 2, `/api/companion/cases/*`, `/api/actions/case/[pool]`)**:
    - Daily 3-case challenge curated via CoinGecko `megafilter` + custom pool investigation mode.
    - 60-second countdown timer (`BitHealthBar`), full-width 8-bit telemetry status table (`nes-table`), 3 interactive clue tabs (5m OHLCV chart, trade flow table, safety & top-holder concentration meters), 4 verdict options, redacted reveal card, friend challenge links, and Solana Actions / Blinks (`public/actions.json`).
-3. **Realtime Market Integration Across Status Sheet & Playground (`/w/[address]`, `/playground`, `/playground/[p1]/[p2]`)**:
-   - Single-call batch token pricing (`getSimpleTokenPrices`) on Status Sheet holdings (`LIVE 24H` badges + `GT ↗` + 1-click `Check` links).
+4. **CoinGecko Wallet Balances & PnL + Market-Weather 3D Arena (`/w/[address]`, `/playground`, `/playground/[p1]/[p2]`)**:
+   - Integrates CoinGecko `/onchain/wallets/{address}/balances?networks=solana` and `/onchain/wallets/{address}/pnl?networks=solana` into the Status Sheet with per-token liquidity safety tags, portfolio safety counts, Realized/Unrealized PnL, `LIVE 24H` badges, and `GT ↗` / `Check` links.
    - Live CoinGecko / GeckoTerminal **Arena Market Weather** (`deriveMarketCondition`) modifying battle ATK/DEF/CRIT/EVADE modifiers and rendered in Arena Select & Battle HUDs.
-4. **`8bitcn-ui × NES.css` Hybrid UI, `FC | GB` Theme Switcher & 3D-Default Avatars**:
-   - Custom pixel-notched 8-bit primitives (`src/components/ui/8bit/`), `FC` Famicom Dark / `GB` Game Boy LCD switcher (`src/components/theme/`), complete `ENG / JPN` localization, and WebGL leak-free 3D-default avatars with manual 2D switching across all pages.
+5. **`8bitcn-ui × NES.css` Hybrid UI, `FC | GB` Theme Switcher & 3D-Default Avatars**:
+   - Custom pixel-notched 8-bit primitives (`src/components/ui/8bit/`), `FC` Famicom Dark / `GB` Game Boy LCD switcher (`src/components/theme/`), complete `ENG / JPN` localization, mobile-polished `Navbar`, and WebGL leak-free 3D-default avatars with manual 2D switching across all pages.
 
 ---
 
@@ -181,6 +183,8 @@ All CoinGecko API requests execute **strictly server-side** inside Next.js Route
 | `GET /onchain/search/pools` | All | Symbol / token name resolution into Solana mint addresses (`query=...&network=solana`) |
 | `GET /onchain/pools/megafilter` | Analyst+ | Automated daily 3-tier puzzle pool curation (`ROOKIE` / `DETECTIVE` / `VETERAN`) for the 60s quiz |
 | `GET /onchain/networks/solana/tokens/{mint}/top_holders` | Analyst+ | Top holder concentration (`topNonPoolHolderPct`, `top5NonPoolPct`) for Token Check & Clue 3 |
+| `GET /onchain/wallets/{address}/balances?networks=solana` | Analyst+ | Live Solana wallet holdings, USD valuation & underlying pool TVL on `/w/[address]` |
+| `GET /onchain/wallets/{address}/pnl?networks=solana` | Analyst+ | Realized & Unrealized USD PnL summary on `/w/[address]` Status Sheet |
 | `GET /onchain/networks/solana/pools/{pool}/trades` | Paid | Recent pool trade size, buy/sell imbalance & anomalous swap detection for Token Check & Clue 2 |
 
 ---

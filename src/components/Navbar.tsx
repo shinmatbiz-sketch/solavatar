@@ -77,11 +77,11 @@ export function Navbar() {
   const companionActive = pathname.startsWith('/companion');
 
   return (
-    <nav className="sticky top-0 z-40 h-[var(--nav-h)] flex items-center justify-between px-4 sm:px-6 bg-surface border-b-4 border-line">
-      <div className="flex items-center gap-6 sm:gap-8">
+    <nav className="sticky top-0 z-40 min-h-[var(--nav-h)] flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 px-3 sm:px-6 py-2 sm:py-0 bg-surface border-b-4 border-line">
+      <div className="flex items-center gap-3 sm:gap-8 min-w-0">
         <Link
           href={homeHref}
-          className="text-base sm:text-lg tracking-[0.2em] text-ink hover:text-accent flex items-center gap-2 font-arcade"
+          className="text-xs sm:text-lg tracking-[0.1em] sm:tracking-[0.2em] text-ink hover:text-accent flex items-center gap-1.5 sm:gap-2 font-arcade whitespace-nowrap"
         >
           <span className="text-accent">▚▚</span>
           <span>
@@ -123,18 +123,18 @@ export function Navbar() {
         </ul>
       </div>
 
-      <div className="flex items-center gap-2 sm:gap-3">
+      <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
         <div
           role="group"
           aria-label="8-bit Palette Theme"
-          className="inline-flex items-center gap-1 border-2 border-line bg-bg p-1 font-arcade text-[10px]"
+          className="inline-flex items-center gap-0.5 sm:gap-1 border-2 border-line bg-bg p-0.5 sm:p-1 font-arcade text-[9px] sm:text-[10px]"
         >
           <button
             type="button"
             onClick={() => setTheme('famicom')}
             aria-pressed={theme === 'famicom'}
             title="Famicom Dark"
-            className={`px-2 py-1 cursor-pointer ${
+            className={`px-1.5 sm:px-2 py-0.5 sm:py-1 cursor-pointer ${
               theme === 'famicom'
                 ? 'bg-primary text-[#111318] font-bold'
                 : 'text-muted hover:text-ink'
@@ -148,7 +148,7 @@ export function Navbar() {
             onClick={() => setTheme('gameboy')}
             aria-pressed={theme === 'gameboy'}
             title="Game Boy Green"
-            className={`px-2 py-1 cursor-pointer ${
+            className={`px-1.5 sm:px-2 py-0.5 sm:py-1 cursor-pointer ${
               theme === 'gameboy'
                 ? 'bg-accent text-[#111318] font-bold'
                 : 'text-muted hover:text-ink'
@@ -161,13 +161,13 @@ export function Navbar() {
         <div
           role="group"
           aria-label={t.langSwitchAria}
-          className="inline-flex items-center gap-1.5 border-2 border-line bg-bg p-1 font-arcade text-[10px]"
+          className="inline-flex items-center gap-0.5 sm:gap-1.5 border-2 border-line bg-bg p-0.5 sm:p-1 font-arcade text-[9px] sm:text-[10px]"
         >
           <button
             type="button"
             onClick={() => setLocale('ja')}
             aria-pressed={locale === 'ja'}
-            className={`px-2 py-1 cursor-pointer ${
+            className={`px-1.5 sm:px-2 py-0.5 sm:py-1 cursor-pointer ${
               locale === 'ja'
                 ? 'bg-accent text-[#111318] font-bold'
                 : 'text-muted hover:text-ink'
@@ -180,7 +180,7 @@ export function Navbar() {
             type="button"
             onClick={() => setLocale('en')}
             aria-pressed={locale === 'en'}
-            className={`px-2 py-1 cursor-pointer ${
+            className={`px-1.5 sm:px-2 py-0.5 sm:py-1 cursor-pointer ${
               locale === 'en'
                 ? 'bg-accent text-[#111318] font-bold'
                 : 'text-muted hover:text-ink'
@@ -197,7 +197,7 @@ export function Navbar() {
               onClick={() => setMenuOpen((v) => !v)}
               aria-expanded={menuOpen}
               aria-haspopup="menu"
-              className="pixel-btn pixel-btn--ghost px-3.5 py-1.5 text-xs flex items-center gap-2"
+              className="pixel-btn pixel-btn--ghost px-2.5 sm:px-3.5 py-1 sm:py-1.5 text-[11px] sm:text-xs flex items-center gap-1.5 sm:gap-2 whitespace-nowrap"
             >
               <span
                 aria-hidden="true"
@@ -251,7 +251,7 @@ export function Navbar() {
             type="button"
             onClick={() => connect()}
             disabled={connecting}
-            className="pixel-btn px-3 sm:px-4 py-1.5 text-xs tracking-wider"
+            className="pixel-btn px-2.5 sm:px-4 py-1 sm:py-1.5 text-[11px] sm:text-xs tracking-wider whitespace-nowrap"
           >
             {connecting ? t.connecting : t.connect}
           </button>
@@ -260,7 +260,7 @@ export function Navbar() {
             href="https://phantom.com/download"
             target="_blank"
             rel="noreferrer"
-            className="pixel-btn pixel-btn--ghost px-3 sm:px-4 py-1.5 text-xs tracking-wider"
+            className="pixel-btn pixel-btn--ghost px-2.5 sm:px-4 py-1 sm:py-1.5 text-[11px] sm:text-xs tracking-wider whitespace-nowrap"
           >
             {t.getPhantom}
           </a>

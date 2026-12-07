@@ -22,14 +22,54 @@ function Change({ pct }: { pct: number | null }) {
   );
 }
 
+function LiquiditySignalTag({
+  signal,
+  locale,
+}: {
+  signal?: 'safe' | 'caution' | 'danger';
+  locale: Locale;
+}) {
+  if (!signal) return null;
+  if (signal === 'safe') {
+    return (
+      <span
+        className="ml-1.5 inline-block border border-accent/60 bg-bg px-1 py-0.5 text-[9px] text-accent"
+        title={locale === 'en' ? 'Healthy liquidity' : '流動性良好'}
+      >
+        🟢 {locale === 'en' ? 'Safe' : '安全'}
+      </span>
+    );
+  }
+  if (signal === 'caution') {
+    return (
+      <span
+        className="ml-1.5 inline-block border border-amber/60 bg-bg px-1 py-0.5 text-[9px] text-amber"
+        title={locale === 'en' ? 'Moderate liquidity' : '流動性やや控えめ'}
+      >
+        🟡 {locale === 'en' ? 'Caution' : '注意'}
+      </span>
+    );
+  }
+  return (
+    <span
+      className="ml-1.5 inline-block border border-danger/60 bg-bg px-1 py-0.5 text-[9px] text-danger"
+      title={locale === 'en' ? 'Low liquidity or unvalued token' : '流動性極小または未評価トークン'}
+    >
+      🔴 {locale === 'en' ? 'Review?' : '要確認'}
+    </span>
+  );
+}
+
 function Row({
   h,
   usdJpy,
   checkLabel,
+  locale,
 }: {
   h: TokenHolding;
   usdJpy: number | null;
   checkLabel: string;
+  locale: Locale;
 }) {
   return (
     <div className="flex items-center gap-4 py-3 border-b-2 border-line/50 last:border-b-0">
@@ -52,7 +92,10 @@ function Row({
         </div>
       )}
       <div className="flex-1 min-w-0">
-        <p className="text-sm truncate">{h.name}</p>
+        <p className="text-sm truncate flex items-center">
+          <span className="truncate">{h.name}</span>
+          <LiquiditySignalTag signal={h.liquiditySignal} locale={locale} />
+        </p>
         <p className="text-xs text-muted">
           {formatAmount(h.amount)} {h.symbol}
           {h.priceUsd !== null && (
@@ -99,20 +142,40 @@ export function TokenList({
   locale?: Locale;
 }) {
   const t = getMessages(locale).tokens;
-  const { holdings, usdJpy, error, livePriceUpdated } = portfolio;
+  const {
+    holdings,
+    usdJpy,
+    error,
+    livePriceUpdated,
+    walletPnl,
+    portfolioSource,
+  } = portfolio;
   const effectiveUsdJpy = locale === 'en' ? null : usdJpy;
   const totalUsd = holdings.reduce((s, h) => s + (h.valueUsd ?? 0), 0);
+  const safeCount = holdings.filter((h) => h.liquiditySignal === 'safe').length;
+  const cautionCount = holdings.filter(
+    (h) => h.liquiditySignal === 'caution',
+  ).length;
+  const dangerCount = holdings.filter(
+    (h) => h.liquiditySignal === 'danger',
+  ).length;
+  const hasSafetyCounts = safeCount + cautionCount + dangerCount > 0;
 
   return (
     <section className="pixel-frame p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <h2 className="text-sm text-muted tracking-[0.25em]">
             {t.title}
           </h2>
           {livePriceUpdated && (
             <span className="border border-accent bg-bg px-1.5 py-0.5 text-[10px] font-arcade text-accent">
               LIVE 24H
+            </span>
+          )}
+          {portfolioSource === 'coingecko_wallet' && (
+            <span className="border border-primary bg-bg px-1.5 py-0.5 text-[10px] font-arcade text-primary">
+              COINGECKO WALLET API
             </span>
           )}
         </div>
@@ -131,13 +194,70 @@ export function TokenList({
         {effectiveUsdJpy !== null && ` (${t.ratePrefix}${effectiveUsdJpy.toFixed(1)})`}
       </p>
 
+      {(hasSafetyCounts || walletPnl) && holdings.length > 0 && (
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-2 border-line-dim bg-bg/80 px-3 py-2 text-[11px]">
+          {hasSafetyCounts && (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-muted">
+                {locale === 'en' ? 'Portfolio Safety:' : '保有トークン診断:'}
+              </span>
+              <span className="text-accent">
+                🟢 {safeCount} {locale === 'en' ? 'Safe' : '安全'}
+              </span>
+              <span className="text-amber">
+                🟡 {cautionCount} {locale === 'en' ? 'Caution' : '注意'}
+              </span>
+              <span className="text-danger">
+                🔴 {dangerCount} {locale === 'en' ? 'Review' : '要確認'}
+              </span>
+            </div>
+          )}
+          {walletPnl && (
+            <div className="flex flex-wrap items-center gap-3 tabular-nums">
+              <span className="text-muted">
+                {locale === 'en' ? 'Realized PnL:' : '確定損益:'}{' '}
+                <strong
+                  className={
+                    walletPnl.totalRealizedPnlUsd >= 0
+                      ? 'text-accent'
+                      : 'text-danger'
+                  }
+                >
+                  {walletPnl.totalRealizedPnlUsd >= 0 ? '+' : ''}$
+                  {walletPnl.totalRealizedPnlUsd.toFixed(2)}
+                </strong>
+              </span>
+              <span className="text-muted">
+                {locale === 'en' ? 'Unrealized PnL:' : '含み損益:'}{' '}
+                <strong
+                  className={
+                    walletPnl.totalUnrealizedPnlUsd >= 0
+                      ? 'text-accent'
+                      : 'text-danger'
+                  }
+                >
+                  {walletPnl.totalUnrealizedPnlUsd >= 0 ? '+' : ''}$
+                  {walletPnl.totalUnrealizedPnlUsd.toFixed(2)}
+                </strong>
+              </span>
+            </div>
+          )}
+        </div>
+      )}
+
       {error && <p className="text-danger text-xs">{error}</p>}
       {!error && holdings.length === 0 && (
         <p className="text-muted text-xs">{t.empty}</p>
       )}
       <div>
         {holdings.map((h) => (
-          <Row key={h.mint} h={h} usdJpy={effectiveUsdJpy} checkLabel={t.checkBtn} />
+          <Row
+            key={h.mint}
+            h={h}
+            usdJpy={effectiveUsdJpy}
+            checkLabel={t.checkBtn}
+            locale={locale}
+          />
         ))}
       </div>
       <p className="mt-3 pt-2 border-t border-line/40 text-[11px] text-muted">
@@ -159,6 +279,11 @@ export function TokenList({
         >
           Powered by CoinGecko API
         </a>
+        <span className="ml-2">
+          {locale === 'en'
+            ? '— Liquidity badges are computed by Solavatar (not official CoinGecko fields).'
+            : '— ※安全バッジは Solavatar 独自の目安であり、CoinGecko 公式の評価値ではありません。'}
+        </span>
       </p>
     </section>
   );

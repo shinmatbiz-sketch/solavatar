@@ -2,6 +2,8 @@ import { describe, expect, test } from 'vitest';
 import {
   buildOnchainUrl,
   isFamilySafeTokenLabel,
+  normalizeCoinGeckoWalletBalances,
+  normalizeCoinGeckoWalletPnl,
   normalizeTrendingTokens,
   resolveCoinGeckoConfig,
 } from './coingecko';
@@ -142,5 +144,61 @@ describe('coingecko client helpers', () => {
     const tokens = normalizeTrendingTokens(payload);
     expect(tokens).toHaveLength(1);
     expect(tokens[0].symbol).toBe('BONK');
+  });
+
+  test('normalizes CoinGecko wallet balances and PnL payloads', () => {
+    const balPayload = {
+      data: {
+        attributes: {
+          balances: [
+            {
+              address: '11111111111111111111111111111111',
+              token_type: 'native',
+              symbol: 'SOL',
+              name: 'Solana',
+              balance: '1.5',
+              price_usd: '60.0',
+              value_usd: '90.0',
+              h24_price_change_percentage: '4.2',
+              total_reserve_in_usd: '16000000',
+            },
+            {
+              address: 'ScamMint1111111111111111111111111111111111',
+              token_type: 'spl',
+              symbol: 'FAKE',
+              name: 'Fake Token',
+              balance: '500',
+              price_usd: null,
+              value_usd: null,
+              h24_price_change_percentage: null,
+              total_reserve_in_usd: '500',
+            },
+          ],
+        },
+      },
+    };
+
+    const balances = normalizeCoinGeckoWalletBalances(balPayload);
+    expect(balances).toHaveLength(2);
+    expect(balances[0].mint).toBe('native');
+    expect(balances[0].valueUsd).toBe(90);
+    expect(balances[0].poolTvlUsd).toBe(16_000_000);
+    expect(balances[1].valueUsd).toBeNull();
+    expect(balances[1].poolTvlUsd).toBe(500);
+
+    const pnl = normalizeCoinGeckoWalletPnl({
+      data: {
+        attributes: {
+          total_realized_pnl_usd: '142.5',
+          total_unrealized_pnl_usd: '-18.25',
+          total_tokens: 7,
+        },
+      },
+    });
+    expect(pnl).toEqual({
+      totalRealizedPnlUsd: 142.5,
+      totalUnrealizedPnlUsd: -18.25,
+      totalTokens: 7,
+    });
   });
 });

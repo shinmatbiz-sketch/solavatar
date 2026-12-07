@@ -1,5 +1,10 @@
 import { DEMO_USD_JPY, getDemoHoldings, isDemoAddress } from './fixtures';
-import { getFiatRates, getSimpleTokenPrices } from './coingecko';
+import {
+  getFiatRates,
+  getSimpleTokenPrices,
+  getWalletBalancesAndPnl,
+  type WalletPnlSummary,
+} from './coingecko';
 import { fetchChange4h, fetchChanges4hBirdeye } from './prices';
 import { fetchUsdJpy } from './fx';
 import {
@@ -21,11 +26,24 @@ export interface TokenPortfolio {
   usdJpy: number | null;
   error: string | null;
   livePriceUpdated?: boolean;
+  walletPnl?: WalletPnlSummary | null;
+  portfolioSource?: 'coingecko_wallet' | 'helius_das' | 'demo';
 }
 
 export interface PortfolioOptions {
   /** Enrich demo holdings with live CoinGecko / GeckoTerminal prices */
   enrichDemoLivePrices?: boolean;
+}
+
+export function classifyHoldingLiquidity(
+  valueUsd: number | null,
+  poolTvlUsd: number | null | undefined,
+): 'safe' | 'caution' | 'danger' | undefined {
+  if (valueUsd === null) return 'danger';
+  if (poolTvlUsd === null || poolTvlUsd === undefined) return undefined;
+  if (poolTvlUsd < 25_000) return 'danger';
+  if (poolTvlUsd < 100_000) return 'caution';
+  return 'safe';
 }
 
 async function applyCoinGeckoBatchPrices(
@@ -61,11 +79,18 @@ export async function getTokenPortfolio(
         applyCoinGeckoBatchPrices(holdings),
         getFiatRates().catch(() => null),
       ]);
+      for (const h of holdings) {
+        if (h.valueUsd !== null) {
+          h.liquiditySignal =
+            h.valueUsd > 0 && h.mint !== 'native' ? 'safe' : 'safe';
+        }
+      }
       return {
         holdings,
         usdJpy: rates?.JPY ?? DEMO_USD_JPY,
         error: null,
         livePriceUpdated: liveUpdated,
+        portfolioSource: 'demo',
       };
     }
     return {
@@ -73,6 +98,43 @@ export async function getTokenPortfolio(
       usdJpy: DEMO_USD_JPY,
       error: null,
     };
+  }
+
+  // Primary live wallet path: CoinGecko Wallet Balances & PnL (Analyst/Pro)
+  try {
+    const [cgWallet, usdJpy] = await Promise.all([
+      getWalletBalancesAndPnl(address),
+      fetchUsdJpy(),
+    ]);
+    if (cgWallet) {
+      const holdings: TokenHolding[] = cgWallet.holdings
+        .slice(0, MAX_ROWS)
+        .map((item) => ({
+          mint: item.mint,
+          symbol: item.symbol,
+          name: item.name,
+          amount: item.amount,
+          priceUsd: item.priceUsd,
+          valueUsd: item.valueUsd,
+          logo: item.logo,
+          change4hPct: item.change24hPct,
+          poolTvlUsd: item.poolTvlUsd,
+          liquiditySignal: classifyHoldingLiquidity(
+            item.valueUsd,
+            item.poolTvlUsd,
+          ),
+        }));
+      return {
+        holdings,
+        usdJpy,
+        error: null,
+        livePriceUpdated: true,
+        walletPnl: cgWallet.pnl,
+        portfolioSource: 'coingecko_wallet',
+      };
+    }
+  } catch {
+    // Fall through to Helius DAS path
   }
 
   const apiKey = process.env.HELIUS_API_KEY;
@@ -109,7 +171,13 @@ export async function getTokenPortfolio(
       }
     }
 
-    return { holdings, usdJpy, error: null, livePriceUpdated: liveUpdated };
+    return {
+      holdings,
+      usdJpy,
+      error: null,
+      livePriceUpdated: liveUpdated,
+      portfolioSource: 'helius_das',
+    };
   } catch (e) {
     return {
       holdings: [],

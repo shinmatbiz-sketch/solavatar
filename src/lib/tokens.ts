@@ -12,6 +12,10 @@ export interface TokenHolding {
   logo: string | null;
   /** Percent change over the last 4 hours, null when unknown */
   change4hPct: number | null;
+  /** Underlying DEX pool liquidity in USD when known */
+  poolTvlUsd?: number | null;
+  /** Solavatar liquidity classification (not an official CoinGecko field) */
+  liquiditySignal?: 'safe' | 'caution' | 'danger';
 }
 
 export const WRAPPED_SOL_MINT = 'So11111111111111111111111111111111111111112';

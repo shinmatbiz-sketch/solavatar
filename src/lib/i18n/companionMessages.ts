@@ -49,6 +49,15 @@ export interface CompanionMessages {
   impactLabels: { low: string; medium: string; high: string };
   attributionPrefix: string;
   scoreDisclaimer: string;
+  recentHeading: string;
+  clearRecentBtn: string;
+  nextStepHeading: string;
+  swapJupiterSafeBtn: string;
+  swapJupiterCautionBtn: string;
+  dangerAvoidNote: string;
+  shareWarningBtn: string;
+  copiedWarningBtn: string;
+  openGeckoTerminalBtn: string;
 }
 
 const EN: CompanionMessages = {
@@ -162,6 +171,16 @@ const EN: CompanionMessages = {
   attributionPrefix: 'Live coin data powered by',
   scoreDisclaimer:
     'Safety signals, scores, and market moods are computed by Solavatar for educational purposes — they are not official CoinGecko fields or financial advice.',
+  recentHeading: 'Recent Checks (Compare)',
+  clearRecentBtn: 'Clear',
+  nextStepHeading: 'Recommended Next Step',
+  swapJupiterSafeBtn: 'Swap Safely on Jupiter ↗',
+  swapJupiterCautionBtn: 'Swap Small on Jupiter (Caution) ↗',
+  dangerAvoidNote:
+    'High risk detected — direct swap is disabled here to help protect newcomers.',
+  shareWarningBtn: 'Share Warning Link',
+  copiedWarningBtn: 'Warning Copied!',
+  openGeckoTerminalBtn: 'Inspect on GeckoTerminal ↗',
 };
 
 const JA: CompanionMessages = {
@@ -275,6 +294,16 @@ const JA: CompanionMessages = {
   attributionPrefix: '実際のコインデータ提供:',
   scoreDisclaimer:
     '安全判定・スコア・相場ムードは Solavatar 独自の算出結果であり、CoinGecko 公式の評価値や投資助言ではありません（教育・参考用）。',
+  recentHeading: 'さいきん調べたコイン（見比べ）',
+  clearRecentBtn: 'けす',
+  nextStepHeading: 'つぎのアクション',
+  swapJupiterSafeBtn: 'Jupiter で交換する ↗',
+  swapJupiterCautionBtn: '気をつけて少額交換 (Jupiter) ↗',
+  dangerAvoidNote:
+    'きけん度が高いため、初心者保護のため直接スワップボタンを非表示にしています。',
+  shareWarningBtn: '注意リンクを共有',
+  copiedWarningBtn: 'リンクをコピーしたよ！',
+  openGeckoTerminalBtn: 'GeckoTerminal で詳しく見る ↗',
 };
 
 export function getCompanionMessages(locale: Locale): CompanionMessages {

@@ -358,7 +358,7 @@ const JA: DetectiveDictionary = {
   daysUnit: '日',
   tabChart: 'ヒント 1 · 値段の動き',
   tabTrades: 'ヒント 2 · 買う人 vs 売る人',
-  tabSuspect: 'ヒント 3 · 安全スイッチ & 持ち主',
+  tabSuspect: 'ヒント 3 · 安全 & 持ち主',
   clueChartTip: '見るポイント: 値段が急に45%以上ドカンと落ちていないかな？',
   clueTradesTip: '見るポイント: 買う人より「売る人（赤いバー）」ばかりになっていないかな？',
   clueSuspectTip:

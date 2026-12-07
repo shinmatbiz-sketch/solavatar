@@ -1,0 +1,134 @@
+1
+00:00:00,500 --> 00:00:05,800
+For the Superteam Earn CoinGecko Long Tail
+Hackathon, we built Solavatar v1.0.2 for Consumer Apps.
+
+2
+00:00:06,000 --> 00:00:11,200
+Your judging lens asks: can a crypto newcomer
+use this app without help, with zero jargon?
+
+3
+00:00:11,400 --> 00:00:16,800
+Solavatar puts heavy on-chain work in code,
+leaving clear answers in an 8-bit retro UI.
+
+4
+00:00:17,000 --> 00:00:22,000
+Built from Dec 1st with 3D voxel avatars
+and one-click Famicom and Game Boy themes.
+
+5
+00:00:22,300 --> 00:00:28,000
+First, Token Check answers the track's core
+pre-swap safety use case for everyday users.
+
+6
+00:00:28,200 --> 00:00:34,200
+Our 3D companion greets you with CoinGecko's
+live SOL mood — no ten-tab dashboards needed.
+
+7
+00:00:34,400 --> 00:00:40,500
+Paste a mint, a CoinGecko URL, or type a symbol
+like JUP to query CoinGecko Onchain & Solana RPC.
+
+8
+00:00:40,700 --> 00:00:47,200
+Liquidity, pool age, trades, top holders, and
+Mint/Freeze switches become one clear traffic light.
+
+9
+00:00:47,400 --> 00:00:53,500
+Beginners switch USD, JPY, or EUR in one click
+to preview coins received before swapping.
+
+10
+00:00:53,700 --> 00:01:00,000
+They also see instantly if their order size
+would push pool prices before signing a trade.
+
+11
+00:01:00,300 --> 00:01:06,200
+You ask: would someone use it next week?
+Meet our daily 60-Second Rug Detective quiz.
+
+12
+00:01:06,400 --> 00:01:12,400
+Powered by CoinGecko's megafilter, three fresh
+Solana mysteries drop daily with identities hidden.
+
+13
+00:01:12,600 --> 00:01:19,000
+A 60-second 8-bit status table highlights DEX,
+coin age, pool cash, volume, and 4-hour drops.
+
+14
+00:01:19,200 --> 00:01:25,200
+Clue 1 shows normalized 5-minute OHLCV candles
+from CoinGecko without spoiling ticker or price.
+
+15
+00:01:25,400 --> 00:01:31,600
+Clue 2 audits live DEX buy-sell flow and abnormal
+dumps via CoinGecko's on-chain trades endpoint.
+
+16
+00:01:31,800 --> 00:01:38,200
+Clue 3 combines CoinGecko top-holder metrics
+with live Solana Mainnet authority checks.
+
+17
+00:01:38,400 --> 00:01:44,500
+Pick a verdict — the case declassifies to show
+the real coin, lesson, and GeckoTerminal links.
+
+18
+00:01:44,700 --> 00:01:50,400
+Users can test any custom Solana pool, challenge
+friends, or copy an interactive Solana Blink.
+
+19
+00:01:50,600 --> 00:01:56,000
+Through Solana Actions, players vote in wallets
+and stamp verdicts via SPL Memo on Devnet.
+
+20
+00:01:56,300 --> 00:02:02,500
+CoinGecko also drives the user's Wallet Sheet
+around our deterministic 3D voxel avatar.
+
+21
+00:02:02,700 --> 00:02:09,500
+Holdings sync live via batch token_price calls
+with LIVE 24H tags, GT links, and 1-click Checks.
+
+22
+00:02:09,700 --> 00:02:16,200
+Even our 3D VS Arena reads live CoinGecko market
+weather to shift Attack, Defense, and Crit buffs.
+
+23
+00:02:16,400 --> 00:02:23,200
+Users can mint evolving avatars as Metaplex Core
+NFTs on Devnet or toggle 2D sprites anytime.
+
+24
+00:02:23,400 --> 00:02:30,000
+Daily quests, wallet stats, and safety checks
+keep consumers coming back every single week.
+
+25
+00:02:30,300 --> 00:02:36,500
+Under the hood, all 12 CoinGecko endpoints run
+strictly server-side with 159 passing Vitest tests.
+
+26
+00:02:36,700 --> 00:02:42,500
+Every screen and Blink credits CoinGecko API &
+GeckoTerminal, marking custom scores clearly.
+
+27
+00:02:42,700 --> 00:02:48,000
+Thank you Superteam Earn & CoinGecko —
+we're committed to scaling Solavatar beyond Dec 15!
