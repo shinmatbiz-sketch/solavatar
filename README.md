@@ -3,7 +3,7 @@
 [日本語 (Japanese)](#日本語) | [English](#english)
 
 > **Track**: [Long Tail: Consumer Apps with CoinGecko Data](https://superteam.fun/earn/listing/long-tail-consumer-apps-with-coingecko-data)  
-> **Live Web App**: [https://solavatar.vercel.app/](https://solavatar.vercel.app/) · **Pre-Swap Safety Blink (`dial.to`)**: [Open in dial.to](https://dial.to/?action=solana-action:https%3A%2F%2Fsolavatar.vercel.app%2Fapi%2Factions%2Fcheck)  
+> **Live Web App**: [https://solavatar.vercel.app/](https://solavatar.vercel.app/) · **Demo Video (2:50)**: [Watch on YouTube](https://youtu.be/UcMSa-dDQZ0) · **Pre-Swap Safety Blink (`dial.to`)**: [Open in dial.to](https://dial.to/?action=solana-action:https%3A%2F%2Fsolavatar.vercel.app%2Fapi%2Factions%2Fcheck)  
 > **UI**: `8bitcn-ui × NES.css` Hybrid 8-bit Retro Dark UI · **3D-Default Voxel Avatars** (with 2D Pixel Toggle)
 
 ---
@@ -11,6 +11,8 @@
 ## 日本語
 
 Solavatar は、暗号資産の初心者でも専門用語や複雑なチャートに迷わず安心して Solana トークンを見極められる **事前トークン安全チェック（`/companion`）**・**60 秒あやしいコイン見分けクイズ**・**ウォレットコンパニオン（週次まとめノート／リアルタイム損益＆安全表示）** と、ウォレット履歴から決定論的に生まれる **3D ボクセル／2D ドット絵アバター＆3D バトルアリーナ** を統合した 8-bit レトロゲーム風 Web アプリケーションです。
+
+🎬 **デモ動画（2分50秒・英語音声／字幕）**: https://youtu.be/UcMSa-dDQZ0
 
 ### Web アプリとしての主な機能
 
@@ -93,6 +95,8 @@ npm run build
 ## English
 
 Solavatar is a retro 8-bit Web application built on Solana that turns complex on-chain DEX, RPC, and wallet telemetry into plain-English answers for everyday users — combining a **6-Check Pre-Swap Token Safety Companion & RWA Spread Checker (`/companion`)**, a **60-Second Rug Detective Quiz**, **Shareable Solana Blinks**, and a **Wallet Status Sheet with Weekly Digest, 3D-Default Voxel Avatars & Market-Weather 3D Arena (`/w/[address]`, `/playground`)**.
+
+🎬 **Demo Video (2:50 · English Voiceover & Subtitles)**: https://youtu.be/UcMSa-dDQZ0
 
 ### Web Application Features
 
