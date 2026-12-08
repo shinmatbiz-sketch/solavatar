@@ -1,6 +1,6 @@
 # Solavatar 🐣 — Solana Token Safety Companion, 8-bit Detective Quiz & On-Chain Pixel Avatar
 
-[日本語 (Japanese)](#日本語) | [English](#english)
+[日本語 (Japanese)](#日本語) | [English](#english) | [Built from 1 Dec Onwards (Hackathon Scope)](#built-from-1-dec)
 
 > **Track**: [Long Tail: Consumer Apps with CoinGecko Data](https://superteam.fun/earn/listing/long-tail-consumer-apps-with-coingecko-data)  
 > **Live Web App**: [https://solavatar.vercel.app/](https://solavatar.vercel.app/) · **Demo Video (2:50)**: [Watch on YouTube](https://youtu.be/UcMSa-dDQZ0) · **Pre-Swap Safety Blink (`dial.to`)**: [Open in dial.to](https://dial.to/?action=solana-action:https%3A%2F%2Fsolavatar.vercel.app%2Fapi%2Factions%2Fcheck)  
@@ -163,9 +163,18 @@ npx vercel --prod
 
 ---
 
+<a id="built-from-1-dec"></a>
+
 ## What Was Built from 1 Dec Onwards (CoinGecko Long Tail Hackathon — Consumer Apps)
 
 > **Verifiable Git Scope**: Pre-hackathon baseline commit is `e9d4dbe` (`2026-11-29`). Judges can audit all work built on or after **Dec 1, 2026** via `git log e9d4dbe..HEAD --oneline` and `git diff --stat e9d4dbe..HEAD`.
+
+| Area | Before 1 Dec (Baseline `e9d4dbe`) | Built from 1 Dec Onwards (Clearly Separate New Features) |
+| --- | --- | --- |
+| **Core Product / Route** | Deterministic voxel/pixel avatar generator (`data/skins/v1/`) & basic wallet status sheet (`/w/[address]`) | **Home Live Consumer Hub (`/`)**, **Solavatar Token Safety Companion (`/companion`)**, **60-Second Rug Detective Quiz (`/companion?tab=quiz`)**, and **2 Solana Actions / Blinks (`/api/actions/check*`, `/api/actions/case/[pool]`)** |
+| **CoinGecko API Integration** | None (Helius RPC wallet history only) | **14 CoinGecko Pro / Onchain / GeckoTerminal endpoints** server-side (Pool TVL/Age, Trade Flow, GT Score & Top Holders, OHLCV, Megafilter, Wallet Balances & PnL, RWA xStocks spot spread, 9-fiat conversion, Arena Market Weather) with rate limiting & public fallback |
+| **Solana Consumer Safety & UX** | Basic avatar & static playground | **6-Check Plain-Language Safety Audit**, **Lookalike & Impersonation Guard**, **Tokenized Stock (xStocks) Spread Check**, **Collapsible Raw Evidence Drawer**, **Weekly Wallet Digest**, **Market-Weather 3D Arena**, and **ENG/JPN `8bitcn-ui × NES.css` Hybrid UI** |
+| **Verifiable Git Scope** | Baseline commit `e9d4dbe` (`2026-11-29`) | `2026-12-02`–`2026-12-08`, **18 commits**, **120 files changed, +18,200+ lines** (`git log e9d4dbe..HEAD --oneline`, `git diff --stat e9d4dbe..HEAD`) |
 
 While Solavatar's core deterministic avatar generator, skin synthesizer (`data/skins/v1/`), and base wallet reporting existed prior to Dec 1 (`e9d4dbe`), the following **clearly separate consumer-facing features and integrations** were built from **Dec 1 onwards**:
 
