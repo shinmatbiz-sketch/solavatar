@@ -226,8 +226,8 @@ All CoinGecko API requests execute **strictly server-side** inside Next.js Route
 
 ## Screenshots
 
-### 1. Token Safety Check & Market Companion (`/companion`)
-![Solavatar Token Safety Check](docs/screenshots/01-companion-safe.png)
+### 1. Token Safety Check & RWA Spread Companion (`/companion`)
+![Solavatar Token Safety Check — NVIDIA xStock NVDAx](docs/screenshots/01-companion-safe.png)
 
 ### 2. 60-Second Rug Detective Quiz & 8-bit Status Table (`/companion?tab=quiz`)
 ![Solavatar 60s Rug Detective Quiz](docs/screenshots/02-companion-quiz.png)
